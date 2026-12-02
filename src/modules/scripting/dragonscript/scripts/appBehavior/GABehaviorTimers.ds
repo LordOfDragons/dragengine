@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-namespace Dragengine.Scenery
+namespace Dragengine
 pin Dragengine.BehaviorTreeSystem
 pin Dragengine.StateMachineSystem
 pin Dragengine.Utils
