@@ -1276,7 +1276,7 @@ class ECBehaviorAvoidCollision extends DefaultECBehavior
 			end
 			
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "avoid")
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "avoid", behavior.getElement())
 			end
 		end
 		
@@ -1424,7 +1424,13 @@ class ECBehaviorAvoidCollision extends DefaultECBehavior
 			pDeviationTime = pAvoidTimeContactCollision
 			
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "avoid")
+				var Element owner
+				var Collider collider = pCCTAvoidCollision.hitCollider(0)
+				if collider != null
+					owner = collider.getOwner() cast Element
+				end
+				
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "avoid", owner)
 			end
 		end
 		
@@ -1528,7 +1534,7 @@ class ECBehaviorAvoidCollision extends DefaultECBehavior
 						dh.log(getElement(), "ECBehaviorAvoidCollision", "waitBehindAvoidedByActor", "back off")
 					end
 					if pBTSMs != null
-						pBTSMs.runEvent(pECBehavior.getPrefix(), "avoid")
+						pBTSMs.runEvent(pECBehavior.getPrefix(), "avoid", behavior.getElement())
 					end
 					return
 				end

@@ -450,7 +450,7 @@ class ECBehaviorStepAside extends DefaultECBehavior
 			end
 			
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "stepAside")
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "stepAside", stepAside.getElement())
 			end
 		end
 		

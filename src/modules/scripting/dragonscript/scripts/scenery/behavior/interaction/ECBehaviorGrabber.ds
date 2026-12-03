@@ -512,7 +512,7 @@ class ECBehaviorGrabber extends DefaultECBehavior
 					each.spotReleased(this, pGrabSpot)
 				end)
 				if pBTSMs != null
-					pBTSMs.runEvent(pECBehavior.getPrefix(), "released")
+					pBTSMs.runEvent(pECBehavior.getPrefix(), "released", pGrabSpot.getElement())
 				end
 			end
 			
@@ -523,7 +523,7 @@ class ECBehaviorGrabber extends DefaultECBehavior
 					each.spotGrabbed(this, grabSpot)
 				end)
 				if pBTSMs != null
-					pBTSMs.runEvent(pECBehavior.getPrefix(), "grabbed")
+					pBTSMs.runEvent(pECBehavior.getPrefix(), "grabbed", grabSpot.getElement())
 				end
 			end
 		end
@@ -783,7 +783,7 @@ class ECBehaviorGrabber extends DefaultECBehavior
 					listener.untouchGrabSpot(this, grabSpot)
 				end)
 				if pBTSMs != null
-					pBTSMs.runEvent(pECBehavior.getPrefix(), "untouch")
+					pBTSMs.runEvent(pECBehavior.getPrefix(), "untouch", grabSpot.getElement())
 				end
 			end)
 			pTouchingGrabSpots = null
@@ -832,7 +832,7 @@ class ECBehaviorGrabber extends DefaultECBehavior
 				each.touchGrabSpot(this, grabSpot)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "touch")
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "touch", grabSpot.getElement())
 			end
 		end
 		
@@ -854,7 +854,7 @@ class ECBehaviorGrabber extends DefaultECBehavior
 				each.untouchGrabSpot(this, grabSpot)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "untouch")
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "untouch", grabSpot.getElement())
 			end
 		end
 		

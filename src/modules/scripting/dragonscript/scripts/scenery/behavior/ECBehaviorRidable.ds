@@ -325,7 +325,7 @@ class ECBehaviorRidable extends DefaultECBehavior
 					each.beginRiding(this, rideOn)
 				end)
 				if pBTSMs != null
-					pBTSMs.runEvent("ridable.", "beginRiding")
+					pBTSMs.runEvent("ridable.", "beginRiding", rideOn.getElement())
 				end
 			end
 		end
@@ -342,7 +342,7 @@ class ECBehaviorRidable extends DefaultECBehavior
 					each.stopRiding(this, rideOn)
 				end)
 				if pBTSMs != null
-					pBTSMs.runEvent("ridable.", "stopRiding")
+					pBTSMs.runEvent("ridable.", "stopRiding", rideOn.getElement())
 				end
 			end
 		end
