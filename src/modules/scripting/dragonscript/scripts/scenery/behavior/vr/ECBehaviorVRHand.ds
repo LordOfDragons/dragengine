@@ -1059,6 +1059,12 @@ class ECBehaviorVRHand extends DefaultECBehavior
 		
 		pComponent = ECBehaviorComponent.new(eclass, null, subID, prefix + "component.")
 		
+		var ECComposeComponent component = pComponent.getComponent()
+		component.getRenderEnvMap().setValue(false)
+		component.getAffectsAudio().setValue(false)
+		component.getHintMovement().setEnumeration(ComponentHintMovement.dynamic)
+		component.getEnableGI().setValue(false)
+		
 		eclass.addProperty(pUseVendorModel = ECPBoolean.new(prefix + "useVendorModel", true))
 		eclass.addProperty(pShowHand = ECPBoolean.new(prefix + "showHand", true))
 		

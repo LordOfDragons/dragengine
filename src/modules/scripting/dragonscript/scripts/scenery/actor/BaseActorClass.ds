@@ -144,6 +144,15 @@ class BaseActorClass extends BehaviorElementClass
 		
 		pComponent = ECBehaviorComponent.new(this, null)
 		
+		// actors are best not affecting sound, showing up in env maps, nor affect global
+		// illumination since they are dynamic. still doing so is usually expensive for
+		// modules to perform.
+		var ECComposeComponent component = getComponent().getComponent()
+		component.getEnableGI().setValue(false)
+		component.getRenderEnvMap().setValue(false)
+		component.getAffectsAudio().setValue(false)
+		component.getHintMovement().setEnumeration(ComponentHintMovement.dynamic)
+		
 		// collider
 		pCollider = ECBehaviorCollider.new(this, pComponent)
 		
@@ -228,13 +237,6 @@ class BaseActorClass extends BehaviorElementClass
 		pAIAction = ECBehaviorActorAIAction.new(this, pColliderAI,\
 			pConversationActor, pPlayerControllable)
 		pAIAction.getBTSMs().addBTSM(pBehaviorTree, pStateMachine)
-		
-		// actors are best not affecting sound nor showing up in env maps since they
-		// are dynamic. still doing so is usually expensive for modules to perform. 
-		var ECComposeComponent component = getComponent().getComponent()
-		component.getRenderEnvMap().setValue(false)
-		component.getAffectsAudio().setValue(false)
-		component.getHintMovement().setEnumeration(ComponentHintMovement.dynamic)
 		
 		addBehaviorFactories()
 	end
