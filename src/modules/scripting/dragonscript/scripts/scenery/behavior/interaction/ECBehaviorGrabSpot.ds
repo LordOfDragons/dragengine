@@ -460,7 +460,7 @@ class ECBehaviorGrabSpot extends DefaultECBehavior
 				each.spotGrabbed(this, grabber)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "grabbed")
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "grabbed", grabber.getElement())
 			end
 		end
 		
@@ -478,7 +478,7 @@ class ECBehaviorGrabSpot extends DefaultECBehavior
 				each.spotReleased(this, grabber)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "released")
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "released", grabber.getElement())
 			end
 		end
 		

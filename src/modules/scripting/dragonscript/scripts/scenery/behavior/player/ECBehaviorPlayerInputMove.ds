@@ -43,7 +43,7 @@ pin Dragengine.StateMachineSystem
  * 
  * This behavior supports persistable element class (setPersistable).
  * 
- * \see https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:bahevior_playerinputmove
+ * \see https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_playerinputmove
  */
 class ECBehaviorPlayerInputMove extends DefaultECBehavior
 	/** \brief Locomotion type. */

@@ -359,6 +359,14 @@ class ECBehaviorRideOn extends DefaultECBehavior
 				pRidable.removeRideOn(this)
 			end
 			
+			var Element eventParameter
+			if ridable != null
+				eventParameter = ridable.getElement()
+				
+			elif pRidable != null
+				eventParameter = pRidable.getElement()
+			end
+			
 			pRidable = ridable
 			
 			if ridable != null
@@ -370,7 +378,7 @@ class ECBehaviorRideOn extends DefaultECBehavior
 				each.ridableChanged(this)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent("rideOn.", ridable != null if "begin" else "end")
+				pBTSMs.runEvent("rideOn.", ridable != null if "begin" else "end", eventParameter)
 			end
 		end
 		

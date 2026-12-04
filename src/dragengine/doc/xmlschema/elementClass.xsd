@@ -1128,7 +1128,7 @@
 						<xs:annotation>
 							<xs:documentation><![CDATA[
 								Keeps track of moving player input and applies them to actor locomotion.
-								[Documentation](https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:bahevior_playerinputmove)
+								[Documentation](https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_playerinputmove)
 								]]></xs:documentation>
 						</xs:annotation>
 					</xs:enumeration>
@@ -1564,7 +1564,7 @@
 			</xs:annotation>
 		</xs:attribute>
 		
-		<xs:attribute type='xs:string' name='class' use='required' default='GenericBehaviorElement'>
+		<xs:attribute name='class' use='required'>
 			<xs:annotation>
 				<xs:documentation>
 					<![CDATA[
@@ -1573,6 +1573,50 @@
 					]]>
 				</xs:documentation>
 			</xs:annotation>
+			<xs:simpleType>
+				<xs:union memberTypes='xs:string'>
+					<xs:simpleType>
+						<xs:restriction base='xs:string'>
+							<!-- default element class -->
+							<xs:enumeration value='GenericBehaviorElement'/>
+							
+							<xs:enumeration value='Actor'/>
+							<xs:enumeration value='AnimatedElement'/>
+							<xs:enumeration value='AttachableBaseBillboard'/>
+							<xs:enumeration value='AttachableBaseForceField'/>
+							<xs:enumeration value='AttachableBaseLight'/>
+							<xs:enumeration value='AttachableBaseParticleEmitter'/>
+							<xs:enumeration value='AttachableBaseSpeaker'/>
+							<xs:enumeration value='AttachSlot'/>
+							<xs:enumeration value='BaseBillboard'/>
+							<xs:enumeration value='BaseForceField'/>
+							<xs:enumeration value='BaseLight'/>
+							<xs:enumeration value='BaseParticleEmitter'/>
+							<xs:enumeration value='BaseSky'/>
+							<xs:enumeration value='BaseSpeaker'/>
+							<xs:enumeration value='BaseWorld'/>
+							<xs:enumeration value='EnvironmentMap'/>
+							<xs:enumeration value='GhostElement'/>
+							<xs:enumeration value='HiddenElement'/>
+							<xs:enumeration value='InfoConvoCoordSystem'/>
+							<xs:enumeration value='PhysicsElement'/>
+							<xs:enumeration value='RailCorner'/>
+							<xs:enumeration value='RandomElement'/>
+							<xs:enumeration value='SimpleElement'/>
+							<xs:enumeration value='SimpleElementOnRail'/>
+							<xs:enumeration value='SpawnPoint'/>
+							<xs:enumeration value='TriggerConversation'/>
+							<xs:enumeration value='TriggerEvaluate'/>
+							<xs:enumeration value='TriggerShout'/>
+							<xs:enumeration value='TriggerTimer'/>
+							<xs:enumeration value='TriggerToggle'/>
+							<xs:enumeration value='TriggerTouch'/>
+							<xs:enumeration value='TwoStateAnimatedElement'/>
+							<xs:enumeration value='VRActor'/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:union>
+			</xs:simpleType>
 		</xs:attribute>
 	</xs:complexType>
 	

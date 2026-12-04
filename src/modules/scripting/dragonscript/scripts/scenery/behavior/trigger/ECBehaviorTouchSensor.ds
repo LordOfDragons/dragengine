@@ -619,7 +619,7 @@ class ECBehaviorTouchSensor extends DefaultECBehavior
 					listener.elementLeft(this, element)
 				end)
 				if pBTSMs != null and element castable BehaviorElement
-					pBTSMs.runEvent(pECBehavior.getPrefix(), "left", element cast BehaviorElement)
+					pBTSMs.runEvent(pECBehavior.getPrefix(), "left", element)
 				end
 			end)
 			pTouchingElements = null
@@ -658,7 +658,7 @@ class ECBehaviorTouchSensor extends DefaultECBehavior
 				each.elementEntered(this, element)
 			end)
 			if pBTSMs != null and element castable BehaviorElement
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "entered", element cast BehaviorElement)
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "entered", element)
 			end
 		end
 		
@@ -680,7 +680,7 @@ class ECBehaviorTouchSensor extends DefaultECBehavior
 				each.elementLeft(this, element)
 			end)
 			if pBTSMs != null and element castable BehaviorElement
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "left", element cast BehaviorElement)
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "left", element)
 			end
 		end
 		

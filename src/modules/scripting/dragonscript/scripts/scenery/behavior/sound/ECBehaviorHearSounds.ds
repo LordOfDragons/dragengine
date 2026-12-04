@@ -510,7 +510,7 @@ class ECBehaviorHearSounds extends DefaultECBehavior
 					listener.elementInaudible(this, element)
 				end)
 				if pBTSMs != null
-					pBTSMs.runEvent(pECBehavior.getPrefix(), "inaudible")
+					pBTSMs.runEvent(pECBehavior.getPrefix(), "inaudible", element)
 				end
 			end)
 			pAudibleElements = null
@@ -544,7 +544,7 @@ class ECBehaviorHearSounds extends DefaultECBehavior
 				each.elementAudible(this, element)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "audible")
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "audible", element)
 			end
 		end
 		
@@ -566,7 +566,7 @@ class ECBehaviorHearSounds extends DefaultECBehavior
 				each.elementInaudible(this, element)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "inaudible")
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "inaudible", element)
 			end
 		end
 		

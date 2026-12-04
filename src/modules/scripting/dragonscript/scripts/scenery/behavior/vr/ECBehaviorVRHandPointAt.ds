@@ -777,6 +777,8 @@ class ECBehaviorVRHandPointAt extends DefaultECBehavior
 				end
 			end
 			
+			var Element eventParameter = element != null if element else pPointAtElement
+			
 			pPointAtElement = element
 			pPointAtBone = bone
 			pPointAtBoneName = boneName
@@ -796,7 +798,8 @@ class ECBehaviorVRHandPointAt extends DefaultECBehavior
 				each.pointAtChanged(this)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), element != null if "pointAt" else "noPointAt")
+				pBTSMs.runEvent(pECBehavior.getPrefix(),\
+					element != null if "pointAt" else "noPointAt", eventParameter)
 			end
 		end
 		

@@ -744,6 +744,8 @@ class ECBehaviorLookAt extends DefaultECBehavior
 				end
 			end
 			
+			var Element eventParameter = element != null if element else pLookAtElement
+			
 			pLookAtElement = element
 			pLookAtBone = bone
 			pLookAtBoneName = boneName
@@ -765,7 +767,8 @@ class ECBehaviorLookAt extends DefaultECBehavior
 				each.lookAtChanged(this)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), element != null if "lookAt" else "noLookAt")
+				pBTSMs.runEvent(pECBehavior.getPrefix(),\
+					element != null if "lookAt" else "noLookAt", eventParameter)
 			end
 		end
 		

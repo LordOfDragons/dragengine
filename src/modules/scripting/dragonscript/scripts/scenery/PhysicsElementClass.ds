@@ -66,6 +66,12 @@ class PhysicsElementClass extends BehaviorElementClass
 	func new(String className) super(className)
 		pComponent = ECBehaviorComponent.new(this, null)
 		
+		var ECComposeComponent component = pComponent.getComponent()
+		component.getRenderEnvMap().setValue(false)
+		component.getAffectsAudio().setValue(false)
+		component.getHintMovement().setEnumeration(ComponentHintMovement.dynamic)
+		component.getEnableGI().setValue(false)
+		
 		pCollider = ECBehaviorCollider.new(this, pComponent)
 		
 		var ECComposeCollider collider = pCollider.getCollider()
