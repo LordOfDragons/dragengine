@@ -23,9 +23,6 @@
  */
 
 #include <ctype.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 #include "igdeCreateProject.h"
 #include "igdeWindowMain.h"
@@ -60,6 +57,9 @@
 #include <deigde/gameproject/igdeGameProject.h>
 #include <deigde/gamedefinition/igdeGameDefinition.h>
 #include <deigde/gamedefinition/igdeXMLGameDefinition.h>
+#include <deigde/gamedefinition/class/igdeGDClassManager.h>
+#include <deigde/gamedefinition/skin/igdeGDSkinManager.h>
+#include <deigde/gamedefinition/sky/igdeGDSkyManager.h>
 
 
 // Definitions
@@ -300,6 +300,10 @@ void igdeCreateProject::pCreateGameDefinition(){
 	// replacing. avoids the need to implement a full save code for game definition xml
 	pGameDef = igdeGameDefinition::Ref::New(pWindowMain.GetEnvironment());
 	
+	pGameDef->GetClassManager()->GetAutoFindPath() += pTemplate->GetAutoFindPathClasses();
+	pGameDef->GetSkinManager()->GetAutoFindPath() += pTemplate->GetAutoFindPathSkins();
+	pGameDef->GetSkyManager()->GetAutoFindPath() += pTemplate->GetAutoFindPathSkies();
+	
 	pLoadSharedGameDefContent();
 	pSharedGameDefContentReplace();
 	
@@ -423,9 +427,18 @@ void igdeCreateProject::pTemplateCreateFile(const igdeTemplateFile &file){
 	if(!file.GetPattern().IsEmpty()){
 		deVirtualFileSystem::Ref vfs(deVirtualFileSystem::Ref::New());
 		
-		deCollectFileSearchVisitor collect(file.GetPattern());
-		pVFS->SearchFiles(decPath::CreatePathUnix(VFS_DIR_TEMPLATE), collect);
-		list = collect.GetFiles();
+		deCollectFileSearchVisitor collect(file.GetPattern(), true);
+		auto path = decPath::CreatePathUnix(VFS_DIR_TEMPLATE);
+		if(!file.GetPath().IsEmpty()){
+			path.AddUnixPath(file.GetPath());
+		}
+		pVFS->SearchFiles(path, collect);
+		
+		// search returns paths including the template root, reader prepends it again
+		const decPath templateRoot(decPath::CreatePathUnix(VFS_DIR_TEMPLATE));
+		collect.GetFiles().Visit([&](const decPath &foundFile){
+			list.Add(foundFile.RelativePath(templateRoot, true));
+		});
 		
 	}else{
 		list.Add(decPath::CreatePathUnix(file.GetPath()));

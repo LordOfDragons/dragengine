@@ -1,0 +1,297 @@
+namespace MyGame
+
+pin Dragengine.Commands
+pin Dragengine.Scenery
+pin Dragengine.Utils
+pin Dragengine.BehaviorTreeSystem
+pin Dragengine.Preloading
+pin Dragengine.Gui
+
+
+/**
+ * GAGame game application behavior.
+ * 
+ * This behavior handles certain initialization steps usually done by \ref BaseGameApp.
+ * This can be used to better organize initialization logic without stuffing everything
+ * into the main game class. This also allows game modifications to add their own initialization
+ * logic in an organized way.
+ * 
+ * Application behavior actions and conditions have the prefix "game.".
+ * 
+ * Create behavior in \ref BaseGameApp#createAppBehaviors() to use like this:
+ * \code{.ds}
+ * protected func void createAppBehaviors()
+ *   super.createAppBehaviors()
+ *   addBehavior(GAGame.new())
+ * end
+ * \endcode
+ */
+class GAGame extends DefaultGABehavior implements BaseGameApp.DefaultBindingUpdater
+	/**
+	 * Game specific collision filter bits.
+	 * 
+	 * Numbers have to be unique. For this reason start with \ref BaseGameApp.CollisionFilterBit#custom
+	 * as the first free number. If multiple application behaviors define collision filter bits,
+	 * ensure they do not collide with each other.
+	 */
+	class CollisionFilterBit
+		//public static var int pickup = BaseGameApp.CollisionFilterBit.custom
+		//public static var int lookat = BaseGameApp.CollisionFilterBit.custom + 1
+	end
+	
+	/**
+	 * ECBehaviorPlayerLookAtInteractPrompt.Factory implementation. Factory is defined abstract
+	 * since it requires to know what UI element to add to.
+	 */
+	class PlayerLookAtInteractPromptFactory extends ECBehaviorPlayerLookAtInteractPrompt.Factory
+		func new()
+		end
+		
+		func ECBehaviorPlayerLookAtInteractPrompt.PromptControllerFactory createPromptControllerFactory(Dictionary parameters)
+			return PanelInteractPromptController.ControllerFactory.new()
+		end
+		
+		func Container getUiContainer(Dictionary parameters)
+			return BaseGameApp.getApp().getPanelHud().getCenter()
+		end
+		
+		func Object getUiContainerAddSettings(Dictionary parameters)
+			return null
+		end
+	end
+	
+	/**
+	 * BTSM action "game.set".
+	 * 
+	 * Example usage:
+	 * \code{.xml}
+	 * <action name='game.set'>
+	 *   <parameter name='property1' value='1.5'/>
+	 * </action>
+	 * \endcode
+	 */
+	private class BTSMASet extends BTSMActionCondition
+		var GAGame pInstance
+		
+		func new(GAGame instance)
+			pInstance = instance
+		end
+		
+		func BTResult runActionShared(Object context, Dictionary parameters)
+			var Object value
+			
+			/*
+			value = parameters.getAt("property1", null)
+			if value != null
+				// pInstance.setProperty1((value cast String).toFloat())
+			end
+			*/
+			
+			return BTResult.success
+		end
+	end
+	
+	/**
+	 * BTSM action "game.update".
+	 * 
+	 * Example usage:
+	 * \code{.xml}
+	 * <action name='game.update'>
+	 *   <parameter name='doThis' value='data'/>
+	 * </action>
+	 * \endcode
+	 */
+	private class BTSMAUpdate extends BTSMActionCondition
+		var GAGame pInstance
+		
+		func new(GAGame instance)
+			pInstance = instance
+		end
+		
+		func BTResult runActionShared(Object context, Dictionary parameters)
+			var Object value
+			
+			/*
+			value = parameters.getAt("doThis", null)
+			if value != null
+				// var String param1 = parameters.getAt("doThis.param1", "default value") cast String
+				// pInstance.doThis(param1)
+			end
+			*/
+			
+			return BTResult.success
+		end
+	end
+	
+	/**
+	 * BTSM condition "game.check".
+	 * 
+	 * Can be used as condition to check application behavior state.
+	 * Example usage in a behavior tree:
+	 * \code{.xml}
+	 * <action name='game.update'>
+	 *   <condition>game.check</condition>
+	 *   <parameter name='game.enabled' value='true'/>
+	 * 
+	 *   <!-- These parameters are for the update action -->
+	 *   <parameter name='doThis' value='data'/>
+	 * </action>
+	 * \endcode
+	 */
+	private class BTSMACheck extends BTSMCondition
+		var GAGame pInstance
+		
+		func new(GAGame instance) super("game.")
+			pInstance = instance
+		end
+		
+		func bool evaluateConditionShared(String prefix, Object context, Dictionary parameters)
+			var bool result = true
+			var Object value
+			
+			/*
+			value = parameters.getAt(prefix + "enabled", null)
+			if value != null
+				// result &= value.equals("true")
+			end
+			*/
+			
+			return result
+		end
+	end
+	
+	
+	/** Prefix for state machine actions, conditions and parameters. */
+	public var String prefix
+	
+	/** BTSM helper for managing state machines. */
+	public var GAComposeBTSM btsms
+	
+	
+	/** Create application behavior. */
+	func new()
+		prefix = "game."
+		
+		BaseGameApp.getApp().addDefaultBindingUpdater(this)
+		
+		initCollisionFilterMap()
+		addCommands()
+		addBehaviorFactories()
+		addGWBehaviorFactories()
+		
+		addAppBehaviors()
+	end
+	
+	func void cleanUp()
+		btsms = null
+	end
+	
+	func void initGame()
+		addElementClasses()
+		
+		btsms = GAComposeBTSM.new()
+		btsms.addAllAction(prefix, "set", BTSMASet.new(this))
+		btsms.addAllAction(prefix, "update", BTSMAUpdate.new(this))
+		btsms.addAllCondition(prefix, "check", BTSMACheck.new(this))
+	end
+	
+	
+	/**
+	 * If game specific collision filters are used, add them also to the collision filter map.
+	 * This map is used by behaviors to convert collision filter names to their corresponding
+	 * bit values. This allows to define collision filters in element classes or element
+	 * properties without needing to know the underlying bit values.
+	 */
+	func void initCollisionFilterMap()
+		var Dictionary map = BaseGameApp.getApp().getCollisionFilterMap()
+		//map.setAt("pickup", CollisionFilterBit.pickup)
+		//map.setAt("lookat", CollisionFilterBit.lookat)
+	end
+	
+	/**
+	 * Add game specific commands to the command manager.
+	 */
+	func void addCommands()
+		var CommandManager manager = BaseGameApp.getApp().getCommandManager()
+		// manager.add(MyCommand.new())
+	end
+	
+	/**
+	 * Add game specific behavior factories to the behavior factory list.
+	 * This avoids implementing \ref BaseGameApp#createAndAddBehaviorFactories() or
+	 * \ref BaseGameApp#createAndAddAttachableBehaviorFactories().
+	 */
+	func void addBehaviorFactories()
+		var BehaviorFactoryList factories = BaseGameApp.getApp().getBehaviorFactories()
+		factories.add(PlayerLookAtInteractPromptFactory.new())
+	end
+	
+	/**
+	 * Create and add element classes specific to the game. This avoids implementing
+	 * \ref BaseGameApp#createAndAddElementClasses().
+	 */
+	func void addElementClasses()
+		var BaseGameApp app = BaseGameApp.getApp()
+		var ElementClassList eclist = app.getElementClassList()
+		//eclist.add(MyScriptClass.new())
+	end
+	
+	/**
+	 * Add game world specific behavior factories to the behavior factory list.
+	 * This avoids implementing \ref BaseGameApp#createAndAddGWBehaviorFactories().
+	 */
+	func void addGWBehaviorFactories()
+		var GWBehaviorFactoryList factories = BaseGameApp.getApp().getGWBehaviorFactories()
+		// factories.add(GWBMyBehavior.Factory.new())
+	end
+	
+	/**
+	 * Add game specific application behaviors. This avoids adding all application behaviors
+	 * in \ref BaseGameApp#createAppBehaviors(). This is similar to how element class
+	 * behaviors can add child behaviors to improve modularity.
+	 */
+	func void addAppBehaviors()
+		var BaseGameApp app = BaseGameApp.getApp()
+		
+		// To use a application state machines, add these behaviors. You can set the state
+		// machine to load before adding the behavior using the configuration value
+		// "appBehavior/stateMachine/path". This can be done with the code below
+		//
+		// app.getConfiguration().setAt("appBehavior/stateMachine/path", "/content/stateMachines/game.desm")
+		//
+		// or by adding this property definition to the configuration file "configuration.dept"
+		//
+		// <string path='appBehavior/stateMachine/path'>/content/stateMachines/game.desm</string>
+		//
+		// The timers behavior adds support for named timers to be used by state machines.
+		//
+		// The flags behaviors adds support for named flags to be used by state machines.
+		// This can be used to remember states besides state machine states as well as other
+		// behaviors to signal and check game states
+		app.addBehavior(GABehaviorStateMachine.new())
+		app.addBehavior(GABehaviorTimers.new())
+		app.addBehavior(GABehaviorFlags.new())
+		
+		// This behavior adds a shout console to the game world window. The shoult console
+		// shows the latest console messages in the top left corner removing them after some time
+		app.addBehavior(GABehaviorShoutConsole.new())
+	end
+	
+	/**
+	 * Update default bindings helper. This is called by \ref BaseGameApp#defaultBindings()
+	 * allowing application behaviors to add their own default bindings. Default bindings are
+	 * used whenever an input device is attached and during loading user defined bindings.
+	 */
+	func void updateDefaultBindings(DefaultBindingHelper helper)
+		// Assign commands that should be bound by default unless rebound by the user.
+		// helper.keyboardBindKeyCode(InputEventKey.m, "myCommand")
+	end
+	
+	
+	/** Get application behavior or null if absent. */
+	static func GAGame getBehaviorInApp()
+		return BaseGameApp.getApp().findBehavior(block GAGame each
+			return true
+		end) cast GAGame
+	end
+end

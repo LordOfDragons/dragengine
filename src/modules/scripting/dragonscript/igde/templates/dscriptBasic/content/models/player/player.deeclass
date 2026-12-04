@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='ISO-8859-1'?>
+<elementClass name='PlayerActor' class='Actor'>
+	<!--
+	Player actor element class.
+	
+	See the behavior documentation on the Wiki page for detailed information:
+	https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_elements
+	-->
+	
+	<!--
+	Set conversation actor identifier. This allows to script the player actor
+	inside a conversation script using the "player" actor identifier
+	-->
+	<string name='convoActor.id'>player</string>
+	
+	<!--
+	Set the conversation actor name. This is the name shown in conversation
+	scripts if the player speaks
+	-->
+	<string name='convoActor.name'>Player</string>
+	
+	<!--
+	Register conversation actor upon entering the game world and unregister if he leaves.
+	Registering is required if you want to add the player to a conversation using the "Add Actor"
+	conversation script action. If you add it manually then this is not required. Setting this
+	to true is though what you usually want.
+	-->
+	<boolean name='convoActor.registerConvoActor'>true</boolean>
+	
+	<!--
+	Add support to track what element the player is looking at.
+	-->
+	<behavior type='ECBehaviorLookAt'/>
+	
+	<!--
+	Add support to show interaction prompts on screen. This behavior show ECBehaviorInteractPrompt
+	instances found in the element the player is looking at right now.
+	
+	The controller factory knows how to create and update the Prompt UI Widget. The panel can be
+	styles using the "PanelInteractPrompt" widget designer selector. See
+	https://github.com/LordOfDragons/dragengine/blob/master/src/modules/scripting/dragonscript/data/guithemes/modern/modern.degt#L489
+	-->
+	<behavior type='ECBehaviorPlayerLookAtInteractPrompt'/>
+	
+	<!--
+	Add occupier behavior. This allows the actor to claim interaction spots.
+	-->
+	<behavior type='ECBehaviorOccupier'/>
+	
+	<!--
+	Set state machine to use.
+	-->
+	<string name='stateMachine.path'>player.desm</string>
+	
+	<!--
+	Set the default actor action to BAAStateMachine, which runs uses the state machine.
+	The default is BAAFirstPerson, which is scripted player action.
+	-->
+	<string name='aiAction.action'>BAAStateMachine</string>
+</elementClass>

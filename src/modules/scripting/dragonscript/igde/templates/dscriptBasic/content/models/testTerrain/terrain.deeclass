@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='ISO-8859-1'?>
+<elementClass name='TestTerrain' class='GenericBehaviorElement'>
+	<!--
+	TestTerrain element class with same behaviors as SimpleElement with some additions.
+	-->
+	
+	<!--
+	Add component. This is the visual representation of the element.
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_component
+	-->
+	<behavior type='ECBehaviorComponent'>
+		<string name='.model'>terrain.demodel</string>
+		<string name='.rig'>terrain.derig</string>
+		<string name='.audioModel'>terrain_audio.demodel</string>
+		
+		<map name='.textureReplacements'>
+			<map key='floor'>
+				<string key='skin'>/content/materials/floor/floor.deskin</string>
+			</map>
+			<map key='wall'>
+				<string key='skin'>/content/materials/wall/wall.deskin</string>
+			</map>
+			<map key='wall base'>
+				<string key='skin'>/content/materials/wall/wall.deskin</string>
+			</map>
+			<map key='wall inset'>
+				<string key='skin'>/content/materials/wallInset/wallInset.deskin</string>
+			</map>
+		</map>
+	</behavior>
+	
+	<!--
+	Add collider behavior. Enables static collision response.
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_collider
+	-->
+	<behavior type='ECBehaviorCollider'/>
+</elementClass>
