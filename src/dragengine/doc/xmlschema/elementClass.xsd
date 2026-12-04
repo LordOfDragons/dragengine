@@ -1128,7 +1128,7 @@
 						<xs:annotation>
 							<xs:documentation><![CDATA[
 								Keeps track of moving player input and applies them to actor locomotion.
-								[Documentation](https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:bahevior_playerinputmove)
+								[Documentation](https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_playerinputmove)
 								]]></xs:documentation>
 						</xs:annotation>
 					</xs:enumeration>
