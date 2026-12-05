@@ -310,7 +310,7 @@ class ECBehaviorStashable extends DefaultECBehavior
 					each.removedFromInventory(this, pInventory)
 				end)
 				if pBTSMs != null
-					pBTSMs.runEvent(pECBehavior.getPrefix(), "removed")
+					pBTSMs.runEvent(pECBehavior.getPrefix(), "removed", pInventory.getElement())
 				end
 			end
 			
@@ -321,7 +321,7 @@ class ECBehaviorStashable extends DefaultECBehavior
 					each.addedToInventory(this, inventory)
 				end)
 				if pBTSMs != null
-					pBTSMs.runEvent(pECBehavior.getPrefix(), "added")
+					pBTSMs.runEvent(pECBehavior.getPrefix(), "added", inventory.getElement())
 				end
 			end
 		end

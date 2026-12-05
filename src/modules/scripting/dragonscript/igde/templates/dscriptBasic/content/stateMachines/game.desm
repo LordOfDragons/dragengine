@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<stateMachine>
+	<!--
+	Set initial state.
+	-->
+	<initialState>created</initialState>
+	
+	<!--
+	Initial state after state machine has been created. No enter actions will be executed
+	unless a transition switches into this state explicitly.
+	-->
+	<state id='created'>
+		<!--
+		After creating the state machine, GABehaviorStateMachine sends the 'initGame' event.
+		Here the state machine transitions to the 'startUp' state.
+		-->
+		<transition event='initGame' state='startUp'/>
+	</state>
+	
+	
+	<!--
+	Start up game sequence. Shows Drag[en]gine logo, then starts the main menu. For this to work
+	a main menu behavior is required. You can create one using the File->New templates.
+	-->
+	<state id='startUp'>
+		<!--
+		After all enter actions have been processed the state machine automatically transitions
+		to 'nextState', if it is not empty. Such forward-only states are useful for modifications
+		to alter the sequence without needing to duplicate enter actions without risking bugs.
+		-->
+		<nextState>startUp.appLogo.dragengine</nextState>
+	</state>
+	
+	<!--
+	Displays the Drag[en]gine logo. To show more than one logo add more states similar to this one.
+	-->
+	<state id='startUp.appLogo.dragengine'>
+		<!--
+		Enter actions run upon entering a state. Here the "windowLogo.update" action is used to
+		display the logo. See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:gabehavior_statemachine#windowlogoupdate
+		for more possibilities. Once finished, "event" is sent to the this state machine only.
+		-->
+		<enterAction name='windowLogo.update'>
+			<parameter name='show'>dragengine</parameter>
+			<parameter name='event'>finished</parameter>
+		</enterAction>
+		
+		<!--
+		Transition to the next state once the logo display is finished.
+		-->
+		<transition event='finished' state='singlePlayer'>
+			<!--
+			Reset engine timers is recommended to prevent main menu resource loading
+			to cause high first frame elapsed time.
+			-->
+			<action name='engine.update'>
+				<parameter name='resetTimers'/>
+			</action>
+		</transition>
+	</state>
+	
+	<!-- Import state machines. -->
+	<import>singlePlayer.desm</import>
+</stateMachine>

@@ -309,7 +309,7 @@ class ECBehaviorVRHandPointedAt extends DefaultECBehavior
 				each.handStartsPointingAt(this, hand)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent("vrHandPointedAt.", "start")
+				pBTSMs.runEvent("vrHandPointedAt.", "start", hand.getElement())
 			end
 		end
 		
@@ -333,7 +333,7 @@ class ECBehaviorVRHandPointedAt extends DefaultECBehavior
 				each.handStopsPointingAt(this, hand)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent("vrHandPointedAt.", "stop")
+				pBTSMs.runEvent("vrHandPointedAt.", "stop", hand.getElement())
 			end
 		end
 		

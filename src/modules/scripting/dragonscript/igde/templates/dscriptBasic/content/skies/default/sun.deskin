@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='ISO-8859-1'?>
+<skin>
+	<texture name='material'>
+		<color property='color' r='1' g='1' b='1'/>
+		<image property='transparency'>sun_transparency.avif</image>
+	</texture>
+</skin>

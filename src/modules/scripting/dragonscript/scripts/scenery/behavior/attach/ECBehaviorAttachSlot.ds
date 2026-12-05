@@ -584,7 +584,7 @@ class ECBehaviorAttachSlot extends DefaultECBehavior
 				each.slotAttached(this, attachable)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "attached")
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "attached", attachable.getElement())
 			end
 		end
 		
@@ -684,7 +684,7 @@ class ECBehaviorAttachSlot extends DefaultECBehavior
 				each.slotDetached(this, attachable)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "detached")
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "detached", attachable.getElement())
 			end
 		end
 		

@@ -35,6 +35,7 @@
 			<xs:element type='parameter' name='parameter'/>
 			<xs:element type='condition' name='condition'/>
 			<xs:element type='condition_mode' name='conditionMode'/>
+			<xs:element type='condition_group' name='conditionGroup'/>
 			<xs:element type='action_state' name='state'/>
 		</xs:choice>
 		
@@ -100,6 +101,7 @@
 			<xs:element type='parameter' name='parameter'/>
 			<xs:element type='condition' name='condition'/>
 			<xs:element type='condition_mode' name='conditionMode'/>
+			<xs:element type='condition_group' name='conditionGroup'/>
 			<xs:element type='transitionAction' name='action'/>
 			
 			<xs:element type='xs:string' name='nextState'>
@@ -210,6 +212,23 @@
 		</xs:simpleContent>
 	</xs:complexType>
 	
+	<xs:complexType name='condition_group'>
+		<xs:annotation>
+			<xs:documentation>
+				<![CDATA[
+				Defines a condition group. Condition groups allow to create complex, nested conditions.
+				]]>
+			</xs:documentation>
+		</xs:annotation>
+		
+		<xs:choice minOccurs='0' maxOccurs='unbounded'>
+			<xs:element type='parameter' name='parameter'/>
+			<xs:element type='condition' name='condition'/>
+			<xs:element type='condition_mode' name='conditionMode'/>
+			<xs:element type='condition_group' name='conditionGroup'/>
+		</xs:choice>
+	</xs:complexType>
+
 	<xs:simpleType name='condition'>
 		<xs:annotation>
 			<xs:documentation>
@@ -305,6 +324,7 @@
 			<xs:element type='parameter' name='parameter'/>
 			<xs:element type='condition' name='condition'/>
 			<xs:element type='condition_mode' name='conditionMode'/>
+			<xs:element type='condition_group' name='conditionGroup'/>
 			<xs:element type='action_state' name='state'/>
 		</xs:choice>
 		
@@ -341,6 +361,7 @@
 			<xs:element type='parameter' name='parameter'/>
 			<xs:element type='condition' name='condition'/>
 			<xs:element type='condition_mode' name='conditionMode'/>
+			<xs:element type='condition_group' name='conditionGroup'/>
 		</xs:choice>
 		
 		<xs:attribute type='xs:string' name='name' use='optional'>

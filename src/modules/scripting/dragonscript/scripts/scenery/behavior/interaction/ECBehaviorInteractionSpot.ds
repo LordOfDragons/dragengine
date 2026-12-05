@@ -394,7 +394,7 @@ class ECBehaviorInteractionSpot extends DefaultECBehavior
 				each.spotClaimed(this, occupier)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "claimed")
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "claimed", occupier.getElement())
 			end
 		end
 		
@@ -412,7 +412,7 @@ class ECBehaviorInteractionSpot extends DefaultECBehavior
 				each.spotReleased(this, occupier)
 			end)
 			if pBTSMs != null
-				pBTSMs.runEvent(pECBehavior.getPrefix(), "released")
+				pBTSMs.runEvent(pECBehavior.getPrefix(), "released", occupier.getElement())
 			end
 		end
 		

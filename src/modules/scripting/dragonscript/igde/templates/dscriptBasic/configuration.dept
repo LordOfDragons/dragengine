@@ -116,4 +116,15 @@
 	<list path='xmlElementClassDirectories'>
 		<string>/content/models</string>
 	</list>
+	
+	
+	<!--
+	Set the application state machine to load. This parameter is used by GABehaviorStateMachine.
+	-->
+	<string path='appBehavior/stateMachine/path'>/content/stateMachines/game.desm</string>
+	
+	<!--
+	If something goes wrong with the state machine you can enable debug logging
+	-->
+	<!-- <string path='appBehavior/stateMachine/debug'>SM-Game</string> -->
 </parameterTree>

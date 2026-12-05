@@ -410,6 +410,19 @@ class Window extends Container
 		end
 	end
 	
+	func void setEnabled(bool enabled)
+		if enabled == getEnabled()
+			return
+		end
+		
+		super.setEnabled(enabled)
+		
+		var Desktop desktop = getDesktop()
+		if desktop != null
+			desktop.updateHoverWidget()
+		end
+	end
+	
 	
 	
 	/**

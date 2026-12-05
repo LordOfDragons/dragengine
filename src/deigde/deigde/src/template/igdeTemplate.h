@@ -48,11 +48,9 @@ public:
 
 
 private:
-	decString pBasePath;
-	decString pName;
-	decString pDescription;
-	decString pScriptModule;
+	decString pBasePath, pName, pDescription, pScriptModule;
 	decStringList pBaseGameDefinitions;
+	decStringList pAutoFindPathClasses, pAutoFindPathSkins, pAutoFindPathSkies;
 	igdeTemplateFile::List pFiles;
 	igdeTemplateReplace::List pReplacements;
 	
@@ -108,6 +106,16 @@ public:
 	/** \brief Files. */
 	inline igdeTemplateFile::List &GetFiles(){ return pFiles; }
 	inline const igdeTemplateFile::List &GetFiles() const{ return pFiles; }
+	
+	/** \brief Auto find path. */
+	inline decStringList &GetAutoFindPathClasses(){ return pAutoFindPathClasses; }
+	inline const decStringList &GetAutoFindPathClasses() const{ return pAutoFindPathClasses; }
+	
+	inline decStringList &GetAutoFindPathSkins(){ return pAutoFindPathSkins; }
+	inline const decStringList &GetAutoFindPathSkins() const{ return pAutoFindPathSkins; }
+	
+	inline decStringList &GetAutoFindPathSkies(){ return pAutoFindPathSkies; }
+	inline const decStringList &GetAutoFindPathSkies() const{ return pAutoFindPathSkies; }
 	/*@}*/
 };
 
