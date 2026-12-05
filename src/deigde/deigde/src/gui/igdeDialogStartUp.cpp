@@ -22,8 +22,6 @@
  * SOFTWARE.
  */
 
-#include <stdlib.h>
-
 #include "igdeDialogStartUp.h"
 #include "igdeWindowMain.h"
 #include "igdeDialogNewGameProject.h"
@@ -213,6 +211,7 @@ void igdeDialogStartUp::NewGameProject(){
 		return;
 	}
 	
+	pWindowMain.InitGameProject(dialog->GetNewProject());
 	pWindowMain.SetGameProject(dialog->GetNewProject());
 	pWindowMain.GetModuleManager().ActivateProjectManager();
 	Accept();

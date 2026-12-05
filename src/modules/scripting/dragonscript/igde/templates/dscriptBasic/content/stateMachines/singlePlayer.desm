@@ -1,0 +1,245 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<stateMachine>
+	<!--
+	Single player state machine. Loads game world then hands controls over to a player actor.
+	
+	To use this state machine copy paste the content or import it into the main game state machine like this:
+	<import>singlePlayer.desm</import>
+	Path can be absolute or relative to the state machine file.
+	-->
+	
+	
+	<!--
+	Start single player game. Hook state for extending later.
+	-->
+	<state id='singlePlayer'>
+		<nextState>singlePlayer.startGame</nextState>
+	</state>
+	
+	
+	<!--
+	Load game world then transition to game.
+	-->
+	<state id='singlePlayer.startGame'>
+		<!--
+		Start loading game world from '.deworld' file.
+		-->
+		<enterAction name='windowGameWorld.update'>
+			<!--
+			Game world file to load. Has to be an absolute path.
+			-->
+			<parameter name='loadWorld'>/content/worlds/testWorld.deworld</parameter>
+			
+			<!--
+			The level artist can define game world behaviors to add to the game world after loading.
+			Here you can define game world behaviors to add before those defined by the level
+			artist are added. The parameter value is a whitespace separated list of behavior names.
+			with optional identifier. White space can be also newlines since this is XML.
+			-->
+			<!--
+			<parameter name='loadWorld.addBehaviors'>GWBState GWBFeature1:id1 GWBFeature1:id2</parameter>
+			-->
+			
+			<!--
+			Set designer selector suffix to use for loading window background. This allows to
+			fine tune the loading window appearance.
+			-->
+			<parameter name='loadWorld.loadingWindow.bgStyle'>SinglePlayer</parameter>
+			
+			<!--
+			Set the loading window text to display while loading and when finished.
+			Use prefix '@' to reference language pack text.
+			-->
+			<!--
+			<parameter name='loadWorld.loadingWindow.text'>@UI.WindowLoading.Loading</parameter>
+			<parameter name='loadWorld.loadingWindow.textFinished'>@UI.WindowLoading.Finished</parameter>
+			-->
+			
+			<!--
+			If you need networking, for example to connect to a remote server, enable networking.
+			Certain behaviors activate only if this is set to true.
+			-->
+			<!-- <parameter name='loadWorld.enableNetworking'>true</parameter> -->
+			
+			<!--
+			If you load a save state you have to disable loading persistable elements,
+			otherwise they duplicate causing problems.
+			-->
+			<!-- <parameter name='loadWorld.ignorePersistableElements'>true</parameter> -->
+		</enterAction>
+		
+		
+		<!--
+		Once loading finished successfully, WindowGameWorld sends the 'windowGameWorld.loadWorld.finished' event.
+		The game world is now loaded and you can add player actor, set up the camera and other tasks.
+		Once finished transition into the 'singlePlayer.gameRunning' state.
+		-->
+		<transition event='windowGameWorld.loadWorld.finished' state='singlePlayer.gameRunning'>
+			<!--
+			Set camera director to follow the player controlled actor. For all possible parameters see
+			https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:gabehavior_statemachine#windowgameworldset
+			-->
+			<action name='windowGameWorld.set'>
+				<parameter name='cameraDirector'>playerControlledActor</parameter>
+				
+				<!--
+				If you need custom camera parameters you can load them using a '.decamera' file.
+				If not used the camera is set up for default HDR scenes with intensity range from 0 to 20,
+				natural eye accommodation times and natural overbright behavior.
+				-->
+				<!-- <parameter name='cameraDirector.loadCamera'>/content/cameras/default.decamera</parameter> -->
+				
+				<!--
+				To create a chase camera set the pivot, distance and elevation parameters.
+				Elevation is the start value and can be adjusted by the player unless locked.
+				Pivot is the rotation point of the camera. For chasing this is typically at chest level.
+				-->
+				<!--
+				<parameter name='cameraDirector.pivot.aboveGround'>1.3</parameter>
+				<parameter name='cameraDirector.distance'>4</parameter>
+				<parameter name='cameraDirector.elevation'>20</parameter>
+				-->
+				
+				<!--
+				To create a first person camera set the pivot and bone parameters.
+				Pivot is the position of the camera. For first person this is typically at eye level.
+				If you want to use an actor rig with a bone to attach the camera to, set the bone
+				name and remove 'cameraDirector.pivot.aboveGround' parameter, since pivot is then
+				relative to the bone.
+				-->
+				<parameter name='cameraDirector.pivot.aboveGround'>1.6</parameter>
+				<!-- <parameter name='cameraDirector.bone'>camera</parameter> -->
+			</action>
+			
+			<!--
+			You can use a second GABehaviorStateMachine behavior with a unique identifier to
+			handle game mode logic using a separate state machine. This allows for better
+			modularity and adding new game modes easier. This action would load the required
+			state machine and send the 'initGame' event. Using 'stateMachine(gameMode).event'
+			you could then control this state machine as well as receiving events from it.
+			-->
+			<!--
+			<action name='stateMachine(gameMode).set'>
+				<parameter name='stateMachine'>/content/statemachines/gamemodes/singlePlayer.desm</parameter>
+			</action>
+			-->
+			
+			<!--
+			If elements in the game world use state machines you can send events to them,
+			for example to trigger start animations. Since these events compete with other state
+			machine events it is recommended to prefix them with a unique string.
+			You can send events any time in the flow of this transition.
+			-->
+			<!--
+			<action name='windowGameWorld.update'>
+				<parameter name='runEvent'>game.singlePlayer.playerJoined</parameter>
+			</action>
+			-->
+			
+			<!--
+			Create and add player actor to game world.
+			-->
+			<action name='windowGameWorld.update'>
+				<!--
+				Name of element class. For actors this should subclass element class 'Actor'
+				and define the needed element properties, like model, skin and so forth.
+				-->
+				<parameter name='createElement'>PlayerActor</parameter>
+				
+				<!--
+				Name of the spawn point to use. For this to work the world requires an element
+				of type 'SpawnPoint' with the corresponding name.
+				-->
+				<parameter name='createElement.spawn'>player</parameter>
+				
+				<!--
+				Make the player take control of the element. If you want to spawn non player actors
+				you can omit this parameter and use 'createElement.properties' to configure the element.
+				-->
+				<parameter name='createElement.playerTakeControl'/>
+			</action>
+			
+			<!--
+			If required you can add additional game world behaviors. These behaviors are added
+			after the game world elements have been created and custom elements added. This is
+			usually only required if the game world behavior requires elements to be present
+			in the world. The format of the 'addBehaviors' parameters is the same as used by
+			'loadWorld.addBehaviors'.
+			-->
+			<!--
+			<action name='windowGameWorld.update'>
+				<parameter name='addBehaviors'>GWBHudState</parameter>
+			</action>
+			-->
+			
+			<!--
+			Show the game world and switch input processor to bindings. The player can now
+			control the game world using the bound input actions.
+			-->
+			<action name='windowGameWorld.set'>
+				<parameter name='visible'>true</parameter>
+			</action>
+			<action name='app.set'>
+				<parameter name='inputProcessor'>bindings</parameter>
+			</action>
+		</transition>
+		
+		<!--
+		If loading failed, WindowGameWorld sends the 'windowGameWorld.loadWorld.failed' event.
+		The game world has been safely disposed of and errors shown to the user.
+		-->
+		<transition event='windowGameWorld.loadWorld.failed'>
+			<!--
+			Request shutting down game engine.
+			-->
+			<action name='engine.update'>
+				<parameter name='quit'/>
+			</action>
+		</transition>
+	</state>
+	
+	
+	<!--
+	Single player game is running. Here you could react to the player triggering an in-game menu
+	or leaving the game. As example a quit type event is handled here.
+	-->
+	<state id='singlePlayer.gameRunning'>
+		<transition event='game.singlePlayer.playerQuit' state='singlePlayer.gameExit'/>
+		
+		<!--
+		Open in-game menu. Send by CommandMenu.
+		-->
+		<transition event='game.inGameMenu.show' state='singlePlayer.gameMenu'/>
+	</state>
+	
+	
+	<!--
+	Single player in-game menu
+	-->
+	<state id='singlePlayer.gameMenu'>
+		<enterAction name='inGameMenu.update'>
+			<parameter name='show'/>
+		</enterAction>
+		
+		<transition event='game.inGameMenu.resume' state='singlePlayer.gameRunning'>
+			<action name='inGameMenu.update'>
+				<parameter name='hide'/>
+			</action>
+		</transition>
+		
+		<transition event='game.inGameMenu.quit' state='singlePlayer.gameExit'/>
+	</state>
+	
+	
+	<!--
+	Close the single player game.
+	-->
+	<state id='singlePlayer.gameExit'>
+		<!--
+		Request shutting down game engine.
+		-->
+		<enterAction name='engine.update'>
+			<parameter name='quit'/>
+		</enterAction>
+	</state>
+</stateMachine>

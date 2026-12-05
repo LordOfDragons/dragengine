@@ -301,6 +301,8 @@ public:
 	bool CreateNewGameProject();
 	/** Creates a placeholder game project. */
 	void CreatePlaceholderGameProject();
+	/** Init game project. */
+	void InitGameProject(igdeGameProject &project);
 	/** Load game project. */
 	bool LoadGameProject(const char *filename);
 	/** Save game project. */

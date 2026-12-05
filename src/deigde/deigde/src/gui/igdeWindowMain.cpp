@@ -813,6 +813,13 @@ void igdeWindowMain::CreatePlaceholderGameProject(){
 	pModuleManager->ActivateProjectManager();
 }
 
+void igdeWindowMain::InitGameProject(igdeGameProject &project){
+	pLoadXMLElementClasses(project);
+	pFindAndAddSkins(project);
+	pFindAndAddSkies(project);
+	project.MergeGameDefinitions();
+}
+
 bool igdeWindowMain::LoadGameProject(const char *filename){
 	GetLogger()->LogInfoFormat(LOGSOURCE, "Open game project %s", filename);
 	

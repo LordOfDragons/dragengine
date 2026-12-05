@@ -105,6 +105,15 @@ void igdeLoadTemplate::pReadTemplate(const decXmlElementTag &root, igdeTemplate 
 			pReadFile(*tag, file);
 			atemplate.GetFiles().Add(file);
 			
+		}else if(tag->GetName() == "autoFindPathClass"){
+			atemplate.GetAutoFindPathClasses().Add(GetCDataString(*tag));
+			
+		}else if(tag->GetName() == "autoFindPathSkin"){
+			atemplate.GetAutoFindPathSkins().Add(GetCDataString(*tag));
+			
+		}else if(tag->GetName() == "autoFindPathSky"){
+			atemplate.GetAutoFindPathSkies().Add(GetCDataString(*tag));
+			
 		}else{
 			LogWarnUnknownTag(root, *tag);
 		}

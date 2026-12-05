@@ -11,7 +11,9 @@
 	</description>
 	<scriptModule>DragonScript</scriptModule>
 	<baseGameDefinition>DragonScript Basic</baseGameDefinition>
-	
+	<autoFindPathClass>content/models</autoFindPathClass>
+	<autoFindPathSkin>content/skins</autoFindPathSkin>
+	<autoFindPathSky>content/skies</autoFindPathSky>
 	
 	<!--
 	valid file rename tokens:
@@ -34,28 +36,16 @@
 	
 	<!-- Rules used to set up the new project -->
 	<file>
-		<path>content/models/Notes</path>
+		<path>content</path>
+		<pattern>*</pattern>
 	</file>
 	<file>
-		<path>content/materials/Notes</path>
+		<path>develop</path>
+		<pattern>*</pattern>
 	</file>
 	<file>
-		<path>content/skies/Notes</path>
-	</file>
-	<file>
-		<path>scripts/GameApp.ds</path>
-	</file>
-	<file>
-		<path>scripts/StartGame.ds</path>
-	</file>
-	<file>
-		<path>scripts/testing/GameAppTesting.ds</path>
-	</file>
-	<file>
-		<path>scripts/testing/ExampleTestSuite.ds</path>
-	</file>
-	<file>
-		<path>develop/Notes</path>
+		<path>scripts</path>
+		<pattern>*</pattern>
 	</file>
 	<file>
 		<path>configuration.dept</path>

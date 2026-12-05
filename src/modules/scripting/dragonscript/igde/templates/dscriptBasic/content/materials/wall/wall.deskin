@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<skin>
+	<texture name='material'>
+		<image property='color'>color.avif</image>
+		<image property='emissivity'>emissivity.avif</image>
+		<value property='emissivity.intensity'>0.8</value>
+		<image property='normal'>normal.avif</image>
+		<image property='reflectivity'>reflectivity.avif</image>
+		<image property='roughness'>roughness.avif</image>
+		<value property='roughness.remap.lower'>0.05</value>
+		<value property='roughness.remap.upper'>0.5</value>
+		<color property='emissivity.tint' r='0.992157' g='0.988235' b='0.74902' a='1'/>
+		<image property='ambient.occlusion'>ao.avif</image>
+	</texture>
+</skin>

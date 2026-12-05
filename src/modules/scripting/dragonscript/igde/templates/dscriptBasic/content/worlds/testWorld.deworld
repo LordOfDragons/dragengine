@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<world>
+	<size x='1000' y='1000' z='1000'/>
+	<gravity x='0' y='-9.81' z='0'/>
+	<worldEditor>
+		<skyPath>/content/skies/default/default.desky</skyPath>
+	</worldEditor>
+	<nextObjectID>4</nextObjectID>
+	
+	<object id='1'>
+		<classname>TestTerrain</classname>
+	</object>
+	<object id='2'>
+		<classname>BaseSky</classname>
+		<position x='0' y='2' z='2'/>
+		<property key='sky.path'>/content/skies/default/default.desky</property>
+	</object>
+	<object id='3'>
+		<classname>SpawnPoint</classname>
+		<property key='name'>player</property>
+	</object>
+</world>

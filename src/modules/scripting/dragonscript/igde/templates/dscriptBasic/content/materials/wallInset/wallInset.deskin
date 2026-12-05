@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<skin>
+	<texture name='material'>
+		<image property='color'>color.avif</image>
+		<image property='reflectivity'>reflectivity.avif</image>
+		<image property='roughness'>roughness.avif</image>
+		<image property='ambient.occlusion'>ao.avif</image>
+		<image property='normal'>normal.avif</image>
+		<value property='roughness.remap.lower'>0.15</value>
+		<value property='roughness.remap.upper'>0.6</value>
+	</texture>
+</skin>

@@ -57,9 +57,7 @@ public:
 	
 	
 private:
-	decString pPath;
-	decString pPathRename;
-	decString pPattern;
+	decString pPath, pPathRename, pPattern;
 	eDirectories pDirectory;
 	igdeTemplateReplace::List pReplacements;
 	

@@ -1000,7 +1000,7 @@
 							<xs:documentation><![CDATA[
 								Adds a NavigationSpace resource to the the behavior element.
 								This allow elements using Navigator resource to move around the element.
-								[Documentation](https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:bahavior_navigationspace)
+								[Documentation](https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_navigationspace)
 								]]></xs:documentation>
 						</xs:annotation>
 					</xs:enumeration>
