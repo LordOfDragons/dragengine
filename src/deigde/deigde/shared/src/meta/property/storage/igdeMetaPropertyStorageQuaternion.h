@@ -113,7 +113,7 @@ public:
 	
 	/** \brief Set value. */
 	void SetValue(const igdeMetaPropertyStorageQuaternion<P> &value, bool notify = true){
-		SetQuaternion(value.GetQuaternion(), notify);
+		SetEulerAngles(value.pEulerAngles, notify);
 	}
 	/*@}*/
 	
