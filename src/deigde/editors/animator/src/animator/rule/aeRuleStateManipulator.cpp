@@ -196,6 +196,10 @@ aeRuleStateManipulator(copy.GetWindowMain(), copy.mpName)
 	mpEnableRotation.SetValue(copy.mpEnableRotation, false);
 	mpEnableSize.SetValue(copy.mpEnableSize, false);
 	mpEnableVertexPositionSet.SetValue(copy.mpEnableVertexPositionSet, false);
+	mpTargetPosition.SetValue(copy.mpTargetPosition, false);
+	mpTargetRotation.SetValue(copy.mpTargetRotation, false);
+	mpTargetSize.SetValue(copy.mpTargetSize, false);
+	mpTargetVertexPositionSet.SetValue(copy.mpTargetVertexPositionSet, false);
 }
 
 aeRuleStateManipulator::~aeRuleStateManipulator() = default;
