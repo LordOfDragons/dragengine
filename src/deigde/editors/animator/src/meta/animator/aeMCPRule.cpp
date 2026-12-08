@@ -160,9 +160,7 @@ public:
 	}
 	
 	void SyncSelection(){
-		const auto &tree = pPropertyRules.Owner(GetContext()).mpRuleTree;
-		auto &storage = pPropertyRules.GetActionStorage(GetContext());
-		storage.SetActive(storage->Has(tree.GetActive()) ? tree.GetActive() : aeRule::Ref());
+		pPropertyRules.SyncSelection(GetContext());
 	}
 	
 	inline aeMCPRuleTree &GetPropertyRules() const{ return pPropertyRules; }
@@ -227,6 +225,7 @@ const ObjectTypeRef &rule, igdeMetaContextItemInfo &info) const{
 }
 
 void aeMCPRuleTree::AddContextMenuEntries(igdeMenuCascade &menu, const igdeMetaContext::Ref &context, igdeWidget &owner){
+	SyncSelection(context);
 	auto &environment = menu.GetEnvironment();
 	igdeUIHelper &helper = environment.GetUIHelper();
 	
@@ -248,7 +247,7 @@ void aeMCPRuleTree::AddContextMenuEntries(igdeMenuCascade &menu, const igdeMetaC
 	helper.MenuCommand(menu, igdeMetaPropertyList::ActionCut::Ref::New(property, owner, ctx));
 	helper.MenuCommand(menu, igdeMetaPropertyList::ActionPaste::Ref::New(property, owner, ctx));
 	
-	if(Owner(context).mpRuleTree.GetActive()){
+	if(rule){
 		helper.MenuCommand(menu, igdeMetaPropertyList::ActionPasteBefore::Ref::New(property, owner, ctx));
 		helper.MenuCommand(menu, igdeMetaPropertyList::ActionPasteAfter::Ref::New(property, owner, ctx));
 	}
@@ -346,6 +345,12 @@ igdeMetaProperty::Action::Ref aeMCPRuleTree::CreateButtonAction(TargetButton tar
 
 aeRule::Ref aeMCPRuleTree::GetActiveRule(const ContextRef &context) const{
 	return IsValid(context) ? Owner(context).mpRuleTree.GetActive() : aeRule::Ref();
+}
+
+void aeMCPRuleTree::SyncSelection(const ContextRef &context) const{
+	const auto &tree = Owner(context).mpRuleTree;
+	auto &storage = GetActionStorage(context);
+	storage.SetActive(storage->Has(tree.GetActive()) ? tree.GetActive() : aeRule::Ref());
 }
 
 igdeMetaPropertyListStorage<aeRule, aeRule::List>::Storage &aeMCPRuleTree::GetActionStorage(const ContextRef &context) const{

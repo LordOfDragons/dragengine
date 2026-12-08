@@ -68,6 +68,7 @@ public:
 	Action::Ref CreateButtonAction(TargetButton target, igdeWidget &owner) override;
 	
 	aeRule::Ref GetActiveRule(const ContextRef &context) const;
+	void SyncSelection(const ContextRef &context) const;
 	igdeMetaPropertyListStorage<aeRule, aeRule::List>::Storage &GetActionStorage(
 		const ContextRef &context) const;
 	igdeMetaPropertyList &GetActionProperty(const ContextRef &context) const;
