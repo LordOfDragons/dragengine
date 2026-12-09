@@ -1005,6 +1005,9 @@ const aeRuleInverseKinematic &rule){
 	if(rule.mpAdjustOrientation){
 		writer.WriteDataTagBool("adjustOrientation", rule.mpAdjustOrientation);
 	}
+	if(rule.mpAdjustPosition){
+		writer.WriteDataTagBool("adjustPosition", rule.mpAdjustPosition);
+	}
 	
 	if(!rule.mpSolverBone->IsEmpty()){
 		writer.WriteDataTagString("solverBone", rule.mpSolverBone.GetValue());
@@ -2590,6 +2593,9 @@ aeRule::Ref aeLSAnimator::pLoadRuleInverseKinematic(decXmlElementTag *root, aeAn
 					
 				}else if(strcmp(tag->GetName(), "adjustOrientation") == 0){
 					rule->mpAdjustOrientation = GetCDataBool(*tag);
+					
+				}else if(strcmp(tag->GetName(), "adjustPosition") == 0){
+					rule->mpAdjustPosition = GetCDataBool(*tag);
 					
 				}else if(strcmp(tag->GetName(), "position") == 0){ // deprecated
 					vector.SetZero();

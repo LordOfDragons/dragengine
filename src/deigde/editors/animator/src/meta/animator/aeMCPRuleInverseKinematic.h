@@ -105,6 +105,22 @@ public:
 	}
 };
 
+class aeMCPRuleInverseKinematicAdjustPosition :
+	public aeRuleInverseKinematic::MetaProperty<igdeMetaPropertyBooleanStorage>{
+public:
+	aeMCPRuleInverseKinematicAdjustPosition() : igdeMetaPropertyMCT(
+		"animator.rule_inverse_kinematics.adjustPosition",
+		"Animator.WPAPanelRuleInverseKinematic.AdjustPosition"){
+			SetDefaultValue(true);
+		}
+	
+	~aeMCPRuleInverseKinematicAdjustPosition() override = default;
+	
+	Storage &GetStorage(const igdeMetaContext::Ref &context) const override{
+		return Owner(context).mpAdjustPosition;
+	}
+};
+
 class aeMCPRuleInverseKinematicUseSolverBone :
 	public aeRuleInverseKinematic::MetaProperty<igdeMetaPropertyBooleanStorage>{
 public:

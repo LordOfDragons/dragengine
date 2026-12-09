@@ -223,6 +223,7 @@ void aeMCRuleInverseKinematicProperties::Init(const aeMCAnimatorProperties &prop
 	localPosition = deTObjectReference<aeMCPRuleInverseKinematicLocalPosition>::New();
 	localOrientation = deTObjectReference<aeMCPRuleInverseKinematicLocalOrientation>::New();
 	adjustOrientation = deTObjectReference<aeMCPRuleInverseKinematicAdjustOrientation>::New();
+	adjustPosition = deTObjectReference<aeMCPRuleInverseKinematicAdjustPosition>::New();
 	useSolverBone = deTObjectReference<aeMCPRuleInverseKinematicUseSolverBone>::New();
 	solverBone = deTObjectReference<aeMCPRuleInverseKinematicSolverBone>::New();
 	reachRange = deTObjectReference<aeMCPRuleInverseKinematicReachRange>::New();
@@ -243,6 +244,7 @@ void aeMCRuleInverseKinematicProperties::Init(const aeMCAnimatorProperties &prop
 			localPosition, targetLocalPosition,
 			localOrientation, targetLocalOrientation,
 			adjustOrientation,
+			adjustPosition,
 			useSolverBone,
 			solverBone,
 			reachRange, targetReachRange, reachBone, reachCenter,

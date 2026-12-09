@@ -525,8 +525,10 @@ Wendet alle Regeln (alle) an oder mischt zwei ausgewählte Regeln mithilfe des A
 	<translation name="Animator.WPAPanelRuleInverseKinematic.GoalPosition.ToolTip">Legt die zu erreichende Position fest</translation>
 	<translation name="Animator.WPAPanelRuleInverseKinematic.GoalOrientation">Zieldrehung</translation>
 	<translation name="Animator.WPAPanelRuleInverseKinematic.GoalOrientation.ToolTip">Legt die Ausrichtung fest, die erreicht werden soll</translation>
-	<translation name="Animator.WPAPanelRuleInverseKinematic.AdjustOrientation">Ausrichten</translation>
-	<translation name="Animator.WPAPanelRuleInverseKinematic.AdjustOrientation.ToolTip">Legt fest, ob die Zielausrichtung erreicht werden soll</translation>
+	<translation name="Animator.WPAPanelRuleInverseKinematic.AdjustOrientation">Drehung ausrichten</translation>
+	<translation name="Animator.WPAPanelRuleInverseKinematic.AdjustOrientation.ToolTip">Legt fest, ob die Zieldrehung erreicht werden soll</translation>
+	<translation name="Animator.WPAPanelRuleInverseKinematic.AdjustPosition">Position anpassen</translation>
+	<translation name="Animator.WPAPanelRuleInverseKinematic.AdjustPosition.ToolTip">Legt fest, ob die Zielposition erreicht werden soll</translation>
 	<translation name="Animator.WPAPanelRuleInverseKinematic.LocalPosition">Lokale Position</translation>
 	<translation name="Animator.WPAPanelRuleInverseKinematic.LocalPosition.ToolTip">Legt die Zielposition relativ zum lokalen Koordinatensystem des Knochens fest.</translation>
 	<translation name="Animator.WPAPanelRuleInverseKinematic.LocalOrientation">Lokale Drehung</translation>

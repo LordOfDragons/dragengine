@@ -51,7 +51,7 @@ public:
 	igdeMetaPropertyVectorStorageQuaternion::Storage mpGoalOrientation;
 	igdeMetaPropertyVectorStorage::Storage mpLocalPosition;
 	igdeMetaPropertyVectorStorageQuaternion::Storage mpLocalOrientation;
-	igdeMetaPropertyBooleanStorage::Storage mpAdjustOrientation;
+	igdeMetaPropertyBooleanStorage::Storage mpAdjustOrientation, mpAdjustPosition;
 	igdeMetaPropertyBooleanStorage::Storage mpUseSolverBone;
 	igdeMetaPropertyStringStorage::Storage mpSolverBone;
 	igdeMetaPropertyFloatStorage::Storage mpReachRange;

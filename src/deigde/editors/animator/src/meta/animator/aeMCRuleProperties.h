@@ -198,6 +198,7 @@ public:
 	deTObjectReference<aeMCPRuleInverseKinematicLocalPosition> localPosition;
 	deTObjectReference<aeMCPRuleInverseKinematicLocalOrientation> localOrientation;
 	deTObjectReference<aeMCPRuleInverseKinematicAdjustOrientation> adjustOrientation;
+	deTObjectReference<aeMCPRuleInverseKinematicAdjustPosition> adjustPosition;
 	deTObjectReference<aeMCPRuleInverseKinematicUseSolverBone> useSolverBone;
 	deTObjectReference<aeMCPRuleInverseKinematicSolverBone> solverBone;
 	deTObjectReference<aeMCPRuleInverseKinematicReachRange> reachRange;

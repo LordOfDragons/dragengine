@@ -53,6 +53,7 @@ mpGoalOrientation(windowMain.GetMCAnimatorProperties().ruleInverseKinematic.goal
 mpLocalPosition(windowMain.GetMCAnimatorProperties().ruleInverseKinematic.localPosition, metaContext),
 mpLocalOrientation(windowMain.GetMCAnimatorProperties().ruleInverseKinematic.localOrientation, metaContext),
 mpAdjustOrientation(windowMain.GetMCAnimatorProperties().ruleInverseKinematic.adjustOrientation, metaContext),
+mpAdjustPosition(windowMain.GetMCAnimatorProperties().ruleInverseKinematic.adjustPosition, metaContext),
 mpUseSolverBone(windowMain.GetMCAnimatorProperties().ruleInverseKinematic.useSolverBone, metaContext),
 mpSolverBone(windowMain.GetMCAnimatorProperties().ruleInverseKinematic.solverBone, metaContext),
 mpReachRange(windowMain.GetMCAnimatorProperties().ruleInverseKinematic.reachRange, metaContext),
@@ -96,6 +97,13 @@ mpTargetReachCenter(windowMain.GetMCAnimatorProperties().ruleInverseKinematic.ta
 	mpAdjustOrientation.onValueChanged = [this](){
 		if(GetEngineRule()){
 			((deAnimatorRuleInverseKinematic*)GetEngineRule())->SetAdjustOrientation(mpAdjustOrientation);
+		}
+		NotifyRuleChanged();
+	};
+	
+	mpAdjustPosition.onValueChanged = [this](){
+		if(GetEngineRule()){
+			((deAnimatorRuleInverseKinematic*)GetEngineRule())->SetAdjustPosition(mpAdjustPosition);
 		}
 		NotifyRuleChanged();
 	};
@@ -187,6 +195,7 @@ aeRuleInverseKinematic(copy.GetWindowMain(), copy.mpName)
 	mpLocalPosition.SetValue(copy.mpLocalPosition, false);
 	mpLocalOrientation.SetValue(copy.mpLocalOrientation, false);
 	mpAdjustOrientation.SetValue(copy.mpAdjustOrientation, false);
+	mpAdjustPosition.SetValue(copy.mpAdjustPosition, false);
 	mpUseSolverBone.SetValue(copy.mpUseSolverBone, false);
 	mpSolverBone.SetValue(copy.mpSolverBone, false);
 	mpReachRange.SetValue(copy.mpReachRange, false);
@@ -257,6 +266,7 @@ deAnimatorRule::Ref aeRuleInverseKinematic::CreateEngineRule(){
 	engRule->SetLocalPosition(mpLocalPosition);
 	engRule->SetLocalOrientation(mpLocalOrientation);
 	engRule->SetAdjustOrientation(mpAdjustOrientation);
+	engRule->SetAdjustPosition(mpAdjustPosition);
 	engRule->SetUseSolverBone(mpUseSolverBone);
 	engRule->SetSolverBone(mpSolverBone);
 	engRule->SetReachRange(mpReachRange);

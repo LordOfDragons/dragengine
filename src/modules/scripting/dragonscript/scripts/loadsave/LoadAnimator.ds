@@ -645,6 +645,9 @@ class LoadAnimator extends BaseXmlLoader
 			elif tagName.equals("adjustOrientation")
 				rule.setAdjustOrientation(element.getFirstCDataBool())
 				
+			elif tagName.equals("adjustPosition")
+				rule.setAdjustPosition(element.getFirstCDataBool())
+				
 			elif tagName.equals("solverBone")
 				rule.setSolverBone(element.getFirstCData())
 				

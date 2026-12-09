@@ -824,6 +824,9 @@ const decXmlElementTag &root, deAnimator &animator){
 		}else if(tagName == "adjustOrientation"){
 			rule->SetAdjustOrientation(GetCDataBool(*tag));
 			
+		}else if(tagName == "adjustPosition"){
+			rule->SetAdjustPosition(GetCDataBool(*tag));
+			
 		}else if(tagName == "solverBone"){
 			rule->SetSolverBone(GetCDataString(*tag));
 			

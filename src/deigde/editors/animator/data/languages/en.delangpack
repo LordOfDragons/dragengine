@@ -531,6 +531,8 @@ Apply all rules (all) or blend between two selected rules using the select targe
 	<translation name="Animator.WPAPanelRuleInverseKinematic.GoalOrientation.ToolTip">Sets the orientation to reach</translation>
 	<translation name="Animator.WPAPanelRuleInverseKinematic.AdjustOrientation">Adjust Orientation</translation>
 	<translation name="Animator.WPAPanelRuleInverseKinematic.AdjustOrientation.ToolTip">Determines if the bone orientation is adjusted</translation>
+	<translation name="Animator.WPAPanelRuleInverseKinematic.AdjustPosition">Adjust Position</translation>
+	<translation name="Animator.WPAPanelRuleInverseKinematic.AdjustPosition.ToolTip">Determines if the bone position is adjusted</translation>
 	<translation name="Animator.WPAPanelRuleInverseKinematic.LocalPosition">Local Position</translation>
 	<translation name="Animator.WPAPanelRuleInverseKinematic.LocalPosition.ToolTip">Sets the goal position relative to the bone local coordinate system</translation>
 	<translation name="Animator.WPAPanelRuleInverseKinematic.LocalOrientation">Local Orientation</translation>
