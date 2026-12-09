@@ -1005,7 +1005,7 @@ const aeRuleInverseKinematic &rule){
 	if(rule.mpAdjustOrientation){
 		writer.WriteDataTagBool("adjustOrientation", rule.mpAdjustOrientation);
 	}
-	if(rule.mpAdjustPosition){
+	if(!rule.mpAdjustPosition){
 		writer.WriteDataTagBool("adjustPosition", rule.mpAdjustPosition);
 	}
 	
