@@ -50,6 +50,9 @@ Neu zuweisen?</translation>
 	<translation name='UI.Settings.ModuleParameters.SelectParameterValue'>Parameterwert auswählen</translation>
 	<translation name='UI.Settings.ModuleParameters.SelectValue'>Wert auswählen.</translation>
 	<translation name='UI.Settings.ModuleParameters.DefaultInfoText'>&lt; Für Informationen Parameter-Name anklicken &gt;</translation>
+	<translation name='UI.Settings.BaseSettingsPanel.SelectSettingValue'>Parameterwert auswählen</translation>
+	<translation name='UI.Settings.BaseSettingsPanel.SelectValue'>Wert auswählen.</translation>
+	<translation name='UI.Settings.BaseSettingsPanel.DefaultInfoText'>&lt; Für Informationen Parameter-Name anklicken &gt;</translation>
 	<translation name='UI.Settings.Label.Language'>Sprache</translation>
 	<translation name='UI.Settings.ToolTip.Language'>Sprache wählen</translation>
 	<translation name='UI.Command.Quit.DisplayName'>Beenden</translation>

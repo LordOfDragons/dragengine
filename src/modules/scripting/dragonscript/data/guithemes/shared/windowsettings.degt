@@ -33,4 +33,84 @@
 	<designer name='Panel.Settings.Buttons.Dialog' type='Widget'>
 		<borderSize parameter='normal.padding' left='0' top='20' right='0' bottom='0'/>
 	</designer>
+	
+	
+	<!--
+	BaseSettingsPanel widgets. These designers can be defined:
+	- 'Panel.BaseSettingsPanel.Content'
+	  BaseSettingsPanel panel
+	- 'Panel.BaseSettingsPanel.Settings'
+	  Panel containing all setting widgets
+	- 'Viewport.BaseSettingsPanel.Settings'
+	  Viewport containing 'Panel.BaseSettingsPanel.Settings' panel
+	- 'TextArea.BaseSettingsPanel.ParameterInfo'
+	  TextArea showing parameter information
+	- 'Panel.BaseSettingsPanel.Boolean'
+	  BSPBooleanSetting panel
+	- 'CheckBox.BaseSettingsPanel.Boolean.Value'
+	  BSPBooleanSetting CheckBox
+	- 'Panel.BaseSettingsPanel.Integer'
+	  BSPIntegerSetting panel
+	- 'TextField.BaseSettingsPanel.Integer.Value'
+	  BSPIntegerSetting TextField
+	- 'Panel.BaseSettingsPanel.Number'
+	  BSPNumberSetting panel
+	- 'TextField.BaseSettingsPanel.Number.Value'
+	  BSPNumberSetting TextField
+	- 'Panel.BaseSettingsPanel.Selection'
+	  BSPSelectionSetting panel
+	- 'Button.BaseSettingsPanel.Selection.Prev'
+	  BSPSelectionSetting previous value Button
+	- 'Button.BaseSettingsPanel.Selection.Next'
+	  BSPSelectionSetting next value Button
+	- 'Label.BaseSettingsPanel.Selection.Value'
+	  BSPSelectionSetting value Label
+	- 'Panel.BaseSettingsPanel.String'
+	  BSPStringSetting panel
+	- 'TextField.BaseSettingsPanel.String.Value'
+	  BSPStringSetting TextField
+	- 'Panel.BaseSettingsPanel.Range'
+	  BSPRangeSetting panel
+	- 'Slider.BaseSettingsPanel.Range'
+	  BSPRangeSetting Slider
+	- 'TextField.BaseSettingsPanel.Range.Value'
+	  BSPRangeSetting TextField
+	-->
+	<designer name='Viewport.BaseSettingsPanel.Settings' type='Widget'>
+		<border parameter='normal.border' type='CanvasCreator'>
+			<canvasCreator parameter='canvasCreator' extend='../modern/framed/normal.decc'/>
+			<borderSize parameter='size' all='2'/>
+		</border>
+	</designer>
+	
+	<designer name='Panel.BaseSettingsPanel.Settings' type='Widget'>
+		<borderSize parameter='normal.padding' left='5' top='2' right='5' bottom='2'/>
+	</designer>
+	
+	<designer name='Panel.BaseSettingsPanel.Selection' type='Widget'>
+		<canvasCreator parameter='normal.canvas' extend='../modern/framed/background.decc'/>
+		<border parameter='normal.border' type='CanvasCreator'>
+			<canvasCreator parameter='canvasCreator' extend='../modern/framed/normal.decc'/>
+			<borderSize parameter='size' left='0' top='2' right='0' bottom='2'/>
+		</border>
+		<borderSize parameter='normal.padding' left='2' right='2'/>
+		
+		<!--
+		<canvasCreator parameter='disabled.canvas' extend='framed/background-disabled.decc'/>
+		<border parameter='disabled.border' type='CanvasCreator'>
+			<canvasCreator parameter='canvasCreator' extend='framed/disabled.decc'/>
+			<borderSize parameter='size' left='0' top='2' right='0' bottom='2'/>
+		</border>
+		-->
+		
+		<border parameter='hover.border' type='CanvasCreator'>
+			<canvasCreator parameter='canvasCreator' extend='../modern/framed/hover.decc'/>
+			<borderSize parameter='size' left='0' top='2' right='0' bottom='2'/>
+		</border>
+	</designer>
+	
+	<designer name='Label.BaseSettingsPanel.Selection.Value' type='Label'>
+		<color parameter='normal.textColor' r='0' g='0' b='0'/>
+		<font parameter='normal.font' size='15'>../modern/fonts/liberation/sans/regular.ttf</font>
+	</designer>
 </guiTheme>

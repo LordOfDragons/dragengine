@@ -1,0 +1,382 @@
+/*
+ * MIT License
+ *
+ * Copyright (C) 2026, DragonDreams GmbH (info@dragondreams.ch)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+namespace Dragengine.Gui
+pin Dragengine.Gui.Layouts
+pin Dragengine.Gui.Events
+
+/**
+ * \brief Selection setting.
+ * \version 1.36
+ * 
+ * Implement \ref #getValue() and \ref #setValue() to use.
+ * 
+ * The following designer selectors are used:
+ * - Panel.BaseSettingsPanel.Selection
+ * - Button.BaseSettingsPanel.Selection.Prev
+ * - Button.BaseSettingsPanel.Selection.Next
+ * - Label.BaseSettingsPanel.Selection.Value
+ * 
+ * The following translations are used:
+ * - UI.Settings.BaseSettingsPanel.SelectSettingValue
+ * - UI.Settings.BaseSettingsPanel.SelectValue
+ */
+abstract class BSPSelectionSetting extends DefaultBSPSetting
+	/**
+	 * \brief Editor widget.
+	 */
+	class Editor extends Panel
+		/**
+		 * \brief Select previous value.
+		 */
+		class SelectPrevValue implements ActionListener
+			var Editor pEditor
+			
+			func new(Editor editor)
+				pEditor = editor
+			end
+			
+			func void onAction(ActionEvent event)
+				pEditor.selectPrevValue()
+			end
+		end
+		
+		/**
+		 * \brief Select next value.
+		 */
+		class SelectNextValue implements ActionListener
+			var Editor pEditor
+			
+			func new(Editor editor)
+				pEditor = editor
+			end
+			
+			func void onAction(ActionEvent event)
+				pEditor.selectNextValue()
+			end
+		end
+		
+		/**
+		 * \brief Pick value from list action.
+		 */
+		class SelectFromList extends ClickedActionListener
+			var Editor pEditor
+			
+			func new(Editor editor)
+				pEditor = editor
+			end
+			
+			func void onAction()
+				pEditor.selectFromList()
+			end
+		end
+		
+		/**
+		 * \brief Design parent on mouse enter, move and leave.
+		 */
+		class ForwardMouseEnterMoveLeave extends DefaultMouseListener
+			var Widget pWidget
+			
+			func new(Widget widget)
+				pWidget = widget
+			end
+			
+			func void onMouseEnter(MouseEvent event)
+				pWidget.sendEvent(event)
+			end
+			
+			func void onMouseMove(MouseEvent event)
+				pWidget.sendEvent(event)
+			end
+			
+			func void onMouseLeave(MouseEvent event)
+				pWidget.sendEvent(event)
+			end
+		end
+		
+		
+		var BSPSelectionSetting pSetting
+		var DefaultTextModel pModelSelectedValue
+		var DefaultListModel pModelValues
+		var Button pButtonPrev, pButtonNext
+		var Label pLabelValue
+		
+		
+		/**
+		 * \brief Create editor widget.
+		 */
+		func new(BSPSelectionSetting setting)
+			if setting == null
+				throw ENullPointer.new()
+			end
+			
+			pSetting = setting
+			pModelValues = DefaultListModel.new(setting.getOptions())
+			pModelSelectedValue = DefaultTextModel.new()
+			
+			runWhileBlockingLayout(block
+				setDesignerSelector("Panel.BaseSettingsPanel.Selection")
+				setLayout(BorderLayout.new())
+				
+				pButtonPrev = Button.new("",\
+					Image.new("/shareddata/guithemes/modern/arrows/left_normal.png"),\
+					SelectPrevValue.new(this))
+				pButtonPrev.setDesignerSelector("Button.BaseSettingsPanel.Selection.Prev")
+				addWidget(pButtonPrev, BorderLayout.Area.left)
+				
+				pLabelValue = Label.new(pModelSelectedValue)
+				pLabelValue.setDesignerSelector("Label.BaseSettingsPanel.Selection.Value")
+				pLabelValue.addMouseListener(SelectFromList.new(this))
+				pLabelValue.addMouseListener(ParentWheelActionListener.new(this))
+				pLabelValue.addMouseListener(ForwardMouseEnterMoveLeave.new(this))
+				addWidget(pLabelValue, BorderLayout.Area.content)
+				
+				pButtonNext = Button.new("",\
+					Image.new("/shareddata/guithemes/modern/arrows/right_normal.png"),\
+					SelectNextValue.new(this))
+				pButtonNext.setDesignerSelector("Button.BaseSettingsPanel.Selection.Next")
+				addWidget(pButtonNext, BorderLayout.Area.right)
+				
+				setting.resetSetting(this)
+			end)
+			
+			var BaseSettingsPanel.FocusShowInfo showInfo = BaseSettingsPanel.FocusShowInfo.new(setting)
+			pButtonPrev.addFocusListener(showInfo)
+			pButtonNext.addFocusListener(showInfo)
+			pLabelValue.addMouseListener(BaseSettingsPanel.ClickShowInfo.new(setting))
+		end
+		
+		func void dispose()
+			pSetting = null
+			pModelSelectedValue = null
+			pModelValues = null
+			pButtonPrev = pButtonNext = null
+			pLabelValue = null
+			super.dispose()
+		end
+		
+		
+		/**
+		 * \brief Previous button.
+		 */
+		func Button getButtonPrev()
+			return pButtonPrev
+		end
+		
+		/**
+		 * \brief Next button.
+		 */
+		func Button getButtonNext()
+			return pButtonNext
+		end
+		
+		/**
+		 * \brief Value label.
+		 */
+		func Label getLabelValue()
+			return pLabelValue
+		end
+		
+		
+		/**
+		 * \brief Select previous value.
+		 */
+		func void selectPrevValue()
+			if pModelValues.getSelected() > 0
+				setValue(pModelValues.getAt(pModelValues.getSelected() - 1) cast Option)
+				updateInfoText()
+			end
+		end
+		
+		/**
+		 * \brief Select next value.
+		 */
+		func void selectNextValue()
+			if pModelValues.getSelected() < pModelValues.getCount() - 1
+				setValue(pModelValues.getAt(pModelValues.getSelected() + 1) cast Option)
+				updateInfoText()
+			end
+		end
+		
+		/**
+		 * \brief Select value from list.
+		 */
+		func void selectFromList()
+			WindowDialog.chooseList(getWindow(),\
+				"@UI.Settings.BaseSettingsPanel.SelectSettingValue",\
+				"@UI.Settings.BaseSettingsPanel.SelectValue", null, pModelValues,\
+				DefaultListElementRenderer.new(String.new('X', 20)), null, null,\
+					WindowDialog.BlockResultListener.new(block int result
+						if result != -1
+							setValue(pModelValues.getAt(result) cast Option)
+							updateInfoText()
+						end
+					end))
+		end
+		
+		
+		/**
+		 * \brief Value.
+		 */
+		func Option getValue()
+			return pModelValues.getSelectedElement() cast Option
+		end
+		
+		/**
+		 * \brief Select value.
+		 */
+		func void setValue(Option value)
+			pModelValues.setSelectedElement(value)
+			pModelSelectedValue.setText(value != null if value.getLabel() else "-")
+		end
+		
+		
+		/**
+		 * \brief Update information text model in parent \ref BaseSettingsPanel.
+		 */
+		func void updateInfoText()
+			BaseSettingsPanel.getParentPanel(this).showInfo(pSetting)
+		end
+	end
+	
+	
+	/**
+	 * \brief Selection options.
+	 */
+	class Option
+		var Object pValue
+		var String pLabel, pInfoText
+		
+		func new(Object value, String label, String infoText)
+			pValue = value
+			pLabel = label
+			pInfoText = infoText
+		end
+		
+		func Object getValue()
+			return pValue
+		end
+		
+		func String getLabel()
+			return pLabel
+		end
+		
+		func String getInfoText()
+			return pInfoText
+		end
+		
+		func String toString()
+			return pLabel
+		end
+		
+		func bool equals(Object other)
+			return other castable Option and pValue.equals((other cast Option).pValue)
+		end
+	end
+	
+	
+	var Array pOptions
+	
+	
+	/**
+	 * \brief Create selection setting.
+	 */
+	func new(String label, String infoText) super(label, infoText)
+		pOptions = Array.new()
+	end
+	
+	/**
+	 * \brief Create selection setting.
+	 */
+	func new(String label, String infoText, Array options) super(label, infoText)
+		if options == null
+			throw ENullPointer.new("options")
+		end
+		pOptions = options
+	end
+	
+	
+	/** \brief Options as \ref Array of \ref SelectionOption. */
+	func Array getOptions()
+		return pOptions
+	end
+	
+	
+	func Widget createEditor()
+		return Editor.new(this)
+	end
+	
+	func String getInfoText(Widget editor)
+		var String infoText = super.getInfoText(editor)
+		
+		if editor != null
+			var Option value = (editor cast Editor).getValue()
+			if value != null
+				infoText = formatInfoText(editor, infoText, value)
+			end
+		end
+		
+		return infoText
+	end
+	
+	/**
+	 * \brief Combine setting info text with selected value info text.
+	 * 
+	 * Default implementation formats like this:
+	 * \code
+	 * {setting.infoText}
+	 * 
+	 * {selected.label}: {selected.infoText}
+	 * \endcode
+	 * 
+	 * Translation is done using translation functions of editor widget.
+	 */
+	func String formatInfoText(Widget editor, String infoText, Option selected)
+		return "{}\n\n{}: {}".format(Array.newWith(editor.translate(infoText),\
+			editor.translate(selected.getLabel()), editor.translate(selected.getInfoText())))
+	end
+	
+	func void saveSetting(Widget editor)
+		var Option value = (editor cast Editor).getValue()
+		setValue(value != null if value.getValue() else null)
+	end
+	
+	func void resetSetting(Widget editor)
+		var Object value = getValue()
+		(editor cast Editor).setValue(pOptions.find(block Option each
+			return each.getValue().equals(value)
+		end) cast Option)
+	end
+	
+	
+	/**
+	 * \brief Get setting value.
+	 */
+	abstract func Object getValue()
+	
+	/**
+	 * \brief Set setting value.
+	 */
+	abstract func void setValue(Object value)
+end

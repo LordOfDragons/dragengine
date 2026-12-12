@@ -1,0 +1,146 @@
+/*
+ * MIT License
+ *
+ * Copyright (C) 2026, DragonDreams GmbH (info@dragondreams.ch)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+namespace Dragengine.Gui
+pin Dragengine.Gui.Layouts
+
+/**
+ * \brief Integer setting using \ref TextField.
+ * \version 1.36
+ * 
+ * Implement \ref #getValue() and \ref #setValue() to use.
+ * 
+ * The following designer selectors are used:
+ * - Panel.BaseSettingsPanel.Integer
+ * - TextField.BaseSettingsPanel.Integer.Value
+ */
+abstract class BSPIntegerSetting extends DefaultBSPSetting
+	/**
+	 * \brief Editor widget.
+	 */
+	class Editor extends Panel
+		var TextField pTextField
+		
+		
+		/**
+		 * \brief Create editor widget.
+		 */
+		func new(BSPIntegerSetting setting)
+			if setting == null
+				throw ENullPointer.new()
+			end
+			
+			runWhileBlockingLayout(block
+				setDesignerSelector("Panel.BaseSettingsPanel.Integer")
+				setLayout(BoxLayout.new(LayoutAxis.x))
+				
+				pTextField = TextField.new()
+				pTextField.setDesignerSelector("TextField.BaseSettingsPanel.Integer.Value")
+				pTextField.setValidator(setting.getValidator())
+				addWidget(pTextField)
+				
+				setting.resetSetting(this)
+			end)
+			
+			pTextField.addFocusListener(BaseSettingsPanel.FocusShowInfo.new(setting))
+		end
+		
+		func void dispose()
+			pTextField = null
+			super.dispose()
+		end
+		
+		
+		/**
+		 * \brief Text field widget.
+		 */
+		func TextField getTextField()
+			return pTextField
+		end
+		
+		/**
+		 * \brief Value.
+		 */
+		func int getValue()
+			return pTextField.getText().toInt()
+		end
+		
+		/**
+		 * \brief Set value.
+		 */
+		func void setValue(int value)
+			pTextField.setText(value.toString())
+		end
+	end
+	
+	
+	var TextValidator pValidator
+	
+	
+	/**
+	 * \brief Create integer setting.
+	 */
+	func new(String label, String infoText) super(label, infoText)
+		pValidator = SimpleTextValidator.new(12, SimpleTextValidator.CharacterClass.digitsNegative)
+	end
+	
+	
+	/**
+	 * \brief Text validator or null.
+	 */
+	func TextValidator getValidator()
+		return pValidator
+	end
+	
+	/**
+	 * \brief Set text validator or null.
+	 */
+	func void setValidator(TextValidator validator)
+		pValidator = validator
+	end
+	
+	
+	func Widget createEditor()
+		return Editor.new(this)
+	end
+	
+	func void saveSetting(Widget editor)
+		setValue((editor cast Editor).getValue())
+	end
+	
+	func void resetSetting(Widget editor)
+		(editor cast Editor).setValue(getValue())
+	end
+	
+	
+	/**
+	 * \brief Get setting value.
+	 */
+	abstract func int getValue()
+	
+	/**
+	 * \brief Set setting value.
+	 */
+	abstract func void setValue(int value)
+end

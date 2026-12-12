@@ -1,0 +1,353 @@
+/*
+ * MIT License
+ *
+ * Copyright (C) 2026, DragonDreams GmbH (info@dragondreams.ch)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+namespace Dragengine.Gui
+pin Dragengine.Gui.Events
+pin Dragengine.Gui.Layouts
+pin Dragengine.Gui.Listeners
+pin Dragengine.Scenery
+pin Dragengine.Utils
+
+
+/**
+ * \brief Base panel to edit settings.
+ * \version 1.36
+ * 
+ * Supports adding settings using Setting interface implementing classes.
+ * This allows applications to add a settings sheet with minimal effort.
+ * 
+ * The following designer selectors are used:
+ * - Panel.BaseSettingsPanel.Content
+ * - Viewport.BaseSettingsPanel.Settings
+ * - Panel.BaseSettingsPanel.Settings
+ * - TextArea.BaseSettingsPanel.ParameterInfo
+ * 
+ * The following translations are used:
+ * - UI.Settings.BaseSettingsPanel.DefaultInfoText
+ */
+class BaseSettingsPanel extends Panel
+	/**
+	 * \brief \ref WindowSettingsSheet using \ref BaseSettingsPanel.
+	 */
+	class Sheet extends DefaultWindowSettingsSheet
+		var Array pSettings
+		
+		/**
+		 * \brief Create setting sheet with identifier and title.
+		 * \param identifier Unique sheet identifier.
+		 * \param title Sheet title. Can begin with '@' to use translation.
+		 * \param settings Array of \ref Setting instances in the order they should be displayed.
+		 */
+		func new(String identifier, String title, Array settings) super(identifier, title)
+			if settings == null
+				throw ENullPointer.new("settings")
+			end
+			pSettings = settings
+		end
+		
+		/** \brief Array of \ref Setting. */
+		func Array getSettings()
+			return pSettings
+		end
+		
+		func Widget createWidget()
+			return BaseSettingsPanel.new(pSettings)
+		end
+		
+		func void saveSettings(Widget widget)
+			(widget cast BaseSettingsPanel).saveSettings()
+		end
+		
+		func void resetSettings(Widget widget)
+			(widget cast BaseSettingsPanel).resetSettings()
+		end
+	end
+	
+	/**
+	 * \brief Panel setting.
+	 */
+	class Setting
+		var BSPSetting pSetting
+		var Widget pLabel, pEditor
+		
+		/**
+		 * \brief Create panel setting.
+		 */
+		func new(BSPSetting setting, Widget label, Widget editor)
+			pSetting = setting
+			pLabel = label
+			pEditor = editor
+		end
+		
+		func BSPSetting getSetting()
+			return pSetting
+		end
+		
+		func Widget getLabel()
+			return pLabel
+		end
+		
+		func Widget getEditor()
+			return pEditor
+		end
+	end
+	
+	/**
+	 * \brief Mouse listener display setting info on clicking.
+	 */
+	class ClickShowInfo extends DefaultMouseListener
+		var BSPSetting pSetting
+		
+		func new(BSPSetting setting)
+			pSetting = setting
+		end
+		
+		func void onButtonPress(MouseEvent event)
+			var Object source = event.getSource()
+			if source != null and source castable Widget
+				BaseSettingsPanel.getParentPanel(source cast Widget).showInfo(pSetting)
+			end
+		end
+	end
+	
+	/**
+	 * \brief Display setting info on obtaining focus.
+	 */
+	class FocusShowInfo extends DefaultFocusListener
+		var BSPSetting pSetting
+		
+		func new(BSPSetting setting)
+			pSetting = setting
+		end
+		
+		func void onFocusReceived(FocusEvent event)
+			var Object source = event.getSource()
+			if source != null and source castable Widget
+				BaseSettingsPanel.getParentPanel(source cast Widget).showInfo(pSetting)
+			end
+		end
+	end
+	
+	
+	var Panel pPanelSettings
+	var Array pSettings
+	var DefaultTextModel pModelInfoText
+	
+	
+	/**
+	 * \brief Create base settings panel.
+	 */
+	func new(Array settings)
+		pSettings = Array.new()
+		pModelInfoText = DefaultTextModel.new(EngineTranslations.get().translate(\
+			"UI.Settings.BaseSettingsPanel.DefaultInfoText").toUTF8())
+		
+		createContent()
+		setSettings(settings)
+	end
+	
+	func void dispose()
+		pSettings = null
+		pPanelSettings = null
+		pModelInfoText = null
+		super.dispose()
+	end
+	
+	
+	/**
+	 * \brief Set settings.
+	 * 
+	 * Rebuilds settings panel.
+	 */
+	func void setSettings(Array settings)
+		pPanelSettings.runWhileBlockingLayout(block
+			pPanelSettings.removeAllWidgets()
+			pSettings.removeAll()
+			
+			settings.forEach(block BSPSetting each
+				var Widget label = createLabel(each)
+				pPanelSettings.addWidget(label)
+				
+				var Widget editor = each.createEditor()
+				pPanelSettings.addWidget(editor)
+				
+				addSetting(Setting.new(each, label, editor))
+			end)
+		end)
+		pPanelSettings.doLayoutIfBlocked()
+	end
+	
+	/**
+	 * \brief Count of settings.
+	 */
+	func int getSettingCount()
+		return pSettings.getCount()
+	end
+	
+	/**
+	 * \brief Setting at index.
+	 */
+	func Setting getSettingAt(int index)
+		return pSettings.getAt(index) cast Setting
+	end
+	
+	/**
+	 * \brief Visit settings with block receiving \ref Setting.
+	 */
+	func void visitSettings(Block ablock)
+		pSettings.forEach(ablock)
+	end
+	
+	/**
+	 * \brief Find setting with block receiving \ref Setting and returning true if found.
+	 */
+	func Setting findSetting(Block ablock)
+		return pSettings.find(ablock) cast Setting
+	end
+	
+	/**
+	 * \brief Add setting entry.
+	 */
+	protected func void addSetting(Setting entry)
+		if entry == null
+			throw ENullPointer.new()
+		end
+		pSettings.add(entry)
+	end
+	
+	
+	/**
+	 * \brief Information text model.
+	 */
+	func DefaultTextModel getModelInfoText()
+		return pModelInfoText
+	end
+	
+	/**
+	 * \brief Settings panel containing setting widgets.
+	 */
+	func Panel getSettingsPanel()
+		return pPanelSettings
+	end
+	
+	
+	/**
+	 * \brief Save all settings.
+	 */
+	func void saveSettings()
+		pPanelSettings.runWhileBlockingLayout(block
+			pSettings.forEach(block Setting each
+				each.getSetting().saveSetting(each.getEditor())
+			end)
+		end)
+		pPanelSettings.doLayoutIfBlocked()
+	end
+	
+	/**
+	 * \brief Reset all settings.
+	 */
+	func void resetSettings()
+		pPanelSettings.runWhileBlockingLayout(block
+			pSettings.forEach(block Setting each
+				each.getSetting().resetSetting(each.getEditor())
+			end)
+		end)
+		pPanelSettings.doLayoutIfBlocked()
+	end
+	
+	
+	/**
+	 * \brief Show setting information.
+	 */
+	func void showInfo(BSPSetting setting)
+		var Setting entry = pSettings.find(block Setting each
+			return each.getSetting() == setting
+		end) cast Setting
+		if entry != null
+			pModelInfoText.setText(setting.getInfoText(entry.getEditor()))
+		end
+	end
+	
+	
+	/**
+	 * \brief Get parent \ref BaseSettingsPanel or null if not found.
+	 */
+	static func BaseSettingsPanel getParentPanel(Widget editor)
+		var Container parent = editor.getParent()
+		while parent != null and not parent castable BaseSettingsPanel
+			parent = parent.getParent()
+		end
+		return parent cast BaseSettingsPanel
+	end
+	
+	
+	/**
+	 * \brief Create content.
+	 * 
+	 * Default implementation creates scrollable \ref #getSettingsPanel() using \ref FormLayout
+	 * and at the bottom \ref #createSettingInfoTextWidget(). */
+	protected func void createContent()
+		runWhileBlockingLayout(block
+			setLayout(BorderLayout.new(5))
+			setDesignerSelector("Panel.BaseSettingsPanel.Content")
+			
+			pPanelSettings = Panel.new(FormLayout.new(true, 20, 2))
+			pPanelSettings.setDesignerSelector("Panel.BaseSettingsPanel.Settings")
+			
+			var Viewport viewport = Viewport.new(pPanelSettings, BoxLayout.new(LayoutAxis.y))
+			viewport.setDesignerSelector("Viewport.BaseSettingsPanel.Settings")
+			addWidget(ScrollPanel.new(viewport, ScrollPanel.Policy.hidden,\
+				ScrollPanel.Policy.visible), BorderLayout.Area.content)
+			
+			addWidget(ScrollPanel.new(createSettingInfoTextWidget(), ScrollPanel.Policy.hidden,\
+				ScrollPanel.Policy.visible), BorderLayout.Area.bottom)
+		end)
+	end
+	
+	/**
+	 * \brief Create setting information text widget.
+	 * 
+	 * Default implementation creates a read-only \ref TextArea using \ref #getSettingInfoModel().
+	 */
+	protected func Widget createSettingInfoTextWidget()
+		var TextArea textArea = TextArea.new(pModelInfoText)
+		textArea.setReadOnly(true)
+		textArea.setRowCount(5)
+		textArea.setDesignerSelector("TextArea.BaseSettingsPanel.ParameterInfo")
+		return textArea
+	end
+	
+	/**
+	 * \brief Create label widget for a setting.
+	 * 
+	 * Default implementation creates a label with the setting label.
+	 */
+	protected func Widget createLabel(BSPSetting setting)
+		var Label label = Label.new(setting.getLabel())
+		label.setDesignerSelector("Label.BaseSettingsPanel.SettingLabel")
+		label.addMouseListener(ClickShowInfo.new(setting))
+		label.addMouseListener(ParentWheelActionListener.new(pPanelSettings))
+		return label
+	end
+end

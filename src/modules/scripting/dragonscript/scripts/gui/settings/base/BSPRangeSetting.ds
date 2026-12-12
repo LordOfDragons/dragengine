@@ -1,0 +1,229 @@
+/*
+ * MIT License
+ *
+ * Copyright (C) 2026, DragonDreams GmbH (info@dragondreams.ch)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+namespace Dragengine.Gui
+pin Dragengine.Gui.Layouts
+
+/**
+ * \brief Range setting using \ref Slider and \ref TextField.
+ * \version 1.36
+ * 
+ * Implement \ref #getValue() and \ref #setValue() to use.
+ * 
+ * The following designer selectors are used:
+ * - Panel.BaseSettingsPanel.Range
+ * - Slider.BaseSettingsPanel.Range
+ * - TextField.BaseSettingsPanel.Range.Value
+ */
+abstract class BSPRangeSetting extends DefaultBSPSetting
+	/**
+	 * \brief Editor widget.
+	 */
+	class Editor extends Panel
+		var Slider pSlider
+		var TextField pTextField
+		var DefaultRangeModel pModel
+		
+		
+		/**
+		 * \brief Create editor widget.
+		 */
+		func new(BSPRangeSetting setting)
+			if setting == null
+				throw ENullPointer.new()
+			end
+			
+			var int lower = setting.getLower()
+			var int upper = setting.getUpper()
+			var int pageSize = setting.getPageSize()
+			var int increment = setting.getIncrement()
+			
+			var int charCount = DEMath.max(lower.toString().getLength(), upper.toString().getLength())
+			var SimpleTextValidator.CharacterClass charClass = lower < 0\
+				if SimpleTextValidator.CharacterClass.digitsNegative\
+				else SimpleTextValidator.CharacterClass.digits
+			
+			pModel = DefaultRangeModel.new(lower, upper, pageSize, lower, increment)
+			
+			runWhileBlockingLayout(block
+				setDesignerSelector("Panel.BaseSettingsPanel.Range")
+				setLayout(FlowLayout.new(LayoutAxis.x, 2, FlowLayout.Stretch.first))
+				
+				pSlider = Slider.new(Orientation.horizontal, pModel)
+				pSlider.setDesignerSelector("Slider.BaseSettingsPanel.Range")
+				addWidget(pSlider)
+				
+				pTextField = TextField.new(RangeTextModel.new(pModel))
+				pTextField.setDesignerSelector("TextField.BaseSettingsPanel.Range.Value")
+				pTextField.setValidator(SimpleTextValidator.new(charCount, charClass))
+				pTextField.setDisplayCharCount(DEMath.min(charCount, 6))
+				addWidget(pTextField)
+				
+				setting.resetSetting(this)
+			end)
+			
+			pSlider.addFocusListener(BaseSettingsPanel.FocusShowInfo.new(setting))
+			pTextField.addFocusListener(BaseSettingsPanel.FocusShowInfo.new(setting))
+		end
+		
+		func void dispose()
+			pTextField = null
+			pSlider = null
+			pModel = null
+			super.dispose()
+		end
+		
+		
+		/**
+		 * \brief Slider widget.
+		 */
+		func Slider getSlider()
+			return pSlider
+		end
+		
+		/**
+		 * \brief Text field widget.
+		 */
+		func TextField getTextField()
+			return pTextField
+		end
+		
+		/**
+		 * \brief Range model.
+		 */
+		func DefaultRangeModel getModel()
+			return pModel
+		end
+		
+		/**
+		 * \brief Value.
+		 */
+		func int getValue()
+			return pModel.getValue()
+		end
+		
+		/**
+		 * \brief Set value.
+		 */
+		func void setValue(int value)
+			pModel.setValue(value)
+		end
+	end
+	
+	
+	var int pLower, pUpper, pPageSize, pIncrement
+	
+	
+	/**
+	 * \brief Create range setting.
+	 */
+	func new(String label, String infoText, int lower, int upper, int pageSize, int increment)\
+	super(label, infoText)
+		pLower = lower
+		pUpper = upper
+		pPageSize = DEMath.max(pageSize, 1)
+		pIncrement = DEMath.max(increment, 1)
+	end
+	
+	
+	/**
+	 * \brief Lower bound.
+	 */
+	func int getLower()
+		return pLower
+	end
+	
+	/**
+	 * \brief Set lower bound.
+	 */
+	func void setLower(int lower)
+		pLower = lower
+	end
+	
+	/**
+	 * \brief Upper bound.
+	 */
+	func int getUpper()
+		return pUpper
+	end
+	
+	/**
+	 * \brief Set upper bound.
+	 */
+	func void setUpper(int upper)
+		pUpper = upper
+	end
+	
+	/**
+	 * \brief Page size.
+	 */
+	func int getPageSize()
+		return pPageSize
+	end
+	
+	/**
+	 * \brief Set page size.
+	 */
+	func void setPageSize(int pageSize)
+		pPageSize = DEMath.max(pageSize, 1)
+	end
+	
+	/**
+	 * \brief Increment.
+	 */
+	func int getIncrement()
+		return pIncrement
+	end
+	
+	/**
+	 * \brief Set increment.
+	 */
+	func void setIncrement(int increment)
+		pIncrement = DEMath.max(increment, 1)
+	end
+	
+	
+	func Widget createEditor()
+		return Editor.new(this)
+	end
+	
+	func void saveSetting(Widget editor)
+		setValue((editor cast Editor).getValue())
+	end
+	
+	func void resetSetting(Widget editor)
+		(editor cast Editor).setValue(getValue())
+	end
+	
+	
+	/**
+	 * \brief Get setting value.
+	 */
+	abstract func int getValue()
+	
+	/**
+	 * \brief Set setting value.
+	 */
+	abstract func void setValue(int value)
+end
