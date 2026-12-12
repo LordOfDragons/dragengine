@@ -366,12 +366,14 @@ class TextArea extends TextWidget implements RangeModelListener
 			newText = newText + curText.substring(pSelectionEnd.getPosition())
 		end
 		
-		if getValidator() == null or getValidator().validates(newText)
-			pCursorPos = pSelectionStart
-			pSelectionEnd = pSelectionStart = null
-			setHasTyped(true)
-			setText(newText)
+		if not isValid(newText)
+			return
 		end
+		
+		pCursorPos = pSelectionStart
+		pSelectionEnd = pSelectionStart = null
+		setHasTyped(true)
+		setText(newText)
 	end
 	
 	
@@ -1130,7 +1132,7 @@ class TextArea extends TextWidget implements RangeModelListener
 					newText = newText + curText.substring(pCursorPos.getPosition())
 				end
 				
-				if getValidator() == null or getValidator().validates(newText)
+				if isValid(newText)
 					pCursorPos = nav // for delete doing this before setText() is fine
 					setHasTyped(true)
 					setText(newText)
@@ -1154,7 +1156,7 @@ class TextArea extends TextWidget implements RangeModelListener
 					newText = newText + curText.substring(nav.getPosition())
 				end
 				
-				if getValidator() == null or getValidator().validates(newText)
+				if isValid(newText)
 					setHasTyped(true)
 					setText(newText)
 				end
@@ -1255,7 +1257,7 @@ class TextArea extends TextWidget implements RangeModelListener
 			newText = newText + curText.substring(pCursorPos.getPosition())
 		end
 		
-		if getValidator() != null and not getValidator().validates(newText)
+		if not isValid(newText)
 			return
 		end
 		

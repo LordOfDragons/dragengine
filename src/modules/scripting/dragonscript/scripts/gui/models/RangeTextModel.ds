@@ -22,9 +22,7 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Gui
-
 
 
 /**
@@ -36,26 +34,23 @@ namespace Dragengine.Gui
  * model controlling the text model.
  */
 class RangeTextModel extends DefaultTextModel implements RangeModelListener
-	/** \brief Range model. */
-	private var WeakReference pRangeModel
-	
+	var WeakReference pRangeModel
 	
 	
 	/** \brief Create text model linked to range model. */
-	public func new(RangeModel rangeModel)
+	func new(RangeModel rangeModel)
 		pRangeModel = WeakReference.new()
 		setRangeModel(rangeModel)
 	end
 	
 	
-	
 	/** \brief Range model or null. */
-	public func RangeModel getRangeModel()
+	func RangeModel getRangeModel()
 		return pRangeModel.get() cast RangeModel
 	end
 	
 	/** \brief Set range model or null. */
-	public func void setRangeModel(RangeModel rangeModel)
+	func void setRangeModel(RangeModel rangeModel)
 		var RangeModel oldRangeModel = pRangeModel.get() cast RangeModel
 		if rangeModel == oldRangeModel
 			return
@@ -74,44 +69,26 @@ class RangeTextModel extends DefaultTextModel implements RangeModelListener
 	end
 	
 	
-	
-	/** \brief Set text. */
-	public func void setText(String text)
-		// set the range model value. this potentially changes the value. if the value
-		// changes our listener will be called which in turn calls super.setText().
-		// this will update the text and notify listener. for this reason why we do
-		// not call super.setText() here after altering the range model since this
-		// would be duplicated
-		var RangeModel rangeModel = pRangeModel.get() cast RangeModel
-		if rangeModel == null
-			super.setText(text)
+	func void setText(String text)
+		super.setText(text)
+		
+		if text.empty() or text.equals("-")
 			return
 		end
 		
-		// if the value is invalid do not change the range model. this allows the user
-		// to delete text or using a validator
-		if rangeModel == null or text.empty()
-			super.setText(text)
+		var RangeModel model = pRangeModel.get() cast RangeModel
+		if model == null
 			return
 		end
 		
-		var int value = text.toInt()
-		if value < rangeModel.getMinimum() or value > rangeModel.getMaximum()
-			super.setText(text)
-			return
-		end
-		
-		rangeModel.setValue(value)
+		model.setValue(text.toInt())
 	end
 	
 	
-	
-	/** \brief Minimum, maximum or page size changed. */
-	public func void rangeChanged(RangeModel rangeModel)
+	func void rangeChanged(RangeModel rangeModel)
 	end
 	
-	/** \brief Value changed. */
-	public func void valueChanged(RangeModel rangeModel)
+	func void valueChanged(RangeModel rangeModel)
 		super.setText(rangeModel.getValue().toString())
 	end
 end

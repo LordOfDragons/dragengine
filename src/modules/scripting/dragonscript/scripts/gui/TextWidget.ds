@@ -185,6 +185,16 @@ class TextWidget extends Widget implements TextModelListener
 		pValidator = validator
 	end
 	
+	/**
+	 * \brief Validate text using validator if present.
+	 * \version 1.36
+	 * 
+	 * Returns true if text validates or no validator is set.
+	 */
+	func bool isValid(String text)
+		return pValidator == null or pValidator.validates(text)
+	end
+	
 	
 	
 	/**
