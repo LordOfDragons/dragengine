@@ -303,7 +303,7 @@ class EMPSystem extends Panel
 				pLabelValue = Label.new(pModelSelectedValue)
 				pLabelValue.setDesignerSelector("Label.EMPSystem.CycleValue.Value")
 				pLabelValue.addMouseListener(SelectFromList.new(this))
-				pLabelValue.addMouseListener(ParentWheelActionListener.new())
+				pLabelValue.addMouseListener(ParentWheelActionListener.new(this))
 				pLabelValue.addMouseListener(ForwardMouseEnterMoveLeave.new(this))
 				addWidget(pLabelValue, BorderLayout.Area.content)
 				
@@ -623,7 +623,9 @@ class EMPSystem extends Panel
 			
 			pPanelParameters = Panel.new(FormLayout.new(true, 20, 2))
 			pPanelParameters.setDesignerSelector("Panel.EMPSystem.Parameters")
+			
 			var Viewport viewport = Viewport.new(pPanelParameters, BoxLayout.new(LayoutAxis.y))
+			viewport.setDesignerSelector("Viewport.EMPSystem.Parameters")
 			addWidget(ScrollPanel.new(viewport, ScrollPanel.Policy.hidden, \
 				ScrollPanel.Policy.visible), BorderLayout.Area.content)
 			
@@ -648,7 +650,7 @@ class EMPSystem extends Panel
 		
 		var Label label = Label.new(name, "Label.EMPSystem.Name")
 		label.addMouseListener(ClickShowInfo.new(parameter, this))
-		label.addMouseListener(ParentWheelActionListener.new())
+		label.addMouseListener(ParentWheelActionListener.new(pPanelParameters))
 		return label
 	end
 	

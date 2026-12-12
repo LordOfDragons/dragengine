@@ -8,6 +8,10 @@
 	    Button to switch to system panel
 	- 'Panel.EMPSystem.Content'
 	    EMPSystem
+	- 'Panel.EMPSystem.Parameters'
+	    Panel containing all parameter widgets
+	- 'Viewport.EMPSystem.Parameters'
+	    Viewport containing 'Panel.EMPSystem.Parameters' panel
 	- 'TextArea.EMPSystem.ParameterInfo'
 	    TextArea in EMPSystem showing parameter information
 	- 'Label.EMPSystem.Name'
@@ -27,7 +31,9 @@
 	- 'Button.EMPSystem.Reset'
 		Reset button
 	-->
-	<designer name='Panel.EMPSystem.Content' type='Widget'>
+	<designer name='Panel.EMPSystem.Content' type='Widget'/>
+	
+	<designer name='Viewport.EMPSystem.Parameters' type='Widget'>
 		<border parameter='normal.border' type='CanvasCreator'>
 			<canvasCreator parameter='canvasCreator' extend='../modern/framed/normal.decc'/>
 			<borderSize parameter='size' all='2'/>
