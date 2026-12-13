@@ -217,4 +217,5 @@ Do you want to re-assign?</translation>
 	<translation name='UI.Submit'>Submit</translation>
 	<translation name='UI.WindowLoading.Loading'>Loading...</translation>
 	<translation name='UI.WindowLoading.Finished'>Press any key to continue</translation>
+	<translation name='UI.WindowLoading.Failed'>Loading Failed</translation>
 </languagePack>

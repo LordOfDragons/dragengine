@@ -22,13 +22,10 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Scenery
-
 pin Dragengine.Gui
 pin Dragengine.Preloading
 pin Dragengine.Utils
-
 
 
 /**
@@ -43,46 +40,41 @@ pin Dragengine.Utils
  * to load null is added to the list.
  */
 class ECPSoundList extends ElementClassProperty implements ResourceListener
-	private var Array pPath
-	private var Array pSounds
-	private var Array pFailedLoading
-	private var PreloadCounter pCounter
-	private var bool pHasPreloaded
-	
+	var Array pPath, pSounds, pFailedLoading, pCounters
+	var bool pHasPreloaded
+	var int pPreloadCount
 	
 	
 	/** \brief Create property. */
-	public func new(String name) super(name)
+	func new(String name) super(name)
 		pPath = Array.new()
 		pSounds = Array.new()
 	end
 	
 	
-	
 	/** \brief Remove all path. */
-	public func void removeAllPath()
+	func void removeAllPath()
 		pPath.removeAll()
 	end
 	
 	/** \brief Add a path. */
-	public func void addPath(String path)
+	func void addPath(String path)
 		pPath.add(path)
 	end
 	
 	
-	
 	/** \brief Number of sounds. */
-	public func int getCount()
+	func int getCount()
 		return pSounds.getCount()
 	end
 	
 	/** \brief Sound at index. */
-	public func Sound getAt(int index)
+	func Sound getAt(int index)
 		return pSounds.getAt(index) cast Sound
 	end
 	
 	/** \brief Get random sound or \em null if no sounds are present. */
-	public func Sound getRandom()
+	func Sound getRandom()
 		if pSounds.getCount() == 0
 			return null
 			
@@ -92,29 +84,28 @@ class ECPSoundList extends ElementClassProperty implements ResourceListener
 	end
 	
 	/** \brief For each sound with block with Sound as parameter. */
-	public func void forEach(Block ablock)
+	func void forEach(Block ablock)
 		pSounds.forEach(ablock)
 	end
 	
 	/** \brief Remove all sounds. */
-	public func void removeAll()
+	func void removeAll()
 		pSounds.removeAll()
 	end
 	
 	/** \brief Add sound. */
-	public func void add(Sound sound)
+	func void add(Sound sound)
 		pSounds.add(sound)
 	end
 	
 	/** \brief Property has been preloaded. */
-	public func bool getHasPreloaded()
+	func bool getHasPreloaded()
 		return pHasPreloaded
 	end
 	
 	
-	
 	/** \brief Set value of property from XML decoded value. */
-	public func void setValue(Object value)
+	func void setValue(Object value)
 		pPath.removeAll()
 		(value cast Array).forEach(block String each
 			pPath.add(each)
@@ -125,7 +116,7 @@ class ECPSoundList extends ElementClassProperty implements ResourceListener
 	 * \brief Copy value from another element class property of the same type.
 	 * \version 1.17
 	 */
-	public func void copyValue(ElementClass elementClass, ElementClassProperty property)
+	func void copyValue(ElementClass elementClass, ElementClassProperty property)
 		var String basePath = elementClass.getBasePath()
 		pPath = (property cast ECPSoundList).pPath.map(block String each
 			return not each.empty() if File.absolutePath(each, basePath).getPath() else null
@@ -133,40 +124,47 @@ class ECPSoundList extends ElementClassProperty implements ResourceListener
 	end
 	
 	
-	
 	/** \brief Preload resources if supported. */
-	public func void preloadResources(ElementClass elementClass, PreloadCounter counter)
+	func void preloadResources(ElementClass elementClass, PreloadCounter counter)
 		if pHasPreloaded
 			return
 		end
 		
-		pHasPreloaded = true
-		pCounter = counter
-		
-		var String basePath = elementClass.getBasePath()
-		
-		// replace the path with the absolute path. otherwise we have to calculate
-		// the absolute path each time finishedLoading() is called since the resource
-		// has the absolute path not matching the relative path. it is save to do
-		// this replacement here once
-		pPath = pPath.map(block String each
-			return each.empty() if "" else File.absolutePath(each, basePath).getPath()
-		end)
-		
-		pPath.forEach(block String each
-			pSounds.add(null)
-			if not each.empty()
-				Sound.loadAsynchron(each, this)
-				counter.increase()
+		if pCounters == null
+			var String basePath = elementClass.getBasePath()
+			
+			// replace the path with the absolute path. otherwise we have to calculate
+			// the absolute path each time finishedLoading() is called since the resource
+			// has the absolute path not matching the relative path. it is save to do
+			// this replacement here once
+			pPath = pPath.map(block String each
+				return each.empty() if "" else File.absolutePath(each, basePath).getPath()
+			end)
+			
+			pPath.forEach(block String each
+				pSounds.add(null)
+				if not each.empty()
+					Sound.loadAsynchron(each, this)
+					pPreloadCount++
+				end
+			end)
+			
+			if pPreloadCount == 0
+				pHasPreloaded = true
+				return
 			end
-		end)
+			
+			pCounters = Array.new()
+		end
+		pCounters.add(counter)
+		counter.increase()
 	end
 	
 	/**
 	 * \brief Log preloading problems.
 	 * \returns True if problems are present.
 	 */
-	public func bool logPreloadProblems(ElementClass elementClass, Console console)
+	func bool logPreloadProblems(ElementClass elementClass, Console console)
 		if pFailedLoading == null
 			return false
 		end
@@ -179,23 +177,36 @@ class ECPSoundList extends ElementClassProperty implements ResourceListener
 	end
 	
 	
-	
 	/** \brief Resource has finished loading. */
-	public func void finishedLoading(String path, ResourceLoaderType resourceType, Object resource)
+	func void finishedLoading(String path, ResourceLoaderType resourceType, Object resource)
 		pPath.forEach(block int index, String each
 			if each.equals(path)
 				pSounds.setAt(index, resource)
 			end
 		end)
-		pCounter.decrease()
+		checkFinishPreload()
 	end
 	
 	/** \brief Resource failed loading. */
-	public func void failedLoading(String path, ResourceLoaderType resourceType)
+	func void failedLoading(String path, ResourceLoaderType resourceType)
 		if pFailedLoading == null
 			pFailedLoading = Array.new()
 		end
 		pFailedLoading.add(path)
-		pCounter.decrease()
+		checkFinishPreload()
+	end
+	
+	private func void checkFinishPreload()
+		if --pPreloadCount != 0
+			return
+		end
+		
+		if pCounters != null
+			pCounters.forEach(block PreloadCounter each
+				each.decrease()
+			end)
+			pCounters = null
+		end
+		pHasPreloaded = true
 	end
 end

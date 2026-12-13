@@ -22,35 +22,27 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Gui
-
 pin Dragengine.Gui.Events
 pin Dragengine.Scenery
-
-
 
 /**
  * \brief Widget rendering world using camera.
  */
 class WorldRenderer extends Widget
-	/** \brief Render world canvas. */
-	private var CanvasRenderWorld pCanvasRenderWorld
-	
-	/** \brief Minimum renderer size or null if not set. */
-	private var Point pRenderMinimumSize
-	
+	var CanvasRenderWorld pCanvasRenderWorld
+	var Point pRenderMinimumSize
 	
 	
 	/** \brief Create world renderer. */
-	public func new()
+	func new()
 		pCanvasRenderWorld = CanvasRenderWorld.new()
 		getCanvasContent().addCanvas(pCanvasRenderWorld)
 		setDesignerSelector("WorldRenderer")
 	end
 	
 	/** \brief Create world renderer. */
-	public func new(int x, int y, int width, int height) super(x, y, width, height) 
+	func new(int x, int y, int width, int height) super(x, y, width, height) 
 		pRenderMinimumSize = Point.new(width, height)
 		
 		pCanvasRenderWorld = CanvasRenderWorld.new()
@@ -61,24 +53,23 @@ class WorldRenderer extends Widget
 	end
 	
 	
-	
 	/** \brief Camera. */
-	public func Camera getCamera()
+	func Camera getCamera()
 		return pCanvasRenderWorld.getCamera()
 	end
 	
 	/** \brief Set camera. */
-	public func void setCamera(Camera camera)
+	func void setCamera(Camera camera)
 		pCanvasRenderWorld.setCamera(camera)
 	end
 	
 	/** \brief Minimum renderer size or null if not set. */
-	public func Point getRenderMinimumSize()
+	func Point getRenderMinimumSize()
 		return pRenderMinimumSize
 	end
 	
 	/** \brief Set minimum renderer size or null if not set. */
-	public func void setRenderMinimumSize(Point size)
+	func void setRenderMinimumSize(Point size)
 		if size == null
 			if pRenderMinimumSize == null
 				return
@@ -96,23 +87,21 @@ class WorldRenderer extends Widget
 	end
 	
 	
-	
 	/** \brief Project point from 3d world. */
-	public func Point project(DVector position)
+	func Point project(DVector position)
 		var BorderSize padding = getPadding()
 		return Point.new(padding.getLeft(), padding.getTop()) + pCanvasRenderWorld.project(position)
 	end
 	
 	/** \brief Back project position into 3d world. */
-	public func Vector backProject(Point position)
+	func Vector backProject(Point position)
 		var BorderSize padding = getPadding()
 		return pCanvasRenderWorld.backProject(position - Point.new(padding.getLeft(), padding.getTop()))
 	end
 	
 	
-	
 	/** \brief Minimal size of widget. */
-	public func Point getMinimumSize()
+	func Point getMinimumSize()
 		if isMinimumSizeSet()
 			return super.getMinimumSize()
 		end
@@ -126,24 +115,22 @@ class WorldRenderer extends Widget
 	end
 	
 	
-	
 	/** \brief State changed. */
-	public func void onStateChanged(StateChangeEvent event)
+	func void onStateChanged(StateChangeEvent event)
 		super.onStateChanged(event)
 		updateCanvasRenderWorld()
 	end
 	
 	/** \brief Padding changed. */
-	public func void onPaddingChanged()
+	func void onPaddingChanged()
 		updateCanvasRenderWorld()
 	end
 	
 	/** \brief Size changed. */
-	public func void onResize(WidgetEvent event)
+	func void onResize(WidgetEvent event)
 		super.onResize(event)
 		updateCanvasRenderWorld()
 	end
-	
 	
 	
 	/** \brief Update canvas render world. */

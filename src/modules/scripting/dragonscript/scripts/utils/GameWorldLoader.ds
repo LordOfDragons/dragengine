@@ -503,7 +503,19 @@ class GameWorldLoader
 	protected func void loadWorld()
 		pStubWorld = StubGameWorld.new(createGameWorld(), pPreloadManager.getCounter())
 		pCleanUpStubWorld = true
-		pLoaders.getWorld().loadFromFile(pStubWorld, pPathWorld, pIgnorePersistableElements, pEnableNetworking)
+		
+		var LoadWorld loader = pLoaders.getWorld()
+		var ElementClassList restoreECList = loader.getElementClassList()
+		loader.setElementClassList(pElementClassList)
+		try
+			loader.loadFromFile(pStubWorld, pPathWorld, pIgnorePersistableElements, pEnableNetworking)
+			
+		catch Exception e
+			loader.setElementClassList(restoreECList)
+			throw
+		end
+		loader.setElementClassList(restoreECList)
+		
 		worldStoreNextIDAndRemapEntry()
 		pStubWorld.getGameWorld().init(pStubWorld)
 		persistencyReadWorld()

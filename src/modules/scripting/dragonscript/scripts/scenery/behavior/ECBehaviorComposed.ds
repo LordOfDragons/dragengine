@@ -123,7 +123,6 @@ class ECBehaviorComposed extends DefaultECBehavior
 		var ElementClassList pElementClassList
 		var Array pAllowedElementClasses //!<  Array of ElementClass
 		var Array pChildren //!<  Array of ChildElement
-		var PreloadCounter pCounter
 		var bool pHasPreloaded
 		
 		
@@ -202,7 +201,6 @@ class ECBehaviorComposed extends DefaultECBehavior
 			end
 			
 			pHasPreloaded = true
-			pCounter = counter
 			
 			pChildren.forEach(block ChildElement each
 				each.setElementClass(pElementClassList.getNamed(each.getClassname()))

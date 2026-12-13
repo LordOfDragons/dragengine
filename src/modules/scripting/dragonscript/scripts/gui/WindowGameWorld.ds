@@ -214,7 +214,7 @@ class WindowGameWorld extends Window
 		setDesignerSelector("WindowGameWorld")
 		createContent()
 		
-		setCanReorder(false)  // prevents window move above overlaying windows
+		setCanReorder(false) // prevents window move above overlaying windows
 		setWindowState(Window.WindowState.maximized)
 		
 		startFrameUpdater()

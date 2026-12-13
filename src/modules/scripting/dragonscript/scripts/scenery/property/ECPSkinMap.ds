@@ -39,9 +39,9 @@ pin Dragengine.LoadSave
  */
 class ECPSkinMap extends ElementClassProperty implements ResourceListener
 	var Dictionary pPath, pSkins
-	var Array pFailedLoading, pExceptions
-	var PreloadCounter pCounter
+	var Array pFailedLoading, pCounters
 	var bool pHasPreloaded
+	var int pPreloadCount
 	
 	
 	/** \brief Create property. */
@@ -117,25 +117,33 @@ class ECPSkinMap extends ElementClassProperty implements ResourceListener
 			return
 		end
 		
-		pHasPreloaded = true
-		pFailedLoading = null
-		pExceptions = null
-		pSkins.removeAll()
-		pCounter = counter
-		
-		var String basePath = elementClass.getBasePath()
-		pPath = pPath.map(block String id, String path
-			pSkins.setAt(id, null)
-			if not path.empty()
-				path = File.absolutePath(path, basePath).getPath()
-				Skin.loadAsynchron(path, this)
-				counter.increase()
-				return path
-				
-			else
-				return ""
+		if pCounters == null
+			pFailedLoading = null
+			pSkins.removeAll()
+			
+			var String basePath = elementClass.getBasePath()
+			pPath = pPath.map(block String id, String path
+				pSkins.setAt(id, null)
+				if not path.empty()
+					path = File.absolutePath(path, basePath).getPath()
+					Skin.loadAsynchron(path, this)
+					pPreloadCount++
+					return path
+					
+				else
+					return ""
+				end
+			end)
+			
+			if pPreloadCount == 0
+				pHasPreloaded = true
+				return
 			end
-		end)
+			
+			pCounters = Array.new()
+		end
+		pCounters.add(counter)
+		counter.increase()
 	end
 	
 	func bool logPreloadProblems(ElementClass elementClass, Console console)
@@ -144,9 +152,8 @@ class ECPSkinMap extends ElementClassProperty implements ResourceListener
 		end
 		
 		pFailedLoading.forEach(block int index, String each
-			console.addError("Property {}.{}: Failed loading skin {}".format(\
-				Array.newWith(elementClass.getClassname(), getName(), each)),\
-				pExceptions.getAt(index) cast Exception)
+			console.addMessage("Property {}.{}: Failed loading skin {}".format(\
+				Array.newWith(elementClass.getClassname(), getName(), each)))
 		end)
 		return true
 	end
@@ -184,7 +191,7 @@ class ECPSkinMap extends ElementClassProperty implements ResourceListener
 				pSkins.setAt(id, resource)
 			end
 		end)
-		pCounter.decrease()
+		checkFinishPreload()
 	end
 	
 	func void failedLoading(String path, ResourceLoaderType resourceType)
@@ -192,6 +199,20 @@ class ECPSkinMap extends ElementClassProperty implements ResourceListener
 			pFailedLoading = Array.new()
 		end
 		pFailedLoading.add(path)
-		pCounter.decrease()
+		checkFinishPreload()
+	end
+	
+	private func void checkFinishPreload()
+		if --pPreloadCount != 0
+			return
+		end
+		
+		if pCounters != null
+			pCounters.forEach(block PreloadCounter each
+				each.decrease()
+			end)
+			pCounters = null
+		end
+		pHasPreloaded = true
 	end
 end

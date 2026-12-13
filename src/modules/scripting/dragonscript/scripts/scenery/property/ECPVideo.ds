@@ -22,13 +22,10 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Scenery
-
 pin Dragengine.Gui
 pin Dragengine.Preloading
 pin Dragengine.Utils
-
 
 
 /**
@@ -39,53 +36,50 @@ pin Dragengine.Utils
  * resource is stored.
  */
 class ECPVideo extends ElementClassProperty implements ResourceListener
-	private var String pPath
-	private var Video pVideo
-	private var PreloadCounter pCounter
-	private var bool pHasPreloaded
-	
+	var String pPath
+	var Video pVideo
+	var Array pCounters
+	var bool pHasPreloaded
 	
 	
 	/** \brief Create property. */
-	public func new(String name) super(name)
+	func new(String name) super(name)
 	end
 	
 	/** \brief Create property with initial path. */
-	public func new(String name, String path) super(name)
+	func new(String name, String path) super(name)
 		pPath = path
 	end
 	
 	
-	
 	/** \brief Path to video resource. */
-	public func String getPath()
+	func String getPath()
 		return pPath
 	end
 	
 	/** \brief Set path to video resource. */
-	public func void setPath(String path)
+	func void setPath(String path)
 		pPath = path
 	end
 	
 	/** \brief Video resource or \em null if not present. */
-	public func Video getVideo()
+	func Video getVideo()
 		return pVideo
 	end
 	
 	/** \brief Set video resource or \em null if not present. */
-	public func void setVideo(Video video)
+	func void setVideo(Video video)
 		pVideo = video
 	end
 	
 	/** \brief Property has been preloaded. */
-	public func bool getHasPreloaded()
+	func bool getHasPreloaded()
 		return pHasPreloaded
 	end
 	
 	
-	
 	/** \brief Set value of property from XML decoded value. */
-	public func void setValue(Object value)
+	func void setValue(Object value)
 		pPath = value cast String
 	end
 	
@@ -93,7 +87,7 @@ class ECPVideo extends ElementClassProperty implements ResourceListener
 	 * \brief Copy value from another element class property of the same type.
 	 * \version 1.17
 	 */
-	public func void copyValue(ElementClass elementClass, ElementClassProperty property)
+	func void copyValue(ElementClass elementClass, ElementClassProperty property)
 		var String path = (property cast ECPVideo).pPath
 		if path != null and not path.empty()
 			pPath = File.absolutePath(path, elementClass.getBasePath()).getPath()
@@ -101,21 +95,17 @@ class ECPVideo extends ElementClassProperty implements ResourceListener
 	end
 	
 	
-	
 	/** \brief Preload resources if supported. */
-	public func void preloadResources(ElementClass elementClass, PreloadCounter counter)
-		if pHasPreloaded
+	func void preloadResources(ElementClass elementClass, PreloadCounter counter)
+		if pHasPreloaded or pPath == null or pPath.empty()
 			return
 		end
 		
-		pHasPreloaded = true
-		
-		if pPath == null or pPath.empty()
-			return
+		if pCounters == null
+			pCounters = Array.new()
+			Video.loadAsynchron(File.absolutePath(pPath, elementClass.getBasePath()).getPath(), this)
 		end
-		
-		Video.loadAsynchron(File.absolutePath(pPath, elementClass.getBasePath()).getPath(), this)
-		pCounter = counter
+		pCounters.add(counter)
 		counter.increase()
 	end
 	
@@ -123,7 +113,7 @@ class ECPVideo extends ElementClassProperty implements ResourceListener
 	 * \brief Log preloading problems.
 	 * \returns True if problems are present.
 	 */
-	public func bool logPreloadProblems(ElementClass elementClass, Console console)
+	func bool logPreloadProblems(ElementClass elementClass, Console console)
 		if pPath != null and not pPath.empty() and pVideo == null
 			console.addMessage("Property " + elementClass.getClassname() + "." \
 				+ getName() + ": Failed loading video " \
@@ -134,18 +124,26 @@ class ECPVideo extends ElementClassProperty implements ResourceListener
 	end
 	
 	
-	
 	/** \brief Resource has finished loading. */
-	public func void finishedLoading(String path, ResourceLoaderType resourceType, Object resource)
+	func void finishedLoading(String path, ResourceLoaderType resourceType, Object resource)
 		pVideo = resource cast Video
-		pCounter.decrease()
+		finishPreload()
 	end
 	
 	/** \brief Resource failed loading. */
-	public func void failedLoading(String filename, ResourceLoaderType resourceType)
-		pCounter.decrease()
+	func void failedLoading(String filename, ResourceLoaderType resourceType)
+		finishPreload()
 	end
 	
+	private func void finishPreload()
+		if pCounters != null
+			pCounters.forEach(block PreloadCounter each
+				each.decrease()
+			end)
+			pCounters = null
+		end
+		pHasPreloaded = true
+	end
 	
 	
 	/**
@@ -154,7 +152,7 @@ class ECPVideo extends ElementClassProperty implements ResourceListener
 	 * If named stub property is not present or empty string the stored video is returned.
 	 * If the named stub property is present it is loaded as video resource.
 	 */
-	public func Video getVideo(StubWithProperties stub, ElementClass eclass)
+	func Video getVideo(StubWithProperties stub, ElementClass eclass)
 		var String value = stub.getPropertyValueFor(getName(), "")
 		if value.empty()
 			return pVideo

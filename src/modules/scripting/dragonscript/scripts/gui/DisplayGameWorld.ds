@@ -1,0 +1,544 @@
+/*
+ * MIT License
+ *
+ * Copyright (C) 2026, DragonDreams GmbH (info@dragondreams.ch)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+namespace Dragengine.Gui
+pin Dragengine.CameraDirectors
+pin Dragengine.Gui.Events
+pin Dragengine.Gui.Layouts
+pin Dragengine.LoadSave
+pin Dragengine.Scenery
+pin Dragengine.Utils
+pin Dragengine.Preloading
+
+/**
+ * \brief Display GameWorld.
+ * \version 1.37
+ * 
+ * Similar to \ref WindowGameWorld but for embedding small game worlds. In contrary to
+ * \ref WindowGameWorld loading the game world is not registered in \ref BaseGameApp and no
+ * \ref Microphone is used.
+ * 
+ * Uses these designer selectors:
+ * - DisplayGameWorld
+ * - WorldRenderer.DisplayGameWorld
+ * - Panel.DisplayGameWorld.Loading
+ * - Panel.DisplayGameWorld.LoadingBox
+ * - Label.DisplayGameWorld.Loading
+ * - ProgressBar.DisplayGameWorld.Loading
+ * 
+ * When calling \ref #setDesignerSelector() replace "DisplayGameWorld" with the function call argument
+ */
+class DisplayGameWorld extends Panel
+	/** \brief Game loader for use with \ref DisplayGameWorld. */
+	class Loader extends GameWorldLoader
+		var DisplayGameWorld pWidget
+		var ActionListener pAction
+		
+		
+		/** \brief Create game world loader. */
+		func new(DisplayGameWorld widget) this(widget,\
+		BehaviorElementClass.sharedFactoryHelper.defaultElementClassList())
+		end
+		
+		/** \brief Create game world loader. */
+		func new(DisplayGameWorld widget, ElementClassList elementClassList) this(widget,\
+		widget.getConsole(), BehaviorElementClass.sharedFactoryHelper.defaultLoaders(), elementClassList)
+		end
+		
+		/** \brief Create game world loader. */
+		func new(DisplayGameWorld widget, Console console, Loaders loaders,\
+		ElementClassList elementClassList) this(widget, console, loaders, elementClassList, null)
+		end
+		
+		/** \brief Create game world loader. */
+		func new(DisplayGameWorld widget, Console console, Loaders loaders,\
+		ElementClassList elementClassList, MutableID idGenerator) \
+		super(console, loaders, elementClassList, idGenerator)
+			if widget == null
+				throw ENullPointer.new()
+			end
+			pWidget = widget
+		end
+		
+		func void dispose()
+			super.dispose()
+			pWidget = null
+		end
+		
+		
+		/** \brief Display game world. */
+		func DisplayGameWorld getWidget()
+			return pWidget
+		end
+		
+		/** \brief Action to call if loading finished or failed. */
+		func ActionListener getAction()
+			return pAction
+		end
+		
+		/** \brief Set action to call if loading finished or failed. */
+		func void setAction(ActionListener action)
+			pAction = action
+		end
+		
+		
+		func void onLoadWorldFinished()
+			pWidget.setGameWorld(getStubWorld().getGameWorld())
+			pWidget.loadWorldFinished()
+			if pAction != null
+				pAction.onAction(ActionEvent.new(pWidget, ActionEvent.idAction, 0))
+			end
+		end
+		
+		func void onLoadWorldFailed()
+			// this method can be potentially called after dispose() is called.
+			if pWidget != null
+				pWidget.loadWorldFailed(null)
+			end
+			if pAction != null
+				pAction.onAction(ActionEvent.new(pWidget, ActionEvent.idAction, 0))
+			end
+		end
+		
+		protected func void cleanUp()
+			if getStubWorld() != null and getCleanUpStubWorld() and pWidget != null\
+			and pWidget.getGameWorld() == getStubWorld().getGameWorld()
+				pWidget.setGameWorld(null, false) // protect against dispose while in use
+			end
+			super.cleanUp()
+		end
+		
+		protected func void startFrameUpdater(): end
+		protected func void stopFrameUpdater(): end
+		protected func void createLoadingWindow(): end
+	end
+	
+	
+	var Console pConsole
+	var GameWorld pGameWorld
+	var Camera pCamera
+	var CameraDirector pCameraDirector
+	var bool pUpdateGameWorld, pUpdateCameraDirector
+	var WorldRenderer pWorldRenderer
+	var DefaultTextModel pModelLoadingText
+	var DefaultRangeModel pModelLoadingProgress
+	var Panel pPanelLoading, pPanelLoadingBox
+	var Label pLabelLoading
+	var ProgressBar pProgressBarLoading
+	var Loader pLoader
+	
+	
+	/** \brief Create widget. */
+	func new() this(BehaviorElementClass.sharedFactoryHelper.defaultConsole())
+	end
+	
+	/** \brief Create widget. */
+	func new(Console console)
+		if console == null
+			throw ENullPointer.new("console")
+		end
+		
+		pUpdateGameWorld = true
+		pUpdateCameraDirector = true
+		pConsole = console
+		
+		pCamera = Camera.new()
+		pCamera.setFov(80)
+		pCamera.setLowestIntensity(1)
+		pCamera.setHighestIntensity(20)
+		
+		pModelLoadingText = DefaultTextModel.new()
+		pModelLoadingProgress = DefaultRangeModel.new(0, 100, 1, 0, 1)
+		
+		runWhileBlockingLayout(block
+			setLayout(StackLayout.new())
+			
+			pWorldRenderer = WorldRenderer.new()
+			addWidget(pWorldRenderer)
+			
+			pPanelLoading = Panel.new(CentrizedBoxLayout.new(LayoutAxis.y, 0), block Panel p
+				p.setVisible(false)
+				
+				pPanelLoadingBox = Panel.new(FlowLayout.new(LayoutAxis.y, 5), block Panel p2
+					pLabelLoading = Label.new(pModelLoadingText)
+					p2.addWidget(pLabelLoading)
+					
+					pProgressBarLoading = ProgressBar.new(Orientation.horizontal, pModelLoadingProgress)
+					p2.addWidget(pProgressBarLoading)
+				end)
+				p.addWidget(pPanelLoadingBox)
+			end)
+			addWidget(pPanelLoading)
+			
+			setDesignerSelector("DisplayGameWorld")
+		end)
+		
+		startFrameUpdater()
+	end
+	
+	func void dispose()
+		setGameWorld(null)
+		setCameraDirector(null)
+		
+		pModelLoadingText = null
+		pModelLoadingProgress = null
+		pPanelLoading = pPanelLoadingBox = null
+		pLabelLoading = null
+		pProgressBarLoading = null
+		pLoader = null
+		
+		super.dispose()
+	end
+	
+	
+	/** \brief Console. */
+	func Console getConsole()
+		return pConsole
+	end
+	
+	/** \brief Game world. */
+	func GameWorld getGameWorld()
+		return pGameWorld
+	end
+	
+	/**
+	 * \brief Set game world or null to remove.
+	 * 
+	 * The old game world is disposed of if present. If disposing causes exceptions the error is
+	 * logged and the game world discarded. This is the same as calling setGameWorld(gameWorld,true).
+	 * 
+	 * Calls \ref #onGameWorldChanged() hook method if the game world changed.
+	 */
+	func void setGameWorld(GameWorld gameWorld)
+		setGameWorld(gameWorld, true)
+	end
+	
+	/**
+	 * \brief Set game world or null to remove.
+	 * 
+	 * If dispose is true the old game world is disposed of if present. If disposing causes
+	 * exceptions the error is logged and the game world discarded. If dispose is false the caller
+	 * is responsible to dispose of the game world at the appropriate time. This can be used for
+	 * games using multiple game worlds they switch between disposing them at game exit time.
+	 * 
+	 * Calls \ref #onGameWorldChanged() hook method if the game world changed.
+	 */
+	func void setGameWorld(GameWorld gameWorld, bool dispose)
+		if gameWorld == pGameWorld
+			return
+		end
+		
+		pWorldRenderer.setCamera(null)
+		
+		if pGameWorld != null
+			var World world = pGameWorld.getWorld()
+			if world != null // disposed protection
+				if world.equals(pCamera.getParentWorld())
+					world.removeCamera(pCamera)
+				end
+			end
+			
+			if dispose
+				try
+					pGameWorld.dispose()
+					
+				catch Exception e
+					pConsole.addError("Exception while disposing GameWorld", e)
+				end
+			end
+		end
+		
+		pGameWorld = gameWorld
+		
+		if gameWorld != null
+			gameWorld.getWorld().addCamera(pCamera)
+			pWorldRenderer.setCamera(pCamera)
+		end
+		
+		onGameWorldChanged()
+	end
+	
+	/** \brief World renderer. */
+	func WorldRenderer getWorldRenderer()
+		return pWorldRenderer
+	end
+	
+	/** \brief Loading panel. */
+	func Panel getPanelLoading()
+		return pPanelLoading
+	end
+	
+	/** \brief Camera directory or \em null. */
+	func CameraDirector getCameraDirector()
+		return pCameraDirector
+	end
+	
+	/**
+	 * \brief Set camera directory or \em null.
+	 * 
+	 * Deactivates the old camera director if present and unsets camera and microphone. Activates
+	 * the new camera if present and sets camera and microphone. Updates the camera director once
+	 * if updating camera director is enabled
+	 */
+	func void setCameraDirector(CameraDirector director)
+		if director == pCameraDirector
+			return
+		end
+		
+		if pCameraDirector != null
+			pCameraDirector.deactivate()
+			pCameraDirector.setCamera(null)
+		end
+		
+		pCameraDirector = director
+		
+		if director != null
+			director.setCamera(pCamera)
+			director.activate()
+			
+			if pUpdateCameraDirector
+				director.update(0)
+			end
+		end
+	end
+	
+	/** \brief Update game world on frame updates. */
+	func bool getUpdateGameWorld()
+		return pUpdateGameWorld
+	end
+	
+	/** \brief Set update game world on frame updates. */
+	func void setUpdateGameWorld(bool update)
+		pUpdateGameWorld = update
+	end
+	
+	/** \brief Update camera director on frame updates. */
+	func bool getUpdateCameraDirector()
+		return pUpdateCameraDirector
+	end
+	
+	/** \brief Set update camera director on frame updates. */
+	func void setUpdateCameraDirector(bool update)
+		pUpdateCameraDirector = update
+	end
+	
+	
+	/** \brief Project point from 3d world. */
+	func Point project(DVector position)
+		return pWorldRenderer.project(position)
+	end
+	
+	/** \brief Back project position into 3d world. */
+	func Vector backProject(Point position)
+		return pWorldRenderer.backProject(position)
+	end
+	
+	/** \brief Back project position into 3d world. */
+	func Vector backProject(MouseEvent event)
+		return pWorldRenderer.backProject((event.getSource() cast Widget).getWindowPosition()\
+			+ event.getPosition() - pWorldRenderer.getWindowPosition())
+	end
+	
+	
+	/** \brief Loading text model. */
+	func DefaultTextModel getModelLoadingText()
+		return pModelLoadingText
+	end
+	
+	/** \brief Loading progress model. */
+	func DefaultRangeModel getModelLoadingProgress()
+		return pModelLoadingProgress
+	end
+	
+	
+	/** \brief World loader or null if not loading. */
+	func Loader getLoader()
+		return pLoader
+	end
+	
+	/**
+	 * \brief Start loading world using instance of \ref Loader.
+	 * 
+	 * If a world is already loading, loading is canceled before loading the new world. Game world
+	 * is set to null before loading. If action is not null it is called if the loading finished
+	 * or failed. Use \ref #getGameWorld() to check if loading succeeded.
+	 */
+	func void loadWorld(String path, ActionListener action)
+		var Loader loader = Loader.new(this)
+		loader.setPathWorld(path)
+		loader.setAction(action)
+		loadWorld(loader)
+	end
+	
+	/**
+	 * \brief Start loading world using instance of \ref Loader.
+	 * 
+	 * If a world is already loading, loading is canceled before loading the new world. Game world
+	 * is set to null before loading. If action is not null it is called if the loading finished
+	 * or failed. Use \ref #getGameWorld() to check if loading succeeded.
+	 */
+	func void loadWorld(String path, ElementClassList elementClassList, ActionListener action)
+		var Loader loader = Loader.new(this, elementClassList)
+		loader.setPathWorld(path)
+		loader.setAction(action)
+		loadWorld(loader)
+	end
+	
+	/**
+	 * \brief Start loading world using loader.
+	 * 
+	 * If a world is already loading, loading is canceled before loading the new world.
+	 * Game world is set to null before loading.
+	 */
+	func void loadWorld(Loader loader)
+		if loader == null
+			throw ENullPointer.new("loader")
+		end
+		
+		cancelLoadWorld()
+		
+		pLoader = loader
+		
+		pModelLoadingText.setText("@UI.WindowLoading.Loading")
+		pModelLoadingProgress.setValue(0)
+		if pPanelLoading != null
+			pPanelLoading.setVisible(true)
+		end
+		
+		setGameWorld(null)
+		
+		try
+			pLoader.startLoading()
+			
+		catch Exception e
+			loadWorldFailed(e)
+		end
+	end
+	
+	/**
+	 * \brief Cancel loading world if loading is in progress.
+	 * 
+	 * Disposes of the loader if present. Loading panel is hidden. Game world is set to null.
+	 */
+	func void cancelLoadWorld()
+		if pPanelLoading != null
+			pPanelLoading.setVisible(false)
+		end
+		if pLoader != null
+			pLoader.cancelLoading()
+			pLoader.dispose()
+			pLoader = null
+		end
+		setGameWorld(null)
+	end
+	
+	
+	/**
+	 * \brief Loading world finished.
+	 * 
+	 * Disposes of the loader if present. Loading panel is hidden.
+	 */
+	func void loadWorldFinished()
+		if pPanelLoading != null
+			pPanelLoading.setVisible(false)
+		end
+		if pLoader != null
+			pLoader.dispose()
+			pLoader = null
+		end
+	end
+	
+	/**
+	 * \brief Loading world failed.
+	 * 
+	 * Logs error on console and changes loading text to failed. Loading panel is not hidden.
+	 * Loader is disposed of. Game world is set to null.
+	 */
+	func void loadWorldFailed(Exception e)
+		pConsole.addError("DisplayGameWorld: Loading world failed", e)
+		
+		pModelLoadingText.setText("@UI.WindowLoading.Failed")
+		pModelLoadingProgress.setValue(0)
+		if pPanelLoading != null
+			pPanelLoading.setVisible(true)
+		end
+		if pLoader != null
+			pLoader.dispose()
+			pLoader = null
+		end
+		setGameWorld(null)
+	end
+	
+	
+	/**
+	 * \brief Update game world every frame update if present.
+	 * \param elapsed Elapsed time as reported by \ref Engine#getElapsedTime().
+	 */
+	func void onFrameUpdate(float elapsed)
+		if pLoader != null
+			pLoader.updateLoading()
+		end
+		
+		if pGameWorld == null
+			return
+		end
+		
+		if pUpdateGameWorld
+			pGameWorld.update(elapsed)
+		end
+		if pUpdateCameraDirector and pCameraDirector != null
+			pCameraDirector.update(elapsed)
+		end
+	end
+	
+	/**
+	 * \brief Designer selector changed.
+	 * 
+	 * Updates world renderer widget designer selector to "DisplayGameWorld.{selector}".
+	 */
+	func void onDesignerSelectorChanged()
+		super.onDesignerSelectorChanged()
+		
+		var String selector = getDesignerSelector()
+		if pWorldRenderer != null
+			pWorldRenderer.setDesignerSelector("WorldRenderer." + selector)
+		end
+		if pPanelLoading != null
+			pPanelLoading.setDesignerSelector("Panel." + selector + ".Loading")
+		end
+		if pPanelLoadingBox != null
+			pPanelLoadingBox.setDesignerSelector("Panel." + selector + ".LoadingBox")
+		end
+		if pLabelLoading != null
+			pLabelLoading.setDesignerSelector("Label." + selector + ".Loading")
+		end
+		if pProgressBarLoading != null
+			pProgressBarLoading.setDesignerSelector("ProgressBar." + selector + ".Loading")
+		end
+	end
+	
+	/** \brief Game world changed. */
+	func void onGameWorldChanged()
+	end
+end

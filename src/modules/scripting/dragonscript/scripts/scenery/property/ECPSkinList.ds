@@ -22,13 +22,10 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Scenery
-
 pin Dragengine.Gui
 pin Dragengine.Preloading
 pin Dragengine.Utils
-
 
 
 /**
@@ -43,12 +40,9 @@ pin Dragengine.Utils
  * to load null is added to the list.
  */
 class ECPSkinList extends ElementClassProperty implements ResourceListener
-	private var Array pPath
-	private var Array pSkins
-	private var Array pFailedLoading
-	private var PreloadCounter pCounter
-	private var bool pHasPreloaded
-	
+	var Array pPath, pSkins, pFailedLoading, pCounters
+	var bool pHasPreloaded
+	var int pPreloadCount
 	
 	
 	/** \brief Create property. */
@@ -56,7 +50,6 @@ class ECPSkinList extends ElementClassProperty implements ResourceListener
 		pPath = Array.new()
 		pSkins = Array.new()
 	end
-	
 	
 	
 	/** \brief Remove all path. */
@@ -92,7 +85,6 @@ class ECPSkinList extends ElementClassProperty implements ResourceListener
 	func void forEachPath(Block ablock)
 		pPath.forEach(ablock)
 	end
-	
 	
 	
 	/** \brief Number of skins. */
@@ -164,26 +156,34 @@ class ECPSkinList extends ElementClassProperty implements ResourceListener
 			return
 		end
 		
-		pHasPreloaded = true
-		pCounter = counter
-		
-		var String basePath = elementClass.getBasePath()
-		
-		// replace the path with the absolute path. otherwise we have to calculate
-		// the absolute path each time finishedLoading() is called since the resource
-		// has the absolute path not matching the relative path. it is save to do
-		// this replacement here once
-		pPath = pPath.map(block String each
-			return each.empty() if "" else File.absolutePath(each, basePath).getPath()
-		end)
-		
-		pPath.forEach(block String each
-			pSkins.add(null)
-			if not each.empty()
-				Skin.loadAsynchron(each, this)
-				counter.increase()
+		if pCounters == null
+			var String basePath = elementClass.getBasePath()
+			
+			// replace the path with the absolute path. otherwise we have to calculate
+			// the absolute path each time finishedLoading() is called since the resource
+			// has the absolute path not matching the relative path. it is save to do
+			// this replacement here once
+			pPath = pPath.map(block String each
+				return each.empty() if "" else File.absolutePath(each, basePath).getPath()
+			end)
+			
+			pPath.forEach(block String each
+				pSkins.add(null)
+				if not each.empty()
+					Skin.loadAsynchron(each, this)
+					pPreloadCount++
+				end
+			end)
+			
+			if pPreloadCount == 0
+				pHasPreloaded = true
+				return
 			end
-		end)
+			
+			pCounters = Array.new()
+		end
+		pCounters.add(counter)
+		counter.increase()
 	end
 	
 	/**
@@ -206,14 +206,12 @@ class ECPSkinList extends ElementClassProperty implements ResourceListener
 	
 	/** \brief Resource has finished loading. */
 	func void finishedLoading(String path, ResourceLoaderType resourceType, Object resource)
-		var int i, count = pPath.getCount()
-		for i = 0 to count
-			if pPath.getAt(i).equals(path)
-				pSkins.setAt(i, resource)
+		pPath.forEach(block int index, String each
+			if each.equals(path)
+				pSkins.setAt(index, resource)
 			end
-		end
-		
-		pCounter.decrease()
+		end)
+		checkFinishPreload()
 	end
 	
 	/** \brief Resource failed loading. */
@@ -222,7 +220,20 @@ class ECPSkinList extends ElementClassProperty implements ResourceListener
 			pFailedLoading = Array.new()
 		end
 		pFailedLoading.add(path)
+		checkFinishPreload()
+	end
+	
+	private func void checkFinishPreload()
+		if --pPreloadCount != 0
+			return
+		end
 		
-		pCounter.decrease()
+		if pCounters != null
+			pCounters.forEach(block PreloadCounter each
+				each.decrease()
+			end)
+			pCounters = null
+		end
+		pHasPreloaded = true
 	end
 end

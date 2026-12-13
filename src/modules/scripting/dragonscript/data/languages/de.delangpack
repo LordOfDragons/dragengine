@@ -217,4 +217,5 @@ Neu zuweisen?</translation>
 	<translation name='UI.Submit'>Senden</translation>
 	<translation name='UI.WindowLoading.Loading'>Laden...</translation>
 	<translation name='UI.WindowLoading.Finished'>Taste drücken zum Fortfahren</translation>
+	<translation name='UI.WindowLoading.Failed'>Laden fehlgeschlagen</translation>
 </languagePack>

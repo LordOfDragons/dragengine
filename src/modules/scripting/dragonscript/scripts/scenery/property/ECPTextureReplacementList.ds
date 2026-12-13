@@ -22,13 +22,10 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Scenery
-
 pin Dragengine.Gui
 pin Dragengine.Preloading
 pin Dragengine.Utils
-
 
 
 /**
@@ -54,43 +51,41 @@ pin Dragengine.Utils
  * \endcode
  */
 class ECPTextureReplacementList extends ElementClassProperty implements ResourceListener
-	private var TextureReplacementList pList
-	private var PreloadCounter pCounter
-	private var bool pHasPreloaded
-	
+	var TextureReplacementList pList
+	var Array pCounters
+	var bool pHasPreloaded
+	var int pPreloadCount
 	
 	
 	/** \brief Create property. */
-	public func new(String name) super(name)
+	func new(String name) super(name)
 		pList = TextureReplacementList.new()
 	end
 	
 	/** \brief Create property with initial value. */
-	public func new(String name, TextureReplacementList list) super(name)
+	func new(String name, TextureReplacementList list) super(name)
 		pList = TextureReplacementList.new(list)
 	end
 	
 	
-	
 	/** \brief Texture replacement list. */
-	public func TextureReplacementList getList()
+	func TextureReplacementList getList()
 		return pList
 	end
 	
 	/** \brief Set texture replacement list. */
-	public func void setList(TextureReplacementList list)
+	func void setList(TextureReplacementList list)
 		pList = TextureReplacementList.new(list)
 	end
 	
 	/** \brief Property has been preloaded. */
-	public func bool getHasPreloaded()
+	func bool getHasPreloaded()
 		return pHasPreloaded
 	end
 	
 	
-	
 	/** \brief Set value of property from XML decoded value. */
-	public func void setValue(Object value)
+	func void setValue(Object value)
 		pList.removeAll()
 		
 		(value cast Dictionary).forEach(block String key, Dictionary value
@@ -120,7 +115,7 @@ class ECPTextureReplacementList extends ElementClassProperty implements Resource
 	 * \brief Copy value from another element class property of the same type.
 	 * \version 1.17
 	 */
-	public func void copyValue(ElementClass elementClass, ElementClassProperty property)
+	func void copyValue(ElementClass elementClass, ElementClassProperty property)
 		var String path, basePath = elementClass.getBasePath()
 		pList = TextureReplacementList.new()
 		(property cast ECPTextureReplacementList).pList.forEach(block TextureReplacement each
@@ -136,37 +131,42 @@ class ECPTextureReplacementList extends ElementClassProperty implements Resource
 	end
 	
 	
-	
 	/** \brief Preload resources if supported. */
-	public func void preloadResources(ElementClass elementClass, PreloadCounter counter)
+	func void preloadResources(ElementClass elementClass, PreloadCounter counter)
 		if pHasPreloaded
 			return
 		end
 		
-		pHasPreloaded = true
-		pCounter = counter
-		
-		var String basePath = elementClass.getBasePath()
-		
-		pList.forEach(block TextureReplacement each
-			if each.getPath() != null
-				// replace the path with the absolute path. otherwise we have to calculate
-				// the absolute path each time finishedLoading() is called since the resource
-				// has the absolute path not matching the relative path. it is save to do
-				// this replacement here once
-				each.setPath(File.absolutePath(each.getPath(), basePath).getPath())
-				
-				Skin.loadAsynchron(each.getPath(), this)
-				counter.increase()
+		if pCounters == null
+			var String basePath = elementClass.getBasePath()
+			pList.forEach(block TextureReplacement each
+				if each.getPath() != null
+					// replace the path with the absolute path. otherwise we have to calculate
+					// the absolute path each time finishedLoading() is called since the resource
+					// has the absolute path not matching the relative path. it is save to do
+					// this replacement here once
+					each.setPath(File.absolutePath(each.getPath(), basePath).getPath())
+					Skin.loadAsynchron(each.getPath(), this)
+					pPreloadCount++
+				end
+			end)
+			
+			if pPreloadCount == 0
+				pHasPreloaded = true
+				return
 			end
-		end)
+			
+			pCounters = Array.new()
+		end
+		pCounters.add(counter)
+		counter.increase()
 	end
 	
 	/**
 	 * \brief Log preloading problems.
 	 * \returns True if problems are present.
 	 */
-	public func bool logPreloadProblems(ElementClass elementClass, Console console)
+	func bool logPreloadProblems(ElementClass elementClass, Console console)
 		return pList.inject(false, block bool hasProblems, TextureReplacement each
 			if each.getPath() != null and each.getSkin() == null
 				console.addMessage("Property " + elementClass.getClassname() + "." \
@@ -178,19 +178,32 @@ class ECPTextureReplacementList extends ElementClassProperty implements Resource
 	end
 	
 	
-	
 	/** \brief Resource has finished loading. */
-	public func void finishedLoading(String path, ResourceLoaderType resourceType, Object resource)
+	func void finishedLoading(String path, ResourceLoaderType resourceType, Object resource)
 		pList.forEach(block TextureReplacement each
 			if path.equals(each.getPath())
 				each.setSkin(resource cast Skin)
 			end
 		end)
-		pCounter.decrease()
+		checkFinishPreload()
 	end
 	
 	/** \brief Resource failed loading. */
-	public func void failedLoading(String path, ResourceLoaderType resourceType)
-		pCounter.decrease()
+	func void failedLoading(String path, ResourceLoaderType resourceType)
+		checkFinishPreload()
+	end
+	
+	private func void checkFinishPreload()
+		if --pPreloadCount != 0
+			return
+		end
+		
+		if pCounters != null
+			pCounters.forEach(block PreloadCounter each
+				each.decrease()
+			end)
+			pCounters = null
+		end
+		pHasPreloaded = true
 	end
 end
