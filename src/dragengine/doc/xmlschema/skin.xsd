@@ -363,6 +363,13 @@
 												]]></xs:documentation>
 											</xs:annotation>
 										</xs:enumeration>
+										<xs:enumeration value='image'>
+											<xs:annotation>
+												<xs:documentation><![CDATA[
+													Image (<code>image</code>).
+												]]></xs:documentation>
+											</xs:annotation>
+										</xs:enumeration>
 									</xs:restriction>
 								</xs:simpleType>
 							</xs:attribute>
