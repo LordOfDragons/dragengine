@@ -1362,6 +1362,8 @@ class ECBehaviorLocomotion extends DefaultECBehavior
 		
 		/**
 		 * \brief Set locomotion orientation in euler angles in world coordinates.
+		 * 
+		 * Moving orientation is set to match orientation.
 		 */
 		func void setOrientation(float orientation)
 			pLocomotion.setOrientation(orientation)
@@ -1441,6 +1443,25 @@ class ECBehaviorLocomotion extends DefaultECBehavior
 		 */
 		func void setOrientationFromUpAxis()
 			pLocomotion.setOrientation(getElement().getOrientation().getEulerAngles().getY())
+			pLocomotion.setMovingDirection(pLocomotion.getMovingOrientation() - pLocomotion.getOrientation())
+		end
+		
+		/**
+		 * \brief Set locomotion orientation from element up axis.
+		 * \version 1.37
+		 * 
+		 * Adjusts locomotion orientation to line up with the actor orientation.
+		 * If alignMovingOrientation is true, moving orientation is set to match orientation.
+		 * Otherwise moving orientation is kept untouched with moving direction adjusted to be correct.
+		 * 
+		 * Call with alignMovingOrientation set to true after teleporting an actor to ensure
+		 * it is facing correctly into the new direction.
+		 */
+		func void setOrientationFromUpAxis(bool alignMovingOrientation)
+			pLocomotion.setOrientation(getElement().getOrientation().getEulerAngles().getY())
+			if alignMovingOrientation
+				pLocomotion.setMovingOrientation(pLocomotion.getOrientation())
+			end
 			pLocomotion.setMovingDirection(pLocomotion.getMovingOrientation() - pLocomotion.getOrientation())
 		end
 		
