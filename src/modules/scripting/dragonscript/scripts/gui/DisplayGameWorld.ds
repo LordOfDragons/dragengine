@@ -217,6 +217,11 @@ class DisplayGameWorld extends Panel
 		return pConsole
 	end
 	
+	/** \brief Camera. */
+	func Camera getCamera()
+		return pCamera
+	end
+	
 	/** \brief Game world. */
 	func GameWorld getGameWorld()
 		return pGameWorld
