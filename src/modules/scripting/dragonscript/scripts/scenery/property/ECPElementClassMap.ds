@@ -22,14 +22,11 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Scenery
-
 pin Dragengine.Gui
 pin Dragengine.Preloading
 pin Dragengine.Utils
 pin Dragengine.Preloading
-
 
 
 /**
@@ -40,16 +37,15 @@ pin Dragengine.Preloading
  * the same element class to multiple unique identifiers if required.
  */
 class ECPElementClassMap extends ElementClassProperty
-	private var ElementClassList pElementClassList
-	private var Dictionary pNames
-	private var Dictionary pElementClasses
-	private var Array pNotFoundElementClasses
-	private var bool pHasPreloaded
-	
+	var ElementClassList pElementClassList
+	var Dictionary pNames
+	var Dictionary pElementClasses
+	var Array pNotFoundElementClasses
+	var bool pHasPreloaded
 	
 	
 	/** \brief Create property. */
-	public func new(String name, ElementClassList eclassList) super(name)
+	func new(String name, ElementClassList eclassList) super(name)
 		if eclassList == null
 			throw EInvalidParam.new()
 		end
@@ -58,67 +54,71 @@ class ECPElementClassMap extends ElementClassProperty
 		pElementClasses = Dictionary.new()
 	end
 	
+	/**
+	 * \brief Create property.
+	 * \version 1.37
+	 */
+	func new(String name) this(name,\
+	BehaviorElementClass.sharedFactoryHelper.defaultElementClassList())
+	end
+	
 	/** \brief Dispose of element class property to break reference loops. */
-	public func void dispose()
+	func void dispose()
 		pElementClassList = null
 		pElementClasses = null
 	end
 	
 	
-	
 	/** \brief Element class manager to look up element class in. */
-	public func ElementClassList getElementClassList()
+	func ElementClassList getElementClassList()
 		return pElementClassList
 	end
 	
 	
-	
 	/** \brief Remove all element class names. */
-	public func void removeAllNames()
+	func void removeAllNames()
 		pNames.removeAll()
 	end
 	
 	/** \brief Set element class name. */
-	public func void setNameAt(String id, String elementClassName)
+	func void setNameAt(String id, String elementClassName)
 		pNames.setAt(id, elementClassName)
 	end
 	
 	
-	
 	/** \brief Number of element classes. */
-	public func int getCount()
+	func int getCount()
 		return pElementClasses.getCount()
 	end
 	
 	/** \brief Element class with identifier or \em null if absent. */
-	public func ElementClass getAt(String id)
+	func ElementClass getAt(String id)
 		return pElementClasses.getAt(id) cast ElementClass
 	end
 	
 	/** \brief Visit element class with block with String id and ElementClass value. */
-	public func void forEach(Block ablock)
+	func void forEach(Block ablock)
 		pElementClasses.forEach(ablock)
 	end
 	
 	/** \brief Remove all element classes. */
-	public func void removeAll()
+	func void removeAll()
 		pElementClasses.removeAll()
 	end
 	
 	/** \brief Set element class. */
-	public func void setAt(String id, ElementClass elementClass)
+	func void setAt(String id, ElementClass elementClass)
 		pElementClasses.setAt(id, elementClass)
 	end
 	
 	/** \brief Property has been preloaded. */
-	public func bool getHasPreloaded()
+	func bool getHasPreloaded()
 		return pHasPreloaded
 	end
 	
 	
-	
 	/** \brief Set value of property from XML decoded value. */
-	public func void setValue(Object value)
+	func void setValue(Object value)
 		pNames.removeAll()
 		(value cast Dictionary).forEach(block String id, String elementClassName
 			pNames.setAt(id, elementClassName)
@@ -129,14 +129,13 @@ class ECPElementClassMap extends ElementClassProperty
 	 * \brief Copy value from another element class property of the same type.
 	 * \version 1.17
 	 */
-	public func void copyValue(ElementClass elementClass, ElementClassProperty property)
+	func void copyValue(ElementClass elementClass, ElementClassProperty property)
 		pNames = Dictionary.new((property cast ECPElementClassMap).pNames)
 	end
 	
 	
-	
 	/** \brief Preload resources if supported. */
-	public func void preloadResources(ElementClass elementClass, PreloadCounter counter)
+	func void preloadResources(ElementClass elementClass, PreloadCounter counter)
 		if pHasPreloaded
 			return
 		end
@@ -169,7 +168,7 @@ class ECPElementClassMap extends ElementClassProperty
 	 * \brief Log preloading problems.
 	 * \returns True if problems are present.
 	 */
-	public func bool logPreloadProblems(ElementClass elementClass, Console console)
+	func bool logPreloadProblems(ElementClass elementClass, Console console)
 		if pNotFoundElementClasses == null
 			return false
 		end
@@ -180,7 +179,6 @@ class ECPElementClassMap extends ElementClassProperty
 		end)
 		return true
 	end
-	
 	
 	
 	/**
@@ -194,7 +192,7 @@ class ECPElementClassMap extends ElementClassProperty
 	 * 
 	 * \returns Dictionary mapping String id to ElementClass.
 	 */
-	public func Dictionary getElementClasses(StubWithProperties stub, CodecPropertyString codec)
+	func Dictionary getElementClasses(StubWithProperties stub, CodecPropertyString codec)
 		var String value = stub.getPropertyValueFor(getName(), "")
 		if value.empty()
 			return Dictionary.new(pElementClasses)

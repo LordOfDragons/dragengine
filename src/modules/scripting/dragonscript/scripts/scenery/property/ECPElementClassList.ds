@@ -22,14 +22,11 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Scenery
-
 pin Dragengine.Gui
 pin Dragengine.Preloading
 pin Dragengine.Utils
 pin Dragengine.Preloading
-
 
 
 /**
@@ -39,16 +36,15 @@ pin Dragengine.Preloading
  * Useful for having a list of similar element classes picking one randomly.
  */
 class ECPElementClassList extends ElementClassProperty
-	private var ElementClassList pElementClassList
-	private var Array pElementClassNames
-	private var Array pElementClasses
-	private var Array pNotFoundElementClasses
-	private var bool pHasPreloaded
-	
+	var ElementClassList pElementClassList
+	var Array pElementClassNames
+	var Array pElementClasses
+	var Array pNotFoundElementClasses
+	var bool pHasPreloaded
 	
 	
 	/** \brief Create property. */
-	public func new(String name, ElementClassList eclassList) super(name)
+	func new(String name, ElementClassList eclassList) super(name)
 		if eclassList == null
 			throw EInvalidParam.new()
 		end
@@ -57,45 +53,50 @@ class ECPElementClassList extends ElementClassProperty
 		pElementClasses = Array.new()
 	end
 	
+	/**
+	 * \brief Create property.
+	 * \version 1.37
+	 */
+	func new(String name) this(name,\
+	BehaviorElementClass.sharedFactoryHelper.defaultElementClassList())
+	end
+	
 	/** \brief Dispose of element class property to break reference loops. */
-	public func void dispose()
+	func void dispose()
 		pElementClassList = null
 		pElementClasses = null
 	end
 	
 	
-	
 	/** \brief Element class manager to look up element class in. */
-	public func ElementClassList getElementClassList()
+	func ElementClassList getElementClassList()
 		return pElementClassList
 	end
 	
 	
-	
 	/** \brief Remove all element class names. */
-	public func void removeAllElementClassNames()
+	func void removeAllElementClassNames()
 		pElementClassNames.removeAll()
 	end
 	
 	/** \brief Add element class name. */
-	public func void addElementClassName(String elementClassName)
+	func void addElementClassName(String elementClassName)
 		pElementClassNames.add(elementClassName)
 	end
 	
 	
-	
 	/** \brief Number of element classes. */
-	public func int getElementClassCount()
+	func int getElementClassCount()
 		return pElementClasses.getCount()
 	end
 	
 	/** \brief Element clas at index. */
-	public func ElementClass getElementClassAt(int index)
+	func ElementClass getElementClassAt(int index)
 		return pElementClasses.getAt(index) cast ElementClass
 	end
 	
 	/** \brief Get random element class or \em null if no element class is present. */
-	public func ElementClass getRandomElementClass()
+	func ElementClass getRandomElementClass()
 		if pElementClasses.getCount() == 0
 			return null
 			
@@ -105,29 +106,28 @@ class ECPElementClassList extends ElementClassProperty
 	end
 	
 	/** \brief For each element class with block with ElementClass as parameter. */
-	public func void forEachElementClass(Block ablock)
+	func void forEachElementClass(Block ablock)
 		pElementClasses.forEach(ablock)
 	end
 	
 	/** \brief Remove all element classes. */
-	public func void removeAllElementClass()
+	func void removeAllElementClass()
 		pElementClasses.removeAll()
 	end
 	
 	/** \brief Add element class. */
-	public func void addElementClass(ElementClass elementClass)
+	func void addElementClass(ElementClass elementClass)
 		pElementClasses.add(elementClass)
 	end
 	
 	/** \brief Property has been preloaded. */
-	public func bool getHasPreloaded()
+	func bool getHasPreloaded()
 		return pHasPreloaded
 	end
 	
 	
-	
 	/** \brief Set value of property from XML decoded value. */
-	public func void setValue(Object value)
+	func void setValue(Object value)
 		pElementClassNames.removeAll()
 		(value cast Array).forEach(block String each
 			pElementClassNames.add(each)
@@ -138,14 +138,13 @@ class ECPElementClassList extends ElementClassProperty
 	 * \brief Copy value from another element class property of the same type.
 	 * \version 1.17
 	 */
-	public func void copyValue(ElementClass elementClass, ElementClassProperty property)
+	func void copyValue(ElementClass elementClass, ElementClassProperty property)
 		pElementClassNames = Array.new((property cast ECPElementClassList).pElementClassNames)
 	end
 	
 	
-	
 	/** \brief Preload resources if supported. */
-	public func void preloadResources(ElementClass elementClass, PreloadCounter counter)
+	func void preloadResources(ElementClass elementClass, PreloadCounter counter)
 		if pHasPreloaded
 			return
 		end
@@ -178,7 +177,7 @@ class ECPElementClassList extends ElementClassProperty
 	 * \brief Log preloading problems.
 	 * \returns True if problems are present.
 	 */
-	public func bool logPreloadProblems(ElementClass elementClass, Console console)
+	func bool logPreloadProblems(ElementClass elementClass, Console console)
 		if pNotFoundElementClasses == null
 			return false
 		end
@@ -191,7 +190,6 @@ class ECPElementClassList extends ElementClassProperty
 	end
 	
 	
-	
 	/**
 	 * \brief Element class list modified by stub property if present.
 	 * 
@@ -200,7 +198,7 @@ class ECPElementClassList extends ElementClassProperty
 	 * 
 	 * \returns Array of ElementClass.
 	 */
-	public func Array getElementClasses(StubWithProperties stub, CodecPropertyString codec)
+	func Array getElementClasses(StubWithProperties stub, CodecPropertyString codec)
 		var String value = stub.getPropertyValueFor(getName(), "")
 		if value.empty()
 			return Array.new(pElementClasses)
