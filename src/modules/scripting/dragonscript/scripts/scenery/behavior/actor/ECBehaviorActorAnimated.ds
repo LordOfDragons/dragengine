@@ -406,12 +406,12 @@ class ECBehaviorActorAnimated extends DefaultECBehavior
 					
 					value = parameters.getAt(prefix + "controller.value.atLower", null)
 					if value != null
-						result &= c.isAtLower()
+						result &= c.isAtLower() == value.equals("true")
 					end
 					
 					value = parameters.getAt(prefix + "controller.value.atUpper", null)
 					if value != null
-						result &= c.isAtUpper()
+						result &= c.isAtUpper() == value.equals("true")
 					end
 				end
 				
