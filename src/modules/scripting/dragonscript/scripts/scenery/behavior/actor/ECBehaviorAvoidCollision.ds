@@ -1653,9 +1653,12 @@ class ECBehaviorAvoidCollision extends DefaultECBehavior
 			if DEMath.fabs(turnAngle) > 20
 				var ECBehaviorConversationActor.Instance convoActor = pActorMover.getConversationActor()
 				if convoActor != null
-					var ConversationLookAtPlayback hlap = convoActor.getConversationActor().getHeadLookAtPlayback()
-					if hlap != null
-						hlap.clearLookAtState()
+					var ConversationActor realConvoActor = convoActor.getConversationActor()
+					if realConvoActor != null
+						var ConversationLookAtPlayback hlap = realConvoActor.getHeadLookAtPlayback()
+						if hlap != null
+							hlap.clearLookAtState()
+						end
 					end
 				end
 			end

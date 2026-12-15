@@ -233,6 +233,7 @@ class ECBehaviorAlignActor extends DefaultECBehavior
 		
 		var ECBehaviorLocomotion.Instance pLocomotion
 		var ECBehaviorConversationActor.Instance pConversationActor
+		var ConversationActor pRealConvoActor
 		
 		var DVector pTargetPosition
 		var float pTargetOrientation
@@ -289,6 +290,7 @@ class ECBehaviorAlignActor extends DefaultECBehavior
 			
 			if pConversationActor != null
 				pConversationActor.addListener(LeaveConversation.new(this))
+				pRealConvoActor = pConversationActor.getConversationActor()
 			end
 			
 			pECBehavior.createListeners(this)
@@ -531,13 +533,10 @@ class ECBehaviorAlignActor extends DefaultECBehavior
 				.compSelect(true, false, true).getLength()
 			
 			// update look-at if present
-			if pConversationActor != null
-				var ConversationActor convoActor = pConversationActor.getConversationActor()
-				if convoActor != null and pLookAt != null
-					var ConversationLookAtPlayback hlap = convoActor.getHeadLookAtPlayback()
-					hlap.clearLookAtState()
-					hlap.addLookAt(pLookAt, ConversationStrip.new(StringID.new(), 0, 0.5))
-				end
+			if pRealConvoActor != null and pLookAt != null
+				var ConversationLookAtPlayback hlap = pRealConvoActor.getHeadLookAtPlayback()
+				hlap.clearLookAtState()
+				hlap.addLookAt(pLookAt, ConversationStrip.new(StringID.new(), 0, 0.5))
 			end
 			
 			// set some locomotion parameters required for correct operation
@@ -611,11 +610,13 @@ class ECBehaviorAlignActor extends DefaultECBehavior
 			var Locomotion locomotion = pLocomotion.getLocomotion()
 			var float turnDifference = DEMath.normalize(targetOrientation - locomotion.getOrientation(), -180.0, 180.0)
 			
-			var ConversationLookAtPlayback hlap = pConversationActor.getConversationActor().getHeadLookAtPlayback()
-			if not hlap.getRunning() and hlap.getLastLookAtPosition() == null
-				var float turnAngle = DEMath.clamp(turnDifference, -90.0, 90.0) // avoid orientation fixing due to over-steering
-				locomotion.setLookHorizontalGoal(turnAngle)
-				locomotion.setLookVerticalGoal(pTargetLookVertical)
+			if pRealConvoActor != null
+				var ConversationLookAtPlayback hlap = pRealConvoActor.getHeadLookAtPlayback()
+				if not hlap.getRunning() and hlap.getLastLookAtPosition() == null
+					var float turnAngle = DEMath.clamp(turnDifference, -90.0, 90.0) // avoid orientation fixing due to over-steering
+					locomotion.setLookHorizontalGoal(turnAngle)
+					locomotion.setLookVerticalGoal(pTargetLookVertical)
+				end
 			end
 			
 			// adjust orientation. this is done using a blend from the initial orientation to the
@@ -639,8 +640,8 @@ class ECBehaviorAlignActor extends DefaultECBehavior
 				return
 			end
 			
-			if pConversationActor != null
-				pConversationActor.getConversationActor().getHeadLookAtPlayback().clearLookAtState()
+			if pRealConvoActor != null
+				pRealConvoActor.getHeadLookAtPlayback().clearLookAtState()
 			end
 			
 			pAlignFinished = true
@@ -721,21 +722,23 @@ class ECBehaviorAlignActor extends DefaultECBehavior
 			end
 			
 			var Locomotion locomotion = pLocomotion.getLocomotion()
-			var ConversationLookAtPlayback hlap = pConversationActor.getConversationActor().getHeadLookAtPlayback()
-			
-			if DEMath.fabs(locomotion.getTurnHorizontal()) > 0.05 \
-			or DEMath.fabs(locomotion.getStance() - locomotion.getStanceGoal()) > 0.05 \
-			or hlap.getRunning()
-				return
-			end
-			
-			if hlap.getCurrentLookAtPosition() == null
-				if DEMath.fabs(locomotion.getLookHorizontal() - locomotion.getLookHorizontalGoal()) > 0.05 \
-				or DEMath.fabs(locomotion.getLookVertical() - locomotion.getLookVerticalGoal()) > 0.05
+			if pRealConvoActor != null
+				var ConversationLookAtPlayback hlap = pRealConvoActor.getHeadLookAtPlayback()
+				
+				if DEMath.fabs(locomotion.getTurnHorizontal()) > 0.05 \
+				or DEMath.fabs(locomotion.getStance() - locomotion.getStanceGoal()) > 0.05 \
+				or hlap.getRunning()
 					return
 				end
 				
-				pLocomotion.getLocomotion().applyStates()
+				if hlap.getCurrentLookAtPosition() == null
+					if DEMath.fabs(locomotion.getLookHorizontal() - locomotion.getLookHorizontalGoal()) > 0.05 \
+					or DEMath.fabs(locomotion.getLookVertical() - locomotion.getLookVerticalGoal()) > 0.05
+						return
+					end
+					
+					pLocomotion.getLocomotion().applyStates()
+				end
 			end
 			
 			// align finished. apply some final touches to be on the safe side
