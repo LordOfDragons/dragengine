@@ -438,6 +438,9 @@ void deRigModule::pParseBone(decXmlElementTag *root, deRig &rig, dermName::List 
 				}else if(strcmp(tag->GetName(), "box") == 0){
 					pParseBox(tag, shapes, shapeProperties);
 					
+				}else if(strcmp(tag->GetName(), "hull") == 0){
+					pParseHull(tag, shapes, shapeProperties);
+					
 				}else if(strcmp(tag->GetName(), "constraint") == 0){
 					pParseConstraint(tag, rig, bone, boneNameList);
 				}
@@ -805,52 +808,52 @@ void deRigModule::pParseHull(decXmlElementTag *root, decShape::List &shapes, dec
 	int i;
 	
 	decShapeHull::Ref hull = decShapeHull::Ref::New();
-		
-		int pointCount = 0;
-		for(i=0; i<root->GetElementCount(); i++){
-			decXmlElementTag * const tag = pGetTagAt(root, i);
-			if(tag && tag->GetName() == "point"){
-				pointCount++;
-			}
+	
+	int pointCount = 0;
+	for(i=0; i<root->GetElementCount(); i++){
+		decXmlElementTag * const tag = pGetTagAt(root, i);
+		if(tag && tag->GetName() == "point"){
+			pointCount++;
 		}
-		hull->SetPointCount(pointCount);
+	}
+	hull->SetPointCount(pointCount);
+	
+	int pointIndex = 0;
+	for(i=0; i<root->GetElementCount(); i++){
+		decXmlElementTag * const tag = pGetTagAt(root, i);
+		if(!tag){
+			continue;
+		}
 		
-		int pointIndex = 0;
-		for(i=0; i<root->GetElementCount(); i++){
-			decXmlElementTag * const tag = pGetTagAt(root, i);
-			if(!tag){
-				continue;
-			}
+		if(tag->GetName() == "position"){
+			vector.SetZero();
+			pParseVector(tag, vector);
+			hull->SetPosition(vector);
 			
-			if(tag->GetName() == "position"){
-				vector.SetZero();
-				pParseVector(tag, vector);
-				hull->SetPosition(vector);
+		}else if(strcmp(tag->GetName(), "rotation") == 0){
+			vector.SetZero();
+			pParseVector(tag, vector);
+			hull->SetOrientation(decQuaternion::CreateFromEuler(vector * DEG2RAD));
+			
+		}else if(tag->GetName() == "point"){
+			vector.SetZero();
+			pParseVector(tag, vector);
+			hull->SetPointAt(pointIndex++, vector);
+			
+		}else if(tag->GetName() == "property"){
+			const decXmlCharacterData * const cdata = tag->GetFirstData();
+			
+			if(cdata){
+				property = cdata->GetData();
 				
-			}else if(tag->GetName() == "halfExtends"){
-				vector.SetZero();
-				pParseVector(tag, vector);
-				hull->SetOrientation(decQuaternion::CreateFromEuler(vector * DEG2RAD));
-				
-			}else if(tag->GetName() == "point"){
-				vector.SetZero();
-				pParseVector(tag, vector);
-				hull->SetPointAt(pointIndex++, vector);
-				
-			}else if(tag->GetName() == "property"){
-				const decXmlCharacterData * const cdata = tag->GetFirstData();
-				
-				if(cdata){
-					property = cdata->GetData();
-					
-				}else{
-					property.Empty();
-				}
+			}else{
+				property.Empty();
 			}
 		}
-		
-		shapeProperties.Add(property);
-		shapes.Add(std::move(hull));
+	}
+	
+	shapeProperties.Add(property);
+	shapes.Add(std::move(hull));
 }
 
 void deRigModule::pParseConstraint(decXmlElementTag *root, deRig &rig, deRigBone *bone, dermName::List &boneNameList){
