@@ -55,7 +55,7 @@ class ECPElementClassList extends ElementClassProperty
 	
 	/**
 	 * \brief Create property.
-	 * \version 1.37
+	 * \version 1.36
 	 */
 	func new(String name) this(name,\
 	BehaviorElementClass.sharedFactoryHelper.defaultElementClassList())

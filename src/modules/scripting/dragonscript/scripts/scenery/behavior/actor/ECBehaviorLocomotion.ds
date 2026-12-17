@@ -1448,7 +1448,7 @@ class ECBehaviorLocomotion extends DefaultECBehavior
 		
 		/**
 		 * \brief Set locomotion orientation from element up axis.
-		 * \version 1.37
+		 * \version 1.36
 		 * 
 		 * Adjusts locomotion orientation to line up with the actor orientation.
 		 * If alignMovingOrientation is true, moving orientation is set to match orientation.

@@ -62,7 +62,7 @@ class ECPElementClass extends ElementClassProperty
 	
 	/**
 	 * \brief Create property.
-	 * \version 1.37
+	 * \version 1.36
 	 */
 	func new(String name) this(name,\
 	BehaviorElementClass.sharedFactoryHelper.defaultElementClassList())
@@ -70,7 +70,7 @@ class ECPElementClass extends ElementClassProperty
 	
 	/**
 	 * \brief Create property with initial element class name.
-	 * \version 1.37
+	 * \version 1.36
 	 */
 	func new(String name, String elementClassName) this(name,\
 	BehaviorElementClass.sharedFactoryHelper.defaultElementClassList(), elementClassName)

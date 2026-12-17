@@ -33,7 +33,7 @@ pin Dragengine.Preloading
 
 /**
  * \brief Display GameWorld.
- * \version 1.37
+ * \version 1.36
  * 
  * Similar to \ref WindowGameWorld but for embedding small game worlds. In contrary to
  * \ref WindowGameWorld loading the game world is not registered in \ref BaseGameApp and no
