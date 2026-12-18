@@ -111,11 +111,10 @@ int deainpDeviceManager::IndexOfWithID(const char *id) const{
 
 void deainpDeviceManager::LogDevices(){
 	const int count = pDevices.GetCount();
-	int i, j;
 	
 	pModule.LogInfo("Input Devices:");
 	
-	for(i=0; i<count; i++){
+	for(int i=0; i<count; i++){
 		const deainpDevice &device = *((deainpDevice*)pDevices.GetAt(i));
 		pModule.LogInfoFormat("- '%s' (%s) [%d]", device.GetName().GetString(),
 			device.GetID().GetString(), device.GetType());
