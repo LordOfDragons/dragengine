@@ -44,6 +44,8 @@ private:
 	decString pID;
 	decString pName;
 	deInputDeviceAxis::eAxisTypes pType;
+	decString pComponentId;
+	deInputDeviceAxis::eAxisDirections pDirection;
 	
 	int pMinimum;
 	int pMaximum;
@@ -97,6 +99,18 @@ public:
 	
 	/** \brief Set type. */
 	void SetType(deInputDeviceAxis::eAxisTypes type);
+	
+	/** \brief Component identifier. */
+	inline const decString &GetComponentID() const{ return pComponentId; }
+	
+	/** \brief Set component identifier. */
+	void SetComponentID(const char *id);
+	
+	/** \brief Direction. */
+	inline deInputDeviceAxis::eAxisDirections GetDirection() const{ return pDirection; }
+	
+	/** \brief Set direction. */
+	void SetDirection(deInputDeviceAxis::eAxisDirections direction);
 	
 	
 	

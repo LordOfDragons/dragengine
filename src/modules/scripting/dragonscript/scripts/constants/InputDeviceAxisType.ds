@@ -157,4 +157,10 @@ enum InputDeviceAxisType
 	 * \version 1.28
 	 */
 	twoFingerTrigger
+	
+	/**
+	 * \brief Tilting.
+	 * \version 1.36
+	 */
+	tilt
 end

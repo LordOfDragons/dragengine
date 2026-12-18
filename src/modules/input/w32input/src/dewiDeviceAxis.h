@@ -54,6 +54,8 @@ private:
 	decString pID;
 	decString pName;
 	deInputDeviceAxis::eAxisTypes pType;
+	decString pComponentId;
+	deInputDeviceAxis::eAxisDirections pDirection;
 	
 	deImage::Ref pDisplayImage;
 	decTObjectOrderedSet<deImage> pDisplayIcons;
@@ -124,6 +126,18 @@ public:
 	
 	/** Set type. */
 	void SetType(deInputDeviceAxis::eAxisTypes type);
+	
+	/** Component identifier. */
+	inline const decString &GetComponentID() const{ return pComponentId; }
+	
+	/** Set component identifier. */
+	void SetComponentID(const char *id);
+	
+	/** Direction. */
+	inline deInputDeviceAxis::eAxisDirections GetDirection() const{ return pDirection; }
+	
+	/** Set direction. */
+	void SetDirection(deInputDeviceAxis::eAxisDirections direction);
 	
 	
 	

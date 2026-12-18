@@ -39,7 +39,7 @@ class deXSystemInput;
 
 
 /**
- * \brief X-System input device axis.
+ * X-System input device axis.
  */
 class dexsiDeviceAxis : public deObject{
 public:
@@ -50,9 +50,9 @@ private:
 	deXSystemInput &pModule;
 	
 	int pIndex;
-	decString pID;
-	decString pName;
+	decString pID, pName, pComponentId;
 	deInputDeviceAxis::eAxisTypes pType;
+	deInputDeviceAxis::eAxisDirections pDirection;
 	
 	deImage::Ref pDisplayImage;
 	decTObjectOrderedSet<deImage> pDisplayIcons;
@@ -81,11 +81,11 @@ private:
 public:
 	/** \name Constructors and Destructors */
 	/*@{*/
-	/** \brief Create device axis. */
+	/** Create device axis. */
 	dexsiDeviceAxis(deXSystemInput &module);
 	
 protected:
-	/** \brief Clean up device axis. */
+	/** Clean up device axis. */
 	~dexsiDeviceAxis() override;
 	/*@}*/
 	
@@ -94,129 +94,140 @@ protected:
 public:
 	/** \name Module Management */
 	/*@{*/
-	/** \brief X-System input module. */
+	/** X-System input module. */
 	inline deXSystemInput &GetModule() const{ return pModule; }
 	
-	/** \brief Index. */
+	/** Index. */
 	inline int GetIndex() const{ return pIndex; }
 	
-	/** \brief Set index. */
+	/** Set index. */
 	void SetIndex(int index);
 	
-	/** \brief Identifier. */
+	/** Identifier. */
 	inline const decString &GetID() const{ return pID; }
 	
-	/** \brief Set identifier. */
+	/** Set identifier. */
 	void SetID(const char *id);
 	
-	/** \brief Name. */
+	/** Name. */
 	inline const decString &GetName() const{ return pName; }
 	
-	/** \brief Set name. */
+	/** Set name. */
 	void SetName(const char *name);
 	
-	/** \brief Type. */
+	/** Type. */
 	inline deInputDeviceAxis::eAxisTypes GetType() const{ return pType; }
 	
-	/** \brief Set type. */
+	/** Set type. */
 	void SetType(deInputDeviceAxis::eAxisTypes type);
 	
+	/** Component identifier. */
+	inline const decString &GetComponentID() const{ return pComponentId; }
+	
+	/** Set component identifier. */
+	void SetComponentID(const char *id);
+	
+	/** Axis direction. */
+	inline deInputDeviceAxis::eAxisDirections GetDirection() const{ return pDirection; }
+	
+	/** Set axis direction. */
+	void SetDirection(deInputDeviceAxis::eAxisDirections direction);
 	
 	
-	/** \brief Display image. */
+	/** Display image. */
 	inline const deImage::Ref &GetDisplayImage() const{ return pDisplayImage; }
 	
-	/** \brief Display icons (deImage*). */
+	/** Display icons (deImage*). */
 	inline const decTObjectOrderedSet<deImage> &GetDisplayIcons() const{ return pDisplayIcons; }
 	
-	/** \brief Set display image and icons. */
+	/** Set display image and icons. */
 	void SetDisplayImages(const char *name);
 	
-	/** \brief Display text. */
+	/** Display text. */
 	inline const decString &GetDisplayText() const{ return pDisplayText; }
 	
-	/** \brief Set display text. */
+	/** Set display text. */
 	void SetDisplayText(const char *text);
 	
 	
 	
-	/** \brief Minimum value. */
+	/** Minimum value. */
 	inline int GetMinimum() const{ return pMinimum; }
 	
-	/** \brief Set minimum value. */
+	/** Set minimum value. */
 	void SetMinimum(int minimum);
 	
-	/** \brief Maximum value. */
+	/** Maximum value. */
 	inline int GetMaximum() const{ return pMaximum; }
 	
-	/** \brief Set maximum value. */
+	/** Set maximum value. */
 	void SetMaximum(int maximum);
 	
-	/** \brief Fuzz. */
+	/** Fuzz. */
 	inline int GetFuzz() const{ return pFuzz; }
 	
-	/** \brief Set fuzz. */
+	/** Set fuzz. */
 	void SetFuzz(int fuzz);
 	
-	/** \brief Flat. */
+	/** Flat. */
 	inline int GetFlat() const{ return pFlat; }
 	
-	/** \brief Set flat. */
+	/** Set flat. */
 	void SetFlat(int flat);
 	
-	/** \brief Limit flat to minimum percentage of value range. */
+	/** Limit flat to minimum percentage of value range. */
 	void LimitFlat(float percentage);
 	
-	/** \brief Axis is absolute. */
+	/** Axis is absolute. */
 	inline bool GetAbsolute() const{ return pAbsolute; }
 	
-	/** \brief Set if axis is absolute. */
+	/** Set if axis is absolute. */
 	void SetAbsolute(bool absolute);
 	
-	/** \brief Wheel around other axis. */
+	/** Wheel around other axis. */
 	inline bool GetWheelOtherAxis() const{ return pWheelOtherAxis; }
 	
-	/** \brief Set to wheel around other axis. */
+	/** Set to wheel around other axis. */
 	void SetWheelOtherAxis(bool otherAxis);
 	
-	/** \brief Wheel changed value. */
+	/** Wheel changed value. */
 	inline int GetWheelChange() const{ return pWheelChange; }
 	
-	/** \brief Set wheel change value. */
+	/** Set wheel change value. */
 	void SetWheelChange(int change, int modifiers, const timeval &eventTime);
 	
-	/** \brief Increment wheel change value. */
+	/** Increment wheel change value. */
 	void IncrementWheelChange(int amount, int modifiers, const timeval &eventTime);
 	
-	/** \brief Value. */
+	/** Value. */
 	inline float GetValue() const{ return pValue; }
 	
-	/** \brief Set value. */
+	/** Set value. */
 	void SetValue(float value);
 	
 	
 	
-	/** \brief X11 specific code. */
+	/** X11 specific code. */
 	inline int GetX11Code() const{ return pX11Code; }
 	
-	/** \brief Set X11 specific code. */
+	/** Set X11 specific code. */
 	void SetX11Code(int code);
 	
-	/** \brief Libevdev specific event code. */
+	/** Libevdev specific event code. */
 	inline int GetEvdevCode() const{ return pEvdevCode; }
 	
-	/** \brief Set libevdev specific event code. */
+	/** Set libevdev specific event code. */
 	void SetEvdevCode(int code);
 	
 	
 	
-	/** \brief Update engine input device information axis. */
+	/** Update engine input device information axis. */
 	void GetInfo(deInputDeviceAxis &info) const;
 	
-	/** \brief Process event collecting changes. */
+	/** Process event collecting changes. */
 	void EvdevProcessEvent(dexsiDevice &device, const input_event &event);
 	
-	/** \brief Send events if present. */
+	/** Send events if present. */
 	void SendEvents(dexsiDevice &device);
 	/*@}*/
 	

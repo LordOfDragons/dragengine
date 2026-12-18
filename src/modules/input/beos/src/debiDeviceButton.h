@@ -28,6 +28,7 @@
 #include <dragengine/deObject.h>
 #include <dragengine/common/collection/decTOrderedSet.h>
 #include <dragengine/common/string/decString.h>
+#include <dragengine/input/deInputDeviceButton.h>
 #include <dragengine/input/deInputEvent.h>
 #include <dragengine/resources/image/deImage.h>
 
@@ -46,6 +47,7 @@ private:
 	decString pID;
 	decString pName;
 	bool pPressed;
+	deInputDeviceButton::eButtonTypes pType;
 	
 	deImage::Ref pDisplayImage;
 	decTObjectOrderedSet<deImage> pDisplayIcons;
@@ -98,6 +100,12 @@ public:
 	
 	/** \brief Set if button is presssed. */
 	void SetPressed(bool pressed);
+	
+	/** \brief Button type. */
+	inline deInputDeviceButton::eButtonTypes GetType() const{ return pType; }
+	
+	/** \brief Set button type. */
+	void SetType(deInputDeviceButton::eButtonTypes type);
 	
 	
 	

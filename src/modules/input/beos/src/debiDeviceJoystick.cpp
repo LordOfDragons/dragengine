@@ -33,6 +33,7 @@
 #include "debiDeviceJoystick.h"
 #include "debiDeviceAxis.h"
 #include "debiDeviceButton.h"
+#include "debiDeviceComponent.h"
 #include "debiDeviceManager.h"
 #include "deBeOSInput.h"
 
@@ -91,6 +92,9 @@ pStateHat(NULL)
 		if(pJoystick->Open(name) == B_ERROR){
 			DETHROW(deeInvalidParam);
 		}
+		if(!pJoystick->EnterEnhancedMode()){
+			DETHROW(deeInvalidParam);
+		}
 		
 		if(pJoystick->GetControllerName(&bname) != B_OK){
 			DETHROW(deeInvalidParam);
@@ -125,14 +129,36 @@ pStateHat(NULL)
 			string.Format("%d", indexAxis + 1);
 			axis->SetDisplayText(string);
 			
-			if(i == 0){
-				axis->SetDisplayImages("touchpadX");
+			const int stickComponentIndex = i / 2;
+			string.Format("stick%d", stickComponentIndex);
+			axis->SetComponentID(string);
+			
+			if(IndexOfComponentWithID(string) == -1){
+				const auto component = debiDeviceComponent::Ref::New(module);
+				AddComponent(component);
+				component->SetID(string);
+				component->SetType(deInputDeviceComponent::ectJoystick);
+				component->SetDisplayImages("stick");
 				
-			}else if(i == 1){
-				axis->SetDisplayImages("touchpadY");
+				if(countAxes > 2){
+					if(stickComponentIndex == 0){
+						component->SetDisplayText("L");
+						
+					}else if(stickComponentIndex == 1){
+						component->SetDisplayText("R");
+						
+					}else{
+						string.Format("%d", stickComponentIndex + 1);
+						component->SetDisplayText(string);
+					}
+				}
+			}
+			
+			if(i % 2 == 0){
+				axis->SetDirection(deInputDeviceAxis::eadX);
 				
 			}else{
-				// "mouseZ"
+				axis->SetDirection(deInputDeviceAxis::eadY);
 			}
 			
 			indexAxis++;
@@ -143,10 +169,19 @@ pStateHat(NULL)
 		}
 		
 		for(i=0; i<countHats; i++){
-			const debiDeviceAxis::Ref hatX(debiDeviceAxis::Ref::New(module));
+			string.Format("hat%d", i);
+			
+			auto component = debiDeviceComponent::Ref::New(module);
+			AddComponent(component);
+			component->SetID(string);
+			component->SetName(string);
+			component->SetType(deInputDeviceComponent::ectHat);
+			component->SetDisplayImages("stick");
+			
+			const auto hatX = debiDeviceAxis::Ref::New(module);
 			AddAxis(hatX);
 			
-			const debiDeviceAxis::Ref hatY(debiDeviceAxis::Ref::New(module));
+			const auto hatY = debiDeviceAxis::Ref::New(module);
 			AddAxis(hatY);
 			
 			if(pJoystick->GetHatNameAt(i, &bname) != B_OK){
@@ -165,6 +200,8 @@ pStateHat(NULL)
 			string.Format("%d", indexAxis + 1);
 			hatX->SetDisplayText(string);
 			hatX->SetDisplayImages("stickX");
+			hatX->SetComponentID(component->GetID());
+			hatX->SetDirection(deInputDeviceAxis::eadX);
 			indexAxis++;
 			
 			hatY->SetIndex(countAxes + i * 2 + 1);
@@ -179,6 +216,8 @@ pStateHat(NULL)
 			string.Format("%d", indexAxis + 1);
 			hatY->SetDisplayText(string);
 			hatY->SetDisplayImages("stickX");
+			hatY->SetComponentID(component->GetID());
+			hatY->SetDirection(deInputDeviceAxis::eadY);
 			indexAxis++;
 		}
 		if(countHats > 0){
@@ -190,7 +229,7 @@ pStateHat(NULL)
 		const int countButtons = pJoystick->CountButtons();
 		
 		for(i=0; i<countButtons; i++){
-			const debiDeviceButton::Ref button(debiDeviceButton::Ref::New(module));
+			const auto button = debiDeviceButton::Ref::New(module);
 			AddButton(button);
 			
 			string.Format("button%d", i);
@@ -200,6 +239,7 @@ pStateHat(NULL)
 			}
 			button->SetName(bname.String());
 			button->SetBICode(i);
+			button->SetType(deInputDeviceButton::ebtAction);
 			
 			string.Format("%d", i + 1);
 			button->SetDisplayText(string);

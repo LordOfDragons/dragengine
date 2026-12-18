@@ -30,6 +30,7 @@
 #include "dewiDeviceMouse.h"
 #include "dewiDeviceAxis.h"
 #include "dewiDeviceButton.h"
+#include "dewiDeviceComponent.h"
 #include "dewiDeviceFeedback.h"
 #include "dewiDeviceManager.h"
 #include "deWindowsInput.h"
@@ -60,6 +61,20 @@ dewiDevice(module, esWindows)
 	SetName(" Mouse");
 	SetType(deInputDevice::edtMouse);
 	
+	const dewiDeviceComponent::Ref componentMouse(dewiDeviceComponent::Ref::New(module));
+	AddComponent(componentMouse);
+	componentMouse->SetID("mouse");
+	componentMouse->SetType(deInputDeviceComponent::ectMouse);
+	componentMouse->SetDisplayImages("stick");
+	componentMouse->SetDisplayText("");
+	
+	const dewiDeviceComponent::Ref componentWheel(dewiDeviceComponent::Ref::New(module));
+	AddComponent(componentWheel);
+	componentWheel->SetID("wheel");
+	componentWheel->SetType(deInputDeviceComponent::ectMouseWheel);
+	componentWheel->SetDisplayImages("stick");
+	componentWheel->SetDisplayText("");
+	
 	const dewiDeviceAxis::Ref axisX(dewiDeviceAxis::Ref::New(module));
 	AddAxis(axisX);
 	axisX->SetIndex(0);
@@ -67,6 +82,8 @@ dewiDevice(module, esWindows)
 	axisX->SetID("x");
 	axisX->SetName("X");
 	axisX->SetType(deInputDeviceAxis::eatMouse);
+	axisX->SetComponentID("mouse");
+	axisX->SetDirection(deInputDeviceAxis::eadX);
 	axisX->SetDisplayImages("mouseX");
 	
 	const dewiDeviceAxis::Ref axisY(dewiDeviceAxis::Ref::New(module));
@@ -76,6 +93,8 @@ dewiDevice(module, esWindows)
 	axisY->SetID("y");
 	axisY->SetName("Y");
 	axisY->SetType(deInputDeviceAxis::eatMouse);
+	axisY->SetComponentID("mouse");
+	axisY->SetDirection(deInputDeviceAxis::eadY);
 	axisY->SetDisplayImages("mouseY");
 	
 	const dewiDeviceAxis::Ref wheelY(dewiDeviceAxis::Ref::New(module));
@@ -86,6 +105,8 @@ dewiDevice(module, esWindows)
 	wheelY->SetID("wheelY");
 	wheelY->SetName("Wheel Y");
 	wheelY->SetType(deInputDeviceAxis::eatMouseWheel);
+	wheelY->SetComponentID("wheel");
+	wheelY->SetDirection(deInputDeviceAxis::eadY);
 	wheelY->SetDisplayImages("mouseY");
 	wheelY->SetDisplayText("Wheel");
 	

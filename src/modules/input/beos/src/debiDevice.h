@@ -34,6 +34,7 @@
 class deBeOSInput;
 class debiDeviceAxis;
 class debiDeviceButton;
+class debiDeviceComponent;
 class deInputDevice;
 
 
@@ -72,6 +73,7 @@ private:
 	
 	decTObjectOrderedSet<debiDeviceButton> pButtons;
 	decTObjectOrderedSet<debiDeviceAxis> pAxes;
+	decTObjectOrderedSet<debiDeviceComponent> pComponents;
 	
 	bool pDirtyAxesValues;
 	
@@ -164,6 +166,20 @@ public:
 	
 	/** \brief Add button. */
 	void AddButton(debiDeviceButton *button);
+	
+	
+	
+	/** \brief Components. */
+	inline const decTObjectOrderedSet<debiDeviceComponent> &GetComponents() const{ return pComponents; }
+	
+	/** \brief Component with identifier or \em NULL if absent. */
+	debiDeviceComponent *GetComponentWithID(const char *id) const;
+	
+	/** \brief Index of component with identifier or -1 if absent. */
+	int IndexOfComponentWithID(const char *id) const;
+	
+	/** \brief Add component. */
+	void AddComponent(debiDeviceComponent *component);
 	
 	
 	

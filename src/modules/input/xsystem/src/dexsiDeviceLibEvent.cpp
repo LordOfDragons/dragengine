@@ -22,15 +22,13 @@
  * SOFTWARE.
  */
 
-#include <ctype.h>
-#include <stdio.h>
-#include <string.h>
 #include <unistd.h>
 #include <errno.h>
 
 #include "dexsiDeviceLibEvent.h"
 #include "dexsiDeviceAxis.h"
 #include "dexsiDeviceButton.h"
+#include "dexsiDeviceComponent.h"
 #include "dexsiDeviceFeedback.h"
 #include "dexsiDeviceManager.h"
 #include "deXSystemInput.h"
@@ -39,19 +37,29 @@
 #include <dragengine/app/deOSUnix.h>
 #include <dragengine/common/exceptions.h>
 #include <dragengine/input/deInputDevice.h>
-#include <dragengine/input/deInputEvent.h>
+#include <dragengine/input/deInputDeviceComponent.h>
 #include <dragengine/input/deInputEventQueue.h>
 #include <dragengine/systems/deInputSystem.h>
-
 
 
 // Table
 //////////
 
+struct sTableEntryComponent{
+	const char *id;
+	deInputDeviceComponent::eComponentTypes type;
+	const char *displayName;
+	const char *displayText;
+	const char *renameId;
+	const char *renameDisplayText;
+};
+
 struct sTableEntryAxis{
 	int code;
 	deInputDeviceAxis::eAxisTypes type;
 	const char *id;
+	const char *componentId;
+	deInputDeviceAxis::eAxisDirections direction;
 	const char *displayName;
 	const char *displayText;
 	int renameCode;
@@ -68,12 +76,26 @@ struct sTableEntryButton{
 	const char *renameDisplayText;
 };
 
+static const int vTableComponentCount = 10;
+static const sTableEntryComponent vTableComponent[vTableComponentCount]{
+	{"stick0", deInputDeviceComponent::ectJoystick, "stick", "", "stick1", "L"},
+	{"stick1", deInputDeviceComponent::ectJoystick, "stick", "R"},
+	{"hat0", deInputDeviceComponent::ectHat, "stick", "", "hat1", "1"},
+	{"hat1", deInputDeviceComponent::ectHat, "stick", "2"},
+	{"hat2", deInputDeviceComponent::ectHat, "stick", "3"},
+	{"hat3", deInputDeviceComponent::ectHat, "stick", "4"},
+	{"tilt", deInputDeviceComponent::ectTilt, "stick", ""},
+	{"touchpad0", deInputDeviceComponent::ectTouchPad, "stick", "", "touchpad1", "L"},
+	{"touchpad1", deInputDeviceComponent::ectTouchPad, "stick", "R"},
+	{"touchpadabs", deInputDeviceComponent::ectTouchPad, "stick", ""}
+};
+
 static const int vTableRelativeAxisCount = 4;
 static const sTableEntryAxis vTableRelativeAxes[vTableRelativeAxisCount]{
-	{REL_X, deInputDeviceAxis::eatTouchPad, "tpx1", "touchpadX", "", REL_RX, "L"},
-	{REL_Y, deInputDeviceAxis::eatTouchPad, "tpy1", "touchpadY", "", REL_RY, "L"},
-	{REL_RX, deInputDeviceAxis::eatTouchPad, "tpx2", "touchpadX", "R"},
-	{REL_RY, deInputDeviceAxis::eatTouchPad, "tpy2", "touchpadY", "R", 0, nullptr}
+	{REL_X, deInputDeviceAxis::eatTouchPad, "tpx1", "touchpad0", deInputDeviceAxis::eadX, "touchpadX", "", REL_RX, "L"},
+	{REL_Y, deInputDeviceAxis::eatTouchPad, "tpy1", "touchpad0", deInputDeviceAxis::eadY, "touchpadY", "", REL_RY, "L"},
+	{REL_RX, deInputDeviceAxis::eatTouchPad, "tpx2", "touchpad1", deInputDeviceAxis::eadX, "touchpadX", "R"},
+	{REL_RY, deInputDeviceAxis::eatTouchPad, "tpy2", "touchpad1", deInputDeviceAxis::eadY, "touchpadY", "R", 0, nullptr}
 	/*
 	REL_Z:
 	REL_RZ:
@@ -88,42 +110,42 @@ static const sTableEntryAxis vTableRelativeAxes[vTableRelativeAxisCount]{
 
 static const int vTableTouchpadAbsAxisCount = 4;
 static const sTableEntryAxis vTableTouchpadAbsAxis[vTableTouchpadAbsAxisCount]{
-	{ABS_X, deInputDeviceAxis::eatTouchPad, "x", "touchpadX", ""},
-	{ABS_Y, deInputDeviceAxis::eatTouchPad, "y", "touchpadY", ""},
-	{ABS_MT_POSITION_X, deInputDeviceAxis::eatGeneric, nullptr},
-	{ABS_MT_POSITION_Y, deInputDeviceAxis::eatGeneric, nullptr}
+	{ABS_X, deInputDeviceAxis::eatTouchPad, "x", "touchpadabs", deInputDeviceAxis::eadX, "touchpadX", ""},
+	{ABS_Y, deInputDeviceAxis::eatTouchPad, "y", "touchpadabs", deInputDeviceAxis::eadY, "touchpadY", ""},
+	{ABS_MT_POSITION_X, deInputDeviceAxis::eatGeneric, nullptr, nullptr, deInputDeviceAxis::eadX},
+	{ABS_MT_POSITION_Y, deInputDeviceAxis::eatGeneric, nullptr, nullptr, deInputDeviceAxis::eadY}
 };
 
 static const int vTableAbsAxisCount = 27;
 static const sTableEntryAxis vTableAbsAxis[vTableAbsAxisCount]{
-	{ABS_X, deInputDeviceAxis::eatStick, "sx0", "stickX", "", ABS_RX, "L"},
-	{ABS_Y, deInputDeviceAxis::eatStick, "sy0", "stickY", "", ABS_RY, "L"},
-	{ABS_Z, deInputDeviceAxis::eatTrigger, "tr0", "trigger", "", ABS_RZ, "L"},
-	{ABS_RX, deInputDeviceAxis::eatStick, "sx1", "stickX", "R"},
-	{ABS_RY, deInputDeviceAxis::eatStick, "sy1", "stickY", "R"},
-	{ABS_RZ, deInputDeviceAxis::eatTrigger, "tr1", "trigger", "R"},
-	{ABS_THROTTLE, deInputDeviceAxis::eatThrottle, "thr", "trigger", "Thr"},
-	{ABS_RUDDER, deInputDeviceAxis::eatThrottle, "rud", "trigger", "Rud"},
-	{ABS_WHEEL, deInputDeviceAxis::eatSteeringWheel, "wh", "trigger", "Wh"},
-	{ABS_GAS, deInputDeviceAxis::eatTrigger, "gas", "trigger", "Gas"},
-	{ABS_BRAKE, deInputDeviceAxis::eatTrigger, "brk", "trigger", "Brk"},
-	{ABS_HAT0X, deInputDeviceAxis::eatHat, "hx0", "stickX", "", ABS_HAT1X, "1"},
-	{ABS_HAT0Y, deInputDeviceAxis::eatHat, "hy0", "stickY", "", ABS_HAT1Y, "1"},
-	{ABS_HAT1X, deInputDeviceAxis::eatHat, "hx1", "stickX", "2"},
-	{ABS_HAT1Y, deInputDeviceAxis::eatHat, "hy1", "stickY", "2"},
-	{ABS_HAT2X, deInputDeviceAxis::eatHat, "hx2", "stickX", "3"},
-	{ABS_HAT2Y, deInputDeviceAxis::eatHat, "hy2", "stickY", "3"},
-	{ABS_HAT3X, deInputDeviceAxis::eatHat, "hx3", "stickX", "4"},
-	{ABS_HAT3Y, deInputDeviceAxis::eatHat, "hy3", "stickY", "4"},
-	{ABS_PRESSURE, deInputDeviceAxis::eatGeneric, "pre", "trigger", "Pre"},
-	{ABS_DISTANCE, deInputDeviceAxis::eatGeneric, "dis", "trigger", "Dis"},
-	{ABS_TILT_X, deInputDeviceAxis::eatStick, "tltx", "stickX", "Tlt"},
-	{ABS_TILT_Y, deInputDeviceAxis::eatStick, "tlty", "stickY", "Tlt"},
-	{ABS_TOOL_WIDTH, deInputDeviceAxis::eatGeneric, "twi", "trigger", "Twi"},
-	{ABS_VOLUME, deInputDeviceAxis::eatGeneric, "vol", "trigger", "Vol"},
-	{ABS_MISC, deInputDeviceAxis::eatGeneric, "misc", "trigger", "Misc"},
+	{ABS_X, deInputDeviceAxis::eatStick, "sx0", "stick0", deInputDeviceAxis::eadX, "stickX", "", ABS_RX, "L"},
+	{ABS_Y, deInputDeviceAxis::eatStick, "sy0", "stick0", deInputDeviceAxis::eadY, "stickY", "", ABS_RY, "L"},
+	{ABS_Z, deInputDeviceAxis::eatTrigger, "tr0", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "", ABS_RZ, "L"},
+	{ABS_RX, deInputDeviceAxis::eatStick, "sx1", "stick1", deInputDeviceAxis::eadX, "stickX", "R"},
+	{ABS_RY, deInputDeviceAxis::eatStick, "sy1", "stick1", deInputDeviceAxis::eadY, "stickY", "R"},
+	{ABS_RZ, deInputDeviceAxis::eatTrigger, "tr1", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "R"},
+	{ABS_THROTTLE, deInputDeviceAxis::eatThrottle, "thr", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "Thr"},
+	{ABS_RUDDER, deInputDeviceAxis::eatThrottle, "rud", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "Rud"},
+	{ABS_WHEEL, deInputDeviceAxis::eatSteeringWheel, "wh", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "Wh"},
+	{ABS_GAS, deInputDeviceAxis::eatTrigger, "gas", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "Gas"},
+	{ABS_BRAKE, deInputDeviceAxis::eatTrigger, "brk", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "Brk"},
+	{ABS_HAT0X, deInputDeviceAxis::eatHat, "hx0", "hat0", deInputDeviceAxis::eadX, "stickX", "", ABS_HAT1X, "1"},
+	{ABS_HAT0Y, deInputDeviceAxis::eatHat, "hy0", "hat0", deInputDeviceAxis::eadY, "stickY", "", ABS_HAT1Y, "1"},
+	{ABS_HAT1X, deInputDeviceAxis::eatHat, "hx1", "hat1", deInputDeviceAxis::eadX, "stickX", "2"},
+	{ABS_HAT1Y, deInputDeviceAxis::eatHat, "hy1", "hat1", deInputDeviceAxis::eadY, "stickY", "2"},
+	{ABS_HAT2X, deInputDeviceAxis::eatHat, "hx2", "hat2", deInputDeviceAxis::eadX, "stickX", "3"},
+	{ABS_HAT2Y, deInputDeviceAxis::eatHat, "hy2", "hat2", deInputDeviceAxis::eadY, "stickY", "3"},
+	{ABS_HAT3X, deInputDeviceAxis::eatHat, "hx3", "hat3", deInputDeviceAxis::eadX, "stickX", "4"},
+	{ABS_HAT3Y, deInputDeviceAxis::eatHat, "hy3", "hat3", deInputDeviceAxis::eadY, "stickY", "4"},
+	{ABS_PRESSURE, deInputDeviceAxis::eatGeneric, "pre", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "Pre"},
+	{ABS_DISTANCE, deInputDeviceAxis::eatGeneric, "dis", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "Dis"},
+	{ABS_TILT_X, deInputDeviceAxis::eatStick, "tltx", "tilt", deInputDeviceAxis::eadX, "stickX", "Tlt"},
+	{ABS_TILT_Y, deInputDeviceAxis::eatStick, "tlty", "tilt", deInputDeviceAxis::eadY, "stickY", "Tlt"},
+	{ABS_TOOL_WIDTH, deInputDeviceAxis::eatGeneric, "twi", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "Twi"},
+	{ABS_VOLUME, deInputDeviceAxis::eatGeneric, "vol", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "Vol"},
+	{ABS_MISC, deInputDeviceAxis::eatGeneric, "misc", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "Misc"},
 #ifdef ABS_PROFILE
-	{ABS_PROFILE, deInputDeviceAxis::eatGeneric, "pro", "trigger", "Pro", 0, nullptr}
+	{ABS_PROFILE, deInputDeviceAxis::eatGeneric, "pro", nullptr, deInputDeviceAxis::eadUnknown, "trigger", "Pro", 0, nullptr}
 #else
 	{-1} // missing on github
 #endif
@@ -373,6 +395,8 @@ pHasUniqueId(false)
 				}
 				
 				axis->SetType(t.type);
+				axis->SetComponentID(pUseComponent(t.componentId));
+				axis->SetDirection(t.direction);
 				axis->SetDisplayImages(t.displayName);
 				axis->SetID(t.id);
 				axis->SetDisplayText(t.displayText);
@@ -443,13 +467,15 @@ pHasUniqueId(false)
 
 			if(entry){
 				axis->SetType(entry->type);
+				axis->SetComponentID(pUseComponent(entry->componentId));
+				axis->SetDirection(entry->direction);
 				axis->SetDisplayImages(entry->displayName);
 				axis->SetID(entry->id);
 				axis->SetDisplayText(entry->displayText);
 				if(entry->renameDisplayText && libevdev_has_event_code(pEvdevDevice, EV_ABS, entry->renameCode)){
 					axis->SetDisplayText(entry->renameDisplayText);
 				}
-
+				
 			}else{
 				axis->SetType(deInputDeviceAxis::eatGeneric);
 				axis->SetDisplayImages("stick");
@@ -638,3 +664,28 @@ void dexsiDeviceLibEvent::Update(){
 // Private Functions
 //////////////////////
 
+const char *dexsiDeviceLibEvent::pUseComponent(const char *id){
+	if(!id){
+		return "";
+	}
+	if(IndexOfComponentWithID(id) != -1){
+		return id;
+	}
+	
+	for(int i=0; i<vTableComponentCount; i++){
+		const auto &t = vTableComponent[i];
+		if(t.id && strcmp(t.id, id) == 0){
+			auto component = dexsiDeviceComponent::Ref::New(GetModule());
+			AddComponent(component);
+			component->SetID(t.id);
+			component->SetType(t.type);
+			component->SetDisplayImages(t.displayName);
+			component->SetDisplayText(t.displayText);
+			if(t.renameDisplayText && IndexOfComponentWithID(t.renameId) != -1){
+				component->SetDisplayText(t.renameDisplayText);
+			}
+			return id;
+		}
+	}
+	return "";
+}

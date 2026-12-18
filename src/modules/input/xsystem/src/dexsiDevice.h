@@ -37,8 +37,8 @@ class deXSystemInput;
 class dexsiDeviceAxis;
 class dexsiDeviceButton;
 class dexsiDeviceFeedback;
+class dexsiDeviceComponent;
 class deInputDevice;
-
 
 
 /**
@@ -93,7 +93,6 @@ public:
 	};
 	
 	
-	
 private:
 	deXSystemInput &pModule;
 	
@@ -110,6 +109,7 @@ private:
 	int pXi2Id;
 	eXDeviceTypes pXDeviceType;
 	
+	decTObjectOrderedSet<dexsiDeviceComponent> pComponents;
 	decTObjectOrderedSet<dexsiDeviceButton> pButtons;
 	decTObjectOrderedSet<dexsiDeviceAxis> pAxes;
 	decTObjectOrderedSet<dexsiDeviceFeedback> pFeedbacks;
@@ -122,7 +122,6 @@ private:
 	
 	static Atom pXDeviceTypeAtoms[dexsiDevice::exdtOther];
 	static bool pXDeviceTypeAtomsReady;
-	
 	
 	
 public:
@@ -138,7 +137,6 @@ protected:
 	/** Clean up device. */
 	~dexsiDevice() override;
 	/*@}*/
-	
 	
 	
 public:
@@ -192,6 +190,21 @@ public:
 	void SetDisplayText(const char *text);
 	
 	
+	/** Components. */
+	inline const decTObjectOrderedSet<dexsiDeviceComponent> &GetComponents() const{ return pComponents; }
+	
+	/** Add component. */
+	void AddComponent(dexsiDeviceComponent *component);
+	
+	/** Remove all components. */
+	void ClearComponents();
+	
+	/** Component with identifier or nullptr if absent. */
+	dexsiDeviceComponent *GetComponentWithID(const char *id) const;
+	
+	/** Index of component with identifier or -1 if absent. */
+	int IndexOfComponentWithID(const char *id) const;
+	
 	
 	/** Buttons. */
 	inline const decTObjectOrderedSet<dexsiDeviceButton> &GetButtons() const{ return pButtons; }
@@ -202,10 +215,10 @@ public:
 	/** Remove all buttons. */
 	void ClearButtons();
 	
-	/** Button with identifier or \em NULL if absent. */
+	/** Button with identifier or nullptr if absent. */
 	dexsiDeviceButton *GetButtonWithID(const char *id) const;
 	
-	/** Button with X11 code or \em NULL if absent. */
+	/** Button with X11 code or nullptr if absent. */
 	dexsiDeviceButton *GetButtonWithX11Code(int code) const;
 	
 	/** Index of button with identifier or -1 if absent. */
@@ -215,17 +228,16 @@ public:
 	int IndexOfButtonWithX11Code(int code) const;
 	
 	
-	
 	/** Axis. */
 	inline const decTObjectOrderedSet<dexsiDeviceAxis> &GetAxes() const{ return pAxes; }
 	
 	/** Add axis. */
 	void AddAxis(dexsiDeviceAxis *axis);
 	
-	/** Axis with identifier or \em NULL if absent. */
+	/** Axis with identifier or nullptr if absent. */
 	dexsiDeviceAxis *GetAxisWithID(const char *id) const;
 	
-	/** Axis with X11 code or \em NULL if absent. */
+	/** Axis with X11 code or nullptr if absent. */
 	dexsiDeviceAxis *GetAxisWithX11Code(int code) const;
 	
 	/** Index of axis with identifier or -1 if absent. */
@@ -235,19 +247,17 @@ public:
 	int IndexOfAxisWithX11Code(int code) const;
 	
 	
-	
 	/** Feedback. */
 	inline const decTObjectOrderedSet<dexsiDeviceFeedback> &GetFeedbacks() const{ return pFeedbacks; }
 	
 	/** Add feedback. */
 	void AddFeedback(dexsiDeviceFeedback *feedback);
 	
-	/** Feedback with identifier or \em NULL if absent. */
+	/** Feedback with identifier or nullptr if absent. */
 	dexsiDeviceFeedback *GetFeedbackWithID(const char *id) const;
 	
 	/** Index of feedback with identifier or -1 if absent. */
 	int IndexOfFeedbackWithID(const char *id) const;
-	
 	
 	
 	/** First key code. */
@@ -266,13 +276,11 @@ public:
 	int LookupX11KeyCode(int keyCode) const;
 	
 	
-	
 	/** One or more axes values are dirty. */
 	inline bool GetDirtyAxesValues() const{ return pDirtyAxesValues; }
 	
 	/** Set if one or more axes values are dirty. */
 	void SetDirtyAxesValues(bool dirty);
-	
 	
 	
 	/** Update engine input device information. */
@@ -284,7 +292,6 @@ public:
 	/** Send axis events if dirty. */
 	void SendDirtyAxisEvents();
 	/*@}*/
-	
 	
 	
 private:

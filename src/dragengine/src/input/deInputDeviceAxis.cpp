@@ -22,35 +22,31 @@
  * SOFTWARE.
  */
 
-#include <stdlib.h>
-
 #include "deInputDeviceAxis.h"
 #include "../common/exceptions.h"
-#include "../common/math/decMath.h"
 #include "../resources/image/deImage.h"
-
 
 
 // Class deInputDeviceAxis
 ////////////////////////////
 
 deInputDeviceAxis::deInputDeviceAxis() :
-pType(eatGeneric){
+pType(eatGeneric),
+pDirection(eadUnknown){
 }
 
 deInputDeviceAxis::deInputDeviceAxis(const deInputDeviceAxis &axis) :
 pID(axis.pID),
 pName(axis.pName),
 pType(axis.pType),
+pComponent(axis.pComponent),
 pDisplayImage(axis.pDisplayImage),
 pDisplayIcons(axis.pDisplayIcons),
-pDisplayText(axis.pDisplayText){
+pDisplayText(axis.pDisplayText),
+pDirection(axis.pDirection){
 }
 
-deInputDeviceAxis::~deInputDeviceAxis(){
-}
-
-
+deInputDeviceAxis::~deInputDeviceAxis() = default;
 
 // Device information
 ///////////////////////
@@ -71,6 +67,10 @@ void deInputDeviceAxis::SetComponent(const char *component){
 	pComponent = component;
 }
 
+void deInputDeviceAxis::SetDirection(eAxisDirections direction){
+	pDirection = direction;
+}
+
 void deInputDeviceAxis::SetDisplayImage(deImage *image){
 	pDisplayImage = image;
 }
@@ -88,7 +88,6 @@ void deInputDeviceAxis::SetDisplayText(const char *text){
 }
 
 
-
 // Operators
 //////////////
 
@@ -97,6 +96,7 @@ deInputDeviceAxis &deInputDeviceAxis::operator=(const deInputDeviceAxis &axis){
 	pName = axis.pName;
 	pType = axis.pType;
 	pComponent = axis.pComponent;
+	pDirection = axis.pDirection;
 	pDisplayImage = axis.pDisplayImage;
 	pDisplayIcons = axis.pDisplayIcons;
 	pDisplayText = axis.pDisplayText;

@@ -36,6 +36,7 @@
 class deWindowsInput;
 class dewiDeviceAxis;
 class dewiDeviceButton;
+class dewiDeviceComponent;
 class dewiDeviceFeedback;
 class deInputDevice;
 
@@ -74,6 +75,7 @@ private:
 	decTObjectOrderedSet<deImage> pDisplayIcons;
 	decString pDisplayText;
 	
+	decTObjectOrderedSet<dewiDeviceComponent> pComponents;
 	decTObjectOrderedSet<dewiDeviceButton> pButtons;
 	decTObjectOrderedSet<dewiDeviceAxis> pAxes;
 	decTObjectOrderedSet<dewiDeviceFeedback> pFeedbacks;
@@ -144,6 +146,20 @@ public:
 	
 	/** Set display text. */
 	void SetDisplayText(const char *text);
+	
+	
+	
+	/** Components. */
+	inline const decTObjectOrderedSet<dewiDeviceComponent> &GetComponents() const{ return pComponents; }
+	
+	/** Add component. */
+	void AddComponent(dewiDeviceComponent *component);
+	
+	/** Component with identifier or \em NULL if absent. */
+	dewiDeviceComponent *GetComponentWithID(const char *id) const;
+	
+	/** Index of component with identifier or -1 if absent. */
+	int IndexOfComponentWithID(const char *id) const;
 	
 	
 	

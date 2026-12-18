@@ -47,6 +47,7 @@ pModule(module),
 
 pIndex(-1),
 pType(deInputDeviceAxis::eatGeneric),
+pDirection(deInputDeviceAxis::eadUnknown),
 pMinimum(-100),
 pMaximum(100),
 pDeadZoneLower(0),
@@ -88,6 +89,13 @@ void dexsiDeviceAxis::SetType(deInputDeviceAxis::eAxisTypes type){
 	pType = type;
 }
 
+void dexsiDeviceAxis::SetComponentID(const char *id){
+	pComponentId = id;
+}
+
+void dexsiDeviceAxis::SetDirection(deInputDeviceAxis::eAxisDirections direction){
+	pDirection = direction;
+}
 
 
 void dexsiDeviceAxis::SetDisplayImages(const char *name){
@@ -193,6 +201,8 @@ void dexsiDeviceAxis::GetInfo(deInputDeviceAxis &info) const{
 	info.SetID(pID);
 	info.SetName(pName);
 	info.SetType(pType);
+	info.SetComponent(pComponentId);
+	info.SetDirection(pDirection);
 	
 	info.SetDisplayImage(pDisplayImage);
 	for(i=0; i<pDisplayIcons.GetCount(); i++){

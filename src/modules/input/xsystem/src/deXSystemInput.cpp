@@ -199,6 +199,10 @@ int deXSystemInput::IndexOfDeviceWithID(const char *id){
 	return pDevices->IndexOfWithID(id);
 }
 
+int deXSystemInput::IndexOfComponentWithID(int device, const char *id){
+	return pDevices->GetDevices().GetAt(device)->IndexOfComponentWithID(id);
+}
+
 int deXSystemInput::IndexOfButtonWithID(int device, const char *id){
 	return pDevices->GetDevices().GetAt(device)->IndexOfButtonWithID(id);
 }

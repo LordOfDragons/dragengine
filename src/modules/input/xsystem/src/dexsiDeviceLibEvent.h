@@ -31,7 +31,7 @@
 
 
 /**
- * \brief X-System libEvent input device.
+ * X-System libEvent input device.
  */
 class dexsiDeviceLibEvent : public dexsiDevice{
 public:
@@ -53,11 +53,11 @@ private:
 public:
 	/** \name Constructors and Destructors */
 	/*@{*/
-	/** \brief Create device. */
+	/** Create device. */
 	dexsiDeviceLibEvent(deXSystemInput &module, const char *pathDevice);
 	
 protected:
-	/** \brief Clean up device. */
+	/** Clean up device. */
 	~dexsiDeviceLibEvent() override;
 	/*@}*/
 	
@@ -66,18 +66,22 @@ protected:
 public:
 	/** \name Module Management */
 	/*@{*/
-	/** \brief Libevdev event file path or empty string if not using libevdev. */
+	/** Libevdev event file path or empty string if not using libevdev. */
 	inline const decString &GetEvdevPath() const{ return pEvdevPath; }
 	
-	/** \brief Libevdev device or \em NULL if not using libevdev. */
+	/** Libevdev device or \em NULL if not using libevdev. */
 	inline libevdev *GetEvdevDevice() const{ return pEvdevDevice; }
 	
-	/** \brief Libevdev provided a unique identifier for the device. */
+	/** Libevdev provided a unique identifier for the device. */
 	inline bool HasUniqueId() const{ return pHasUniqueId; }
 	
 	
-	/** \brief Update device state. */
+	/** Update device state. */
 	void Update() override;
+	
+	
+private:
+	const char *pUseComponent(const char *id);
 	/*@}*/
 };
 

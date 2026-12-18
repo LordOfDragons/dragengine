@@ -30,6 +30,7 @@
 #include "dewiDevice.h"
 #include "dewiDeviceAxis.h"
 #include "dewiDeviceButton.h"
+#include "dewiDeviceComponent.h"
 #include "dewiDeviceFeedback.h"
 #include "dewiDeviceManager.h"
 #include "deWindowsInput.h"
@@ -113,6 +114,27 @@ void dewiDevice::SetDisplayImages(const char *name){
 
 void dewiDevice::SetDisplayText(const char *text){
 	pDisplayText = text;
+}
+
+
+
+void dewiDevice::AddComponent(dewiDeviceComponent *component){
+	if(!component){
+		DETHROW(deeNullPointer);
+	}
+	pComponents.Add(component);
+}
+
+dewiDeviceComponent *dewiDevice::GetComponentWithID(const char *id) const{
+	return pComponents.FindOrDefault([&](const dewiDeviceComponent &component){
+		return component.GetID() == id;
+	});
+}
+
+int dewiDevice::IndexOfComponentWithID(const char *id) const{
+	return pComponents.IndexOfMatching([&](const dewiDeviceComponent &component){
+		return component.GetID() == id;
+	});
 }
 
 
@@ -222,6 +244,11 @@ void dewiDevice::GetInfo(deInputDevice &info) const{
 	
 	info.SetDisplayModel(nullptr);
 	info.SetDisplaySkin(nullptr);
+	
+	info.SetComponentCount(pComponents.GetCount());
+	pComponents.VisitIndexed([&](int i, const dewiDeviceComponent &component){
+		component.GetInfo(info.GetComponents().GetAt(i));
+	});
 	
 	info.SetButtonCount(pButtons.GetCount());
 	pButtons.VisitIndexed([&](int i, const dewiDeviceButton &button){

@@ -32,6 +32,7 @@
 #include "debiDeviceMouse.h"
 #include "debiDeviceAxis.h"
 #include "debiDeviceButton.h"
+#include "debiDeviceComponent.h"
 #include "deBeOSInput.h"
 
 #include <dragengine/deEngine.h>
@@ -60,6 +61,21 @@ debiDevice(module)
 	SetName("Mouse");
 	SetType(deInputDevice::edtMouse);
 	
+	// add components
+	auto componentMouse = debiDeviceComponent::Ref::New(module);
+	AddComponent(componentMouse);
+	componentMouse->SetID("mouse");
+	componentMouse->SetName("Mouse");
+	componentMouse->SetType(deInputDeviceComponent::ectMouse);
+	componentMouse->SetDisplayImages("stick");
+	
+	auto componentWheel = debiDeviceComponent::Ref::New(module);
+	AddComponent(componentWheel);
+	componentWheel->SetID("wheel");
+	componentWheel->SetName("Wheel");
+	componentWheel->SetType(deInputDeviceComponent::ectMouseWheel);
+	componentWheel->SetDisplayImages("stick");
+	
 	// add axis
 	auto axisX = debiDeviceAxis::Ref::New(module);
 	AddAxis(axisX);
@@ -69,6 +85,8 @@ debiDevice(module)
 	axisX->SetName("X");
 	axisX->SetType(deInputDeviceAxis::eatMouse);
 	axisX->SetDisplayImages("mouseX");
+	axisX->SetComponentID("mouse");
+	axisX->SetDirection(deInputDeviceAxis::eadX);
 	
 	auto axisY = debiDeviceAxis::Ref::New(module);
 	AddAxis(axisY);
@@ -78,6 +96,8 @@ debiDevice(module)
 	axisY->SetName("Y");
 	axisY->SetType(deInputDeviceAxis::eatMouse);
 	axisY->SetDisplayImages("mouseY");
+	axisY->SetComponentID("mouse");
+	axisY->SetDirection(deInputDeviceAxis::eadY);
 	
 	auto wheelY = debiDeviceAxis::Ref::New(module);
 	AddAxis(wheelY);
@@ -86,6 +106,8 @@ debiDevice(module)
 	wheelY->SetID("wheelY");
 	wheelY->SetName("Wheel Y");
 	wheelY->SetType(deInputDeviceAxis::eatMouseWheel);
+	wheelY->SetComponentID("wheel");
+	wheelY->SetDirection(deInputDeviceAxis::eadY);
 	wheelY->SetDisplayImages("mouseY");
 	wheelY->SetDisplayText("Wheel");
 	
@@ -96,6 +118,8 @@ debiDevice(module)
 	wheelX->SetID("wheelX");
 	wheelX->SetName("Wheel X");
 	wheelX->SetType(deInputDeviceAxis::eatMouseWheel);
+	wheelX->SetComponentID("wheel");
+	wheelX->SetDirection(deInputDeviceAxis::eadX);
 	wheelX->SetDisplayImages("mouseX");
 	wheelX->SetDisplayText("Wheel");
 	

@@ -29,6 +29,7 @@
 #include "dexsiDevice.h"
 #include "dexsiDeviceAxis.h"
 #include "dexsiDeviceButton.h"
+#include "dexsiDeviceComponent.h"
 #include "dexsiDeviceFeedback.h"
 #include "dexsiDeviceManager.h"
 #include "dexsiDeviceCoreMouse.h"
@@ -44,6 +45,7 @@
 #include <dragengine/deEngine.h>
 #include <dragengine/app/deOSUnix.h>
 #include <dragengine/common/exceptions.h>
+#include <dragengine/common/collection/decTDictionary.h>
 #include <dragengine/input/deInputEvent.h>
 #include <dragengine/input/deInputEventQueue.h>
 #include <dragengine/systems/deInputSystem.h>
@@ -123,11 +125,69 @@ void dexsiDeviceManager::LogDevice(const dexsiDevice &device){
 	pModule.LogInfoFormat("- '%s' (%s) [%d]", device.GetName().GetString(),
 		device.GetID().GetString(), device.GetType());
 	
+	if(device.GetComponents().IsNotEmpty()){
+		typedef decTDictionary<deInputDeviceComponent::eComponentTypes, const char *> T;
+		static const T componentTypes(
+			T::Entry{deInputDeviceComponent::ectGeneric, "generic"},
+			T::Entry{deInputDeviceComponent::ectButton, "button"},
+			T::Entry{deInputDeviceComponent::ectTrigger, "trigger"},
+			T::Entry{deInputDeviceComponent::ectJoystick, "joystick"},
+			T::Entry{deInputDeviceComponent::ectTouchPad, "touch pad"},
+			T::Entry{deInputDeviceComponent::ectGesture, "gesture"},
+			T::Entry{deInputDeviceComponent::ectThumbrest, "thumbrest"},
+			T::Entry{deInputDeviceComponent::ectMouse, "mouse"},
+			T::Entry{deInputDeviceComponent::ectMouseWheel, "mouse wheel"},
+			T::Entry{deInputDeviceComponent::ectHat, "hat"},
+			T::Entry{deInputDeviceComponent::ectTilt, "tilt"});
+		
+		pModule.LogInfo("  Components:");
+		device.GetComponents().Visit([&](const dexsiDeviceComponent &component){
+			pModule.LogInfoFormat("    - '%s' (%s)[%s]",
+				component.GetName().GetString(), component.GetID().GetString(),
+				componentTypes.GetAtOrDefault(component.GetType(), "?"));
+		});
+	}
+	
 	if(device.GetAxes().IsNotEmpty()){
+		typedef decTDictionary<deInputDeviceAxis::eAxisTypes, const char *> T1;
+		static const T1 axisTypes(
+			T1::Entry{deInputDeviceAxis::eatMouse, "mouse"},
+			T1::Entry{deInputDeviceAxis::eatMouseWheel, "mouse wheel"},
+			T1::Entry{deInputDeviceAxis::eatStick, "stick"},
+			T1::Entry{deInputDeviceAxis::eatHat, "hat"},
+			T1::Entry{deInputDeviceAxis::eatThrottle, "throttle"},
+			T1::Entry{deInputDeviceAxis::eatSteeringWheel, "steering wheel"},
+			T1::Entry{deInputDeviceAxis::eatTouchPad, "touch pad"},
+			T1::Entry{deInputDeviceAxis::eatGeneric, "generic"},
+			T1::Entry{deInputDeviceAxis::eatTrigger, "trigger"},
+			T1::Entry{deInputDeviceAxis::eatGripGrab, "grip grab"},
+			T1::Entry{deInputDeviceAxis::eatGripSqueeze, "grip squeeze"},
+			T1::Entry{deInputDeviceAxis::eatGripPinch, "grip pinch"},
+			T1::Entry{deInputDeviceAxis::eatFingerBend, "finger bend"},
+			T1::Entry{deInputDeviceAxis::eatFingerSpread, "finger spread"},
+			T1::Entry{deInputDeviceAxis::eatBatteryLevel, "battery level"},
+			T1::Entry{deInputDeviceAxis::eatGesture, "gesture"},
+			T1::Entry{deInputDeviceAxis::eatTriggerForce, "trigger force"},
+			T1::Entry{deInputDeviceAxis::eatTriggerCurl, "trigger curl"},
+			T1::Entry{deInputDeviceAxis::eatTriggerSlide, "trigger slide"},
+			T1::Entry{deInputDeviceAxis::eatThumbrestPress, "thumbrest press"},
+			T1::Entry{deInputDeviceAxis::eatTwoFingerTrigger, "two finger trigger"},
+			T1::Entry{deInputDeviceAxis::eatTilt, "tilt"});
+		
+		typedef decTDictionary<deInputDeviceAxis::eAxisDirections, const char *> T2;
+		static const T2 axisDirections(
+			T2::Entry{deInputDeviceAxis::eadUnknown, "unknown"},
+			T2::Entry{deInputDeviceAxis::eadX, "x"},
+			T2::Entry{deInputDeviceAxis::eadY, "y"},
+			T2::Entry{deInputDeviceAxis::eadZ, "z"});
+		
 		pModule.LogInfo("  Axes:");
 		device.GetAxes().Visit([&](const dexsiDeviceAxis &axis){
-			pModule.LogInfoFormat("    - '%s' (%s)[%d] %d .. %d [%d %d]",
-				axis.GetName().GetString(), axis.GetID().GetString(), axis.GetType(),
+			pModule.LogInfoFormat("    - '%s' (%s)[%s]{%s:%s} %d .. %d [%d %d]",
+				axis.GetName().GetString(), axis.GetID().GetString(),
+				axisTypes.GetAtOrDefault(axis.GetType(), "?"),
+				axis.GetComponentID().GetString(),
+				axisDirections.GetAtOrDefault(axis.GetDirection(), "?"),
 				axis.GetMinimum(), axis.GetMaximum(), axis.GetFuzz(), axis.GetFlat());
 		});
 	}
@@ -137,16 +197,31 @@ void dexsiDeviceManager::LogDevice(const dexsiDevice &device){
 			pModule.LogInfoFormat("  Keys: %d", device.GetButtons().GetCount());
 			
 		}else{
+			typedef decTDictionary<deInputDeviceButton::eButtonTypes, const char *> T;
+			static const T buttonTypes(
+				T::Entry{deInputDeviceButton::ebtGeneric, "generic"},
+				T::Entry{deInputDeviceButton::ebtAction, "action"},
+				T::Entry{deInputDeviceButton::ebtHome, "home"},
+				T::Entry{deInputDeviceButton::ebtSelect, "select"},
+				T::Entry{deInputDeviceButton::ebtShoulderLeft, "shoulder left"},
+				T::Entry{deInputDeviceButton::ebtShoulderRight, "shoulder right"},
+				T::Entry{deInputDeviceButton::ebtTrigger, "trigger"},
+				T::Entry{deInputDeviceButton::ebtStick, "stick"},
+				T::Entry{deInputDeviceButton::ebtTouchPad, "touch pad"},
+				T::Entry{deInputDeviceButton::ebtBatteryCharging, "battery charging"},
+				T::Entry{deInputDeviceButton::ebtTwoFingerTrigger, "two finger trigger"},
+				T::Entry{deInputDeviceButton::ebtThumbrest, "thumbrest"});
+			
 			pModule.LogInfo("  Buttons:");
 			device.GetButtons().VisitIndexed([&](int i, const dexsiDeviceButton &button){
-				pModule.LogInfoFormat("    - '%s' (%s)[%d] %d => %d",
+				pModule.LogInfoFormat("    - '%s' (%s)[%s] %d => %d",
 					button.GetName().GetString(), button.GetID().GetString(),
-					button.GetType(), button.GetEvdevCode(), i);
+					buttonTypes.GetAtOrDefault(button.GetType(), "?"),
+					button.GetEvdevCode(), i);
 			});
 		}
 	}
 }
-
 
 
 decString dexsiDeviceManager::NormalizeID(const char *id){

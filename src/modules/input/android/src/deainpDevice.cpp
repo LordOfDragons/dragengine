@@ -31,6 +31,7 @@
 #include "deainpDevice.h"
 #include "deainpDeviceAxis.h"
 #include "deainpDeviceButton.h"
+#include "deainpDeviceComponent.h"
 #include "deainpDeviceFeedback.h"
 #include "deainpDeviceManager.h"
 #include "deAndroidInput.h"
@@ -182,6 +183,11 @@ void deainpDevice::GetInfo(deInputDevice &info) const{
 	info.SetDisplayImage(NULL);
 	info.SetDisplayModel(NULL);
 	info.SetDisplaySkin(NULL);
+	
+	info.SetComponentCount(pComponents.GetCount());
+	for(i=0; i<pComponents.GetCount(); i++){
+		pComponents[i].GetInfo(info.GetComponents().GetAt(i));
+	}
 	
 	info.SetButtonCount(pButtons.GetCount());
 	for(i=0; i<pButtons.GetCount(); i++){

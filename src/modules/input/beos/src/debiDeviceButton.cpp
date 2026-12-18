@@ -45,6 +45,7 @@
 debiDeviceButton::debiDeviceButton(deBeOSInput &module) :
 pModule(module),
 pPressed(false),
+pType(deInputDeviceButton::ebtGeneric),
 pBICode(-1),
 pBIChar(0),
 pKeyCode(deInputEvent::ekcUndefined),
@@ -69,6 +70,10 @@ void debiDeviceButton::SetName(const char *name){
  
 void debiDeviceButton::SetPressed(bool pressed){
 	pPressed = pressed;
+}
+
+void debiDeviceButton::SetType(deInputDeviceButton::eButtonTypes type){
+	pType = type;
 }
 
 
@@ -132,6 +137,7 @@ void debiDeviceButton::GetInfo(deInputDeviceButton &info) const{
 	
 	info.SetID(pID);
 	info.SetName(pName);
+	info.SetType(pType);
 	
 	info.SetDisplayImage(pDisplayImage);
 	for(i=0; i<pDisplayIcons.GetCount(); i++){

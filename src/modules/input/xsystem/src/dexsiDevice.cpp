@@ -22,15 +22,10 @@
  * SOFTWARE.
  */
 
-#include <ctype.h>
-#include <stdio.h>
-#include <string.h>
-#include <unistd.h>
-#include <errno.h>
-
 #include "dexsiDevice.h"
 #include "dexsiDeviceAxis.h"
 #include "dexsiDeviceButton.h"
+#include "dexsiDeviceComponent.h"
 #include "dexsiDeviceFeedback.h"
 #include "dexsiDeviceManager.h"
 #include "deXSystemInput.h"
@@ -39,16 +34,14 @@
 #include <dragengine/app/deOSUnix.h>
 #include <dragengine/common/exceptions.h>
 #include <dragengine/input/deInputDevice.h>
-#include <dragengine/input/deInputEvent.h>
 #include <dragengine/input/deInputEventQueue.h>
 #include <dragengine/resources/image/deImage.h>
 #include <dragengine/resources/image/deImageManager.h>
 #include <dragengine/systems/deInputSystem.h>
 
 
-
 // Class dexsiDevice
-/////////////////////////////
+//////////////////////
 
 Atom dexsiDevice::pXDeviceTypeAtoms[dexsiDevice::exdtOther];
 bool dexsiDevice::pXDeviceTypeAtomsReady = false;
@@ -187,6 +180,27 @@ void dexsiDevice::SetDisplayText(const char *text){
 }
 
 
+void dexsiDevice::AddComponent(dexsiDeviceComponent *component){
+	DEASSERT_NOTNULL(component)
+	pComponents.Add(component);
+}
+
+void dexsiDevice::ClearComponents(){
+	pComponents.RemoveAll();
+}
+
+dexsiDeviceComponent *dexsiDevice::GetComponentWithID(const char *id) const{
+	return pComponents.FindOrDefault([&](const dexsiDeviceComponent &component){
+		return component.GetID() == id;
+	});
+}
+
+int dexsiDevice::IndexOfComponentWithID(const char *id) const{
+	return pComponents.IndexOfMatching([&](const dexsiDeviceComponent &component){
+		return component.GetID() == id;
+	});
+}
+
 
 void dexsiDevice::AddButton(dexsiDeviceButton *button){
 	DEASSERT_NOTNULL(button)
@@ -222,7 +236,6 @@ int dexsiDevice::IndexOfButtonWithX11Code(int code) const{
 }
 
 
-
 void dexsiDevice::AddAxis(dexsiDeviceAxis *axis){
 	DEASSERT_NOTNULL(axis)
 	pAxes.Add(axis);
@@ -253,7 +266,6 @@ int dexsiDevice::IndexOfAxisWithX11Code(int code) const{
 }
 
 
-
 void dexsiDevice::AddFeedback(dexsiDeviceFeedback *feedback){
 	if(!feedback){
 		DETHROW(deeNullPointer);
@@ -272,7 +284,6 @@ int dexsiDevice::IndexOfFeedbackWithID(const char *id) const{
 		return feedback.GetID() == id;
 	});
 }
-
 
 
 void dexsiDevice::ResetX11KeyCodeMap(int firstKeyCode, int keyCodeCount){
@@ -307,11 +318,9 @@ int dexsiDevice::LookupX11KeyCode(int keyCode) const{
 }
 
 
-
 void dexsiDevice::SetDirtyAxesValues(bool dirty){
 	pDirtyAxesValues = dirty;
 }
-
 
 
 void dexsiDevice::GetInfo(deInputDevice &info) const{
@@ -326,6 +335,11 @@ void dexsiDevice::GetInfo(deInputDevice &info) const{
 	
 	info.SetDisplayModel(nullptr);
 	info.SetDisplaySkin(nullptr);
+	
+	info.SetComponentCount(pComponents.GetCount());
+	pComponents.VisitIndexed([&](int i, const dexsiDeviceComponent &component){
+		component.GetInfo(info.GetComponents().GetAt(i));
+	});
 	
 	info.SetButtonCount(pButtons.GetCount());
 	pButtons.VisitIndexed([&](int i, const dexsiDeviceButton &button){
@@ -357,7 +371,6 @@ void dexsiDevice::SendDirtyAxisEvents(){
 		axis.SendEvents(*this);
 	});
 }
-
 
 
 // Private Functions

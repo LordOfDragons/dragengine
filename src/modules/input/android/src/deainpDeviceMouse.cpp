@@ -31,6 +31,7 @@
 #include "deainpDeviceMouse.h"
 #include "deainpDeviceAxis.h"
 #include "deainpDeviceButton.h"
+#include "deainpDeviceComponent.h"
 #include "deainpDeviceFeedback.h"
 #include "deainpDeviceManager.h"
 #include "deAndroidInput.h"
@@ -61,19 +62,35 @@ deainpDevice(module, esAndroid)
 	SetName("Mouse");
 	SetType(deInputDevice::edtMouse);
 	
-	GetAxes().AddRange(4, {});
+	GetComponents().AddRange(2, {});
+	
+	deainpDeviceComponent &componentMouse = GetComponents()[0];
+	componentMouse.SetID("mouse");
+	componentMouse.SetType(deInputDeviceComponent::ectMouse);
+	componentMouse.SetDisplayImages("stick");
+	componentMouse.SetDisplayText("");
+	
+	deainpDeviceComponent &componentWheel = GetComponents()[1];
+	componentWheel.SetID("wheel");
+	componentWheel.SetType(deInputDeviceComponent::ectMouseWheel);
+	componentWheel.SetDisplayImages("stick");
+	componentWheel.SetDisplayText("");
 	
 	deainpDeviceAxis &axisX = GetAxes()[0];
 	axisX.SetAbsolute(false);
 	axisX.SetID("x");
 	axisX.SetName("X");
 	axisX.SetType(deInputDeviceAxis::eatMouse);
+	axisX.SetComponentID("mouse");
+	axisX.SetDirection(deInputDeviceAxis::eadX);
 	
 	deainpDeviceAxis &axisY = GetAxes()[1];
 	axisY.SetAbsolute(false);
 	axisY.SetID("y");
 	axisY.SetName("Y");
 	axisY.SetType(deInputDeviceAxis::eatMouse);
+	axisY.SetComponentID("mouse");
+	axisY.SetDirection(deInputDeviceAxis::eadY);
 	
 	deainpDeviceAxis &scrollY = GetAxes()[2];
 	scrollY.SetAbsolute(false);
@@ -81,6 +98,8 @@ deainpDevice(module, esAndroid)
 	scrollY.SetID("scrollY");
 	scrollY.SetName("Scroll Y");
 	scrollY.SetType(deInputDeviceAxis::eatMouseWheel);
+	scrollY.SetComponentID("wheel");
+	scrollY.SetDirection(deInputDeviceAxis::eadY);
 	
 	deainpDeviceAxis &scrollX = GetAxes()[3];
 	scrollX.SetAbsolute(false);
@@ -88,6 +107,8 @@ deainpDevice(module, esAndroid)
 	scrollX.SetID("scrollX");
 	scrollX.SetName("Scroll X");
 	scrollX.SetType(deInputDeviceAxis::eatMouseWheel);
+	scrollX.SetComponentID("wheel");
+	scrollX.SetDirection(deInputDeviceAxis::eadX);
 	
 	GetButtons().AddRange(5, {});
 	

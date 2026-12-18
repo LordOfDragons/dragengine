@@ -34,6 +34,7 @@
 class deAndroidInput;
 class deainpDeviceAxis;
 class deainpDeviceButton;
+class deainpDeviceComponent;
 class deainpDeviceFeedback;
 class deInputDevice;
 
@@ -66,6 +67,7 @@ private:
 	decString pID;
 	decString pName;
 	
+	decTList<deainpDeviceComponent> pComponents;
 	decTList<deainpDeviceButton> pButtons;
 	decTList<deainpDeviceAxis> pAxes;
 	decTList<deainpDeviceFeedback> pFeedbacks;
@@ -121,6 +123,12 @@ public:
 	
 	/** \brief Set name. */
 	void SetName(const char *name);
+	
+	
+	
+	/** \brief Components. */
+	inline decTList<deainpDeviceComponent> &GetComponents(){ return pComponents; }
+	inline const decTList<deainpDeviceComponent> &GetComponents() const{ return pComponents; }
 	
 	
 	

@@ -30,6 +30,7 @@
 #include "debiDevice.h"
 #include "debiDeviceAxis.h"
 #include "debiDeviceButton.h"
+#include "debiDeviceComponent.h"
 #include "deBeOSInput.h"
 
 #include <dragengine/deEngine.h>
@@ -142,6 +143,27 @@ void debiDevice::AddButton(debiDeviceButton *button){
 
 
 
+debiDeviceComponent *debiDevice::GetComponentWithID(const char *id) const{
+	return pComponents.FindOrDefault([&](const debiDeviceComponent &component){
+		return component.GetID() == id;
+	});
+}
+
+int debiDevice::IndexOfComponentWithID(const char *id) const{
+	return pComponents.IndexOfMatching([&](const debiDeviceComponent &component){
+		return component.GetID() == id;
+	});
+}
+
+void debiDevice::AddComponent(debiDeviceComponent *component){
+	if(!component){
+		DETHROW(deeNullPointer);
+	}
+	pComponents.Add(component);
+}
+
+
+
 debiDeviceAxis *debiDevice::GetAxisWithID(const char *id) const{
 	return pAxes.FindOrDefault([&](const debiDeviceAxis &axis){
 		return axis.GetID() == id;
@@ -191,6 +213,11 @@ void debiDevice::GetInfo(deInputDevice &info) const{
 	info.SetButtonCount(pButtons.GetCount());
 	pButtons.VisitIndexed([&](int i, const debiDeviceButton &button){
 		button.GetInfo(info.GetButtons()[i]);
+	});
+	
+	info.SetComponentCount(pComponents.GetCount());
+	pComponents.VisitIndexed([&](int i, const debiDeviceComponent &component){
+		component.GetInfo(info.GetComponents().GetAt(i));
 	});
 	
 	info.SetAxisCount(pAxes.GetCount());

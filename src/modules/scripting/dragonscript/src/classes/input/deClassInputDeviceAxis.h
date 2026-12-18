@@ -37,7 +37,7 @@ class dedsInputDevice;
 class deClassInputDeviceAxis : public dsClass{
 private:
 	deScriptingDragonScript &pDS;
-	dsClass *pClsInputDeviceAxisType;
+	dsClass *pClsInputDeviceAxisType, *pClsInputDeviceAxisDirection;
 	
 	
 	
@@ -45,7 +45,7 @@ public:
 	/** \name Constructors and Destructors */
 	/*@{*/
 	/** \brief Create class. */
-	deClassInputDeviceAxis(deScriptingDragonScript &ds);
+	explicit deClassInputDeviceAxis(deScriptingDragonScript &ds);
 	
 	/** \brief Clean up class. */
 	~deClassInputDeviceAxis() override;
@@ -65,6 +65,7 @@ public:
 	void PushAxis(dsRunTime *rt, dedsInputDevice *device, int index);
 	
 	inline dsClass *GetClassInputDeviceAxisType() const{ return pClsInputDeviceAxisType; }
+	inline dsClass *GetClassInputDeviceAxisDirection() const{ return pClsInputDeviceAxisDirection; }
 	/*@}*/
 	
 	
@@ -83,6 +84,7 @@ private:
 		dsClass *clsInputDevice;
 		dsClass *clsInputDeviceAxisType;
 		dsClass *clsInputDeviceComponent;
+		dsClass *clsInputDeviceAxisDirection;
 		dsClass *clsImage;
 	};
 #define DEF_NATFUNC(name) \
@@ -106,6 +108,7 @@ private:
 	DEF_NATFUNC(nfGetName);
 	DEF_NATFUNC(nfGetType);
 	DEF_NATFUNC(nfGetComponent);
+	DEF_NATFUNC(nfGetDirection);
 	
 	DEF_NATFUNC(nfGetValue);
 	

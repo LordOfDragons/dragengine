@@ -97,6 +97,10 @@
 			"path": "src/modules/input/android"
 		},
 		{
+			"name": "Module Input: BeOS",
+			"path": "src/modules/input/beos"
+		},
+		{
 			"name": "Module Input: Console",
 			"path": "src/modules/input/console"
 		},

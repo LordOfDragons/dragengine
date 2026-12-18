@@ -24,11 +24,6 @@
 
 #include <new>
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdint.h>
-#include <string.h>
-
 #include "deClassInputDevice.h"
 #include "deClassInputDeviceAxis.h"
 #include "deClassInputDeviceComponent.h"
@@ -155,6 +150,19 @@ void deClassInputDeviceAxis::nfGetComponent::RunFunction(dsRunTime *rt, dsValue 
 	const deInputDeviceAxis &axis = nd.device->GetDevice()->GetAxes().GetAt(nd.axisIndex);
 	
 	rt->PushString(axis.GetComponent());
+}
+
+// public func InputDeviceAxisDirection getDirection()
+deClassInputDeviceAxis::nfGetDirection::nfGetDirection(const sInitData &init) :
+dsFunction(init.clsIDAxis, "getDirection", DSFT_FUNCTION,
+DSTM_PUBLIC | DSTM_NATIVE, init.clsInputDeviceAxisDirection){
+}
+void deClassInputDeviceAxis::nfGetDirection::RunFunction(dsRunTime *rt, dsValue *myself){
+	const sIDAxisNatDat &nd = dedsGetNativeData<sIDAxisNatDat>(p_GetNativeData(myself));
+	const deInputDeviceAxis &axis = nd.device->GetDevice()->GetAxes().GetAt(nd.axisIndex);
+	
+	rt->PushValue((static_cast<deClassInputDeviceAxis*>(GetOwnerClass()))->
+		GetClassInputDeviceAxisDirection()->GetVariable(axis.GetDirection())->GetStaticValue());
 }
 
 // public func Image getDisplayImage()
@@ -349,6 +357,7 @@ deClassInputDeviceAxis::~deClassInputDeviceAxis(){
 
 void deClassInputDeviceAxis::CreateClassMembers(dsEngine *engine){
 	pClsInputDeviceAxisType = engine->GetClass("Dragengine.InputDeviceAxisType");
+	pClsInputDeviceAxisDirection = engine->GetClass("Dragengine.InputDeviceAxisDirection");
 	
 	sInitData init;
 	init.clsIDAxis = this;
@@ -360,6 +369,7 @@ void deClassInputDeviceAxis::CreateClassMembers(dsEngine *engine){
 	init.clsObject = engine->GetClassObject();
 	init.clsInputDevice = pDS.GetClassInputDevice();
 	init.clsInputDeviceAxisType = pClsInputDeviceAxisType;
+	init.clsInputDeviceAxisDirection = pClsInputDeviceAxisDirection;
 	init.clsImage = pDS.GetClassImage();
 	
 	AddFunction(new nfDestructor(init));
@@ -371,6 +381,7 @@ void deClassInputDeviceAxis::CreateClassMembers(dsEngine *engine){
 	AddFunction(new nfGetName(init));
 	AddFunction(new nfGetType(init));
 	AddFunction(new nfGetComponent(init));
+	AddFunction(new nfGetDirection(init));
 	AddFunction(new nfGetDisplayImage(init));
 	AddFunction(new nfGetDisplayIconCount(init));
 	AddFunction(new nfGetDisplayIconAt(init));

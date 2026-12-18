@@ -54,4 +54,28 @@ enum InputDeviceComponentType
 	 * \version 1.34
 	 */
 	thumbrest
+	
+	/**
+	 * \brief Mouse.
+	 * \version 1.36
+	 */
+	mouse
+	
+	/**
+	 * \brief Mouse wheel.
+	 * \version 1.36
+	 */
+	mouseWheel
+	
+	/**
+	 * \brief Hat.
+	 * \version 1.36
+	 */
+	hat
+	
+	/**
+	 * \brief Tilt.
+	 * \version 1.36
+	 */
+	tilt
 end

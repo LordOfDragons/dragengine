@@ -46,6 +46,7 @@ debiDeviceAxis::debiDeviceAxis(deBeOSInput &module) :
 pModule(module),
 pIndex(-1),
 pType(deInputDeviceAxis::eatGeneric),
+pDirection(deInputDeviceAxis::eadUnknown),
 pMinimum(-100),
 pMaximum(100),
 pFuzz(0),
@@ -82,6 +83,14 @@ void debiDeviceAxis::SetName(const char *name){
 
 void debiDeviceAxis::SetType(deInputDeviceAxis::eAxisTypes type){
 	pType = type;
+}
+
+void debiDeviceAxis::SetComponentID(const char *id){
+	pComponentId = id;
+}
+
+void debiDeviceAxis::SetDirection(deInputDeviceAxis::eAxisDirections direction){
+	pDirection = direction;
 }
 
 
@@ -176,6 +185,8 @@ void debiDeviceAxis::GetInfo(deInputDeviceAxis &info) const{
 	info.SetID(pID);
 	info.SetName(pName);
 	info.SetType(pType);
+	info.SetComponent(pComponentId);
+	info.SetDirection(pDirection);
 	
 	info.SetDisplayImage(pDisplayImage);
 	for(i=0; i<pDisplayIcons.GetCount(); i++){

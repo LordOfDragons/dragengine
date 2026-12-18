@@ -25,13 +25,10 @@
 #include <dragengine/dragengine_configuration.h>
 #if defined(OS_UNIX_X11) && defined(OS_UNIX_WAYLAND)
 
-#include <stdio.h>
-#include <string.h>
-
 #include "dexsiDeviceWaylandMouse.h"
 #include "dexsiDeviceAxis.h"
 #include "dexsiDeviceButton.h"
-#include "dexsiDeviceFeedback.h"
+#include "dexsiDeviceComponent.h"
 #include "deXSystemInput.h"
 
 #include <dragengine/input/deInputDevice.h>
@@ -53,6 +50,20 @@ dexsiDevice(module, esWayland)
 	SetType(deInputDevice::edtMouse);
 	SetDisplayImages("mouse");
 	
+	const auto componentMouse = dexsiDeviceComponent::Ref::New(module);
+	AddComponent(componentMouse);
+	componentMouse->SetID("mouse");
+	componentMouse->SetType(deInputDeviceComponent::ectMouse);
+	componentMouse->SetDisplayImages("stick");
+	componentMouse->SetDisplayText("");
+	
+	const auto componentWheel = dexsiDeviceComponent::Ref::New(module);
+	AddComponent(componentWheel);
+	componentWheel->SetID("wheel");
+	componentWheel->SetType(deInputDeviceComponent::ectMouseWheel);
+	componentWheel->SetDisplayImages("stick");
+	componentWheel->SetDisplayText("");
+	
 	auto axisX = dexsiDeviceAxis::Ref::New(module);
 	AddAxis(axisX);
 	axisX->SetIndex(0);
@@ -61,6 +72,8 @@ dexsiDevice(module, esWayland)
 	axisX->SetName("X");
 	axisX->SetType(deInputDeviceAxis::eatMouse);
 	axisX->SetDisplayImages("mouseX");
+	axisX->SetComponentID(componentMouse->GetID());
+	axisX->SetDirection(deInputDeviceAxis::eadX);
 	
 	auto axisY = dexsiDeviceAxis::Ref::New(module);
 	AddAxis(axisY);
@@ -70,6 +83,8 @@ dexsiDevice(module, esWayland)
 	axisY->SetName("Y");
 	axisY->SetType(deInputDeviceAxis::eatMouse);
 	axisY->SetDisplayImages("mouseY");
+	axisY->SetComponentID(componentMouse->GetID());
+	axisY->SetDirection(deInputDeviceAxis::eadY);
 	
 	auto wheelY = dexsiDeviceAxis::Ref::New(module);
 	AddAxis(wheelY);
@@ -81,6 +96,8 @@ dexsiDevice(module, esWayland)
 	wheelY->SetType(deInputDeviceAxis::eatMouseWheel);
 	wheelY->SetDisplayImages("mouseY");
 	wheelY->SetDisplayText("Wheel");
+	wheelY->SetComponentID(componentWheel->GetID());
+	wheelY->SetDirection(deInputDeviceAxis::eadY);
 	
 	auto wheelX = dexsiDeviceAxis::Ref::New(module);
 	AddAxis(wheelX);
@@ -92,6 +109,8 @@ dexsiDevice(module, esWayland)
 	wheelX->SetType(deInputDeviceAxis::eatMouseWheel);
 	wheelX->SetDisplayImages("mouseX");
 	wheelX->SetDisplayText("Wheel X");
+	wheelX->SetComponentID(componentWheel->GetID());
+	wheelX->SetDirection(deInputDeviceAxis::eadX);
 	
 	auto buttonLeft = dexsiDeviceButton::Ref::New(module);
 	AddButton(buttonLeft);

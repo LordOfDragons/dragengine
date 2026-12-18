@@ -42,6 +42,7 @@
 deainpDeviceAxis::deainpDeviceAxis() :
 pIndex(-1),
 pType(deInputDeviceAxis::eatGeneric),
+pDirection(deInputDeviceAxis::eadUnknown),
 pMinimum(-100),
 pMaximum(100),
 pFuzz(0),
@@ -77,6 +78,14 @@ void deainpDeviceAxis::SetName(const char *name){
 
 void deainpDeviceAxis::SetType(deInputDeviceAxis::eAxisTypes type){
 	pType = type;
+}
+
+void deainpDeviceAxis::SetComponentID(const char *id){
+	pComponentId = id;
+}
+
+void deainpDeviceAxis::SetDirection(deInputDeviceAxis::eAxisDirections direction){
+	pDirection = direction;
 }
 
 
@@ -125,6 +134,8 @@ void deainpDeviceAxis::GetInfo(deInputDeviceAxis &info) const{
 	info.SetID(pID);
 	info.SetName(pName);
 	info.SetType(pType);
+	info.SetComponent(pComponentId);
+	info.SetDirection(pDirection);
 }
 
 void deainpDeviceAxis::SendEvents(deainpDevice &device){

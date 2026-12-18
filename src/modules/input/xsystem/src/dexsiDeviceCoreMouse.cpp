@@ -22,15 +22,10 @@
  * SOFTWARE.
  */
 
-#include <ctype.h>
-#include <stdio.h>
-#include <string.h>
-#include <unistd.h>
-#include <errno.h>
-
 #include "dexsiDeviceCoreMouse.h"
 #include "dexsiDeviceAxis.h"
 #include "dexsiDeviceButton.h"
+#include "dexsiDeviceComponent.h"
 #include "dexsiDeviceFeedback.h"
 #include "dexsiDeviceManager.h"
 #include "deXSystemInput.h"
@@ -39,10 +34,8 @@
 #include <dragengine/app/deOSUnix.h>
 #include <dragengine/common/exceptions.h>
 #include <dragengine/input/deInputDevice.h>
-#include <dragengine/input/deInputEvent.h>
 #include <dragengine/input/deInputEventQueue.h>
 #include <dragengine/systems/deInputSystem.h>
-
 
 
 // Class dexsiDeviceCoreMouse
@@ -62,6 +55,20 @@ dexsiDevice(module, esX11)
 	SetType(deInputDevice::edtMouse);
 	SetDisplayImages("mouse");
 	
+	const auto componentMouse = dexsiDeviceComponent::Ref::New(module);
+	AddComponent(componentMouse);
+	componentMouse->SetID("mouse");
+	componentMouse->SetType(deInputDeviceComponent::ectMouse);
+	componentMouse->SetDisplayImages("stick");
+	componentMouse->SetDisplayText("");
+	
+	const auto componentWheel = dexsiDeviceComponent::Ref::New(module);
+	AddComponent(componentWheel);
+	componentWheel->SetID("wheel");
+	componentWheel->SetType(deInputDeviceComponent::ectMouseWheel);
+	componentWheel->SetDisplayImages("stick");
+	componentWheel->SetDisplayText("");
+	
 	// x11 does not provide a way to figure out mouse configuration. using XInput2 should help
 	const dexsiDeviceAxis::Ref axisX(dexsiDeviceAxis::Ref::New(module));
 	AddAxis(axisX);
@@ -71,6 +78,8 @@ dexsiDevice(module, esX11)
 	axisX->SetName("X");
 	axisX->SetType(deInputDeviceAxis::eatMouse);
 	axisX->SetDisplayImages("mouseX");
+	axisX->SetComponentID(componentMouse->GetID());
+	axisX->SetDirection(deInputDeviceAxis::eadX);
 	
 	const dexsiDeviceAxis::Ref axisY(dexsiDeviceAxis::Ref::New(module));
 	AddAxis(axisY);
@@ -80,6 +89,8 @@ dexsiDevice(module, esX11)
 	axisY->SetName("Y");
 	axisY->SetType(deInputDeviceAxis::eatMouse);
 	axisY->SetDisplayImages("mouseY");
+	axisY->SetComponentID(componentMouse->GetID());
+	axisY->SetDirection(deInputDeviceAxis::eadY);
 	
 	const dexsiDeviceAxis::Ref wheelY(dexsiDeviceAxis::Ref::New(module));
 	AddAxis(wheelY);
@@ -91,6 +102,8 @@ dexsiDevice(module, esX11)
 	wheelY->SetType(deInputDeviceAxis::eatMouseWheel);
 	wheelY->SetDisplayImages("mouseY");
 	wheelY->SetDisplayText("Wheel");
+	wheelY->SetComponentID(componentWheel->GetID());
+	wheelY->SetDirection(deInputDeviceAxis::eadY);
 	
 	const dexsiDeviceAxis::Ref wheelX(dexsiDeviceAxis::Ref::New(module));
 	AddAxis(wheelX);
@@ -102,6 +115,8 @@ dexsiDevice(module, esX11)
 	wheelX->SetType(deInputDeviceAxis::eatMouseWheel);
 	wheelX->SetDisplayImages("mouseX");
 	wheelX->SetDisplayText("Wheel X");
+	wheelX->SetComponentID(componentWheel->GetID());
+	wheelX->SetDirection(deInputDeviceAxis::eadX);
 	
 	const dexsiDeviceButton::Ref buttonLeft(dexsiDeviceButton::Ref::New(module));
 	AddButton(buttonLeft);
@@ -136,9 +151,7 @@ dexsiDevice(module, esX11)
 	buttonForward->SetDisplayText("F");
 }
 
-dexsiDeviceCoreMouse::~dexsiDeviceCoreMouse(){
-}
-
+dexsiDeviceCoreMouse::~dexsiDeviceCoreMouse() = default;
 
 
 // Management
@@ -147,9 +160,3 @@ dexsiDeviceCoreMouse::~dexsiDeviceCoreMouse(){
 void dexsiDeviceCoreMouse::Update(){
 	SendDirtyAxisEvents();
 }
-
-
-
-// Private Functions
-//////////////////////
-

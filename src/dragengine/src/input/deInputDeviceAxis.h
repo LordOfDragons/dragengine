@@ -188,9 +188,31 @@ public:
 		 * \brief Trigger simulated by touching two fingers.
 		 * \version 1.28
 		 */
-		eatTwoFingerTrigger
+		eatTwoFingerTrigger,
+		
+		/**
+		 * \brief Tilting.
+		 * \version 1.36
+		 */
+		eatTilt
 	};
 	
+	/**
+	 * \brief Axis direction.
+	 */
+	enum eAxisDirections{
+		/** \brief Unknown. */
+		eadUnknown,
+		
+		/** \brief X direction. */
+		eadX,
+		
+		/** \brief Y direction. */
+		eadY,
+		
+		/** \brief Z direction. */
+		eadZ
+	};
 	
 	
 private:
@@ -219,6 +241,8 @@ private:
 	/** \brief Text to display centered across display image or icon. */
 	decString pDisplayText;
 	
+	/** \brief Axis direction. */
+	eAxisDirections pDirection;
 	
 	
 public:
@@ -279,6 +303,12 @@ public:
 	 * \version 1.6
 	 */
 	void SetComponent(const char *component);
+	
+	/** \brief Axis direction. */
+	inline eAxisDirections GetDirection() const{ return pDirection; }
+	
+	/** \brief Set axis direction. */
+	void SetDirection(eAxisDirections direction);
 	
 	/**
 	 * \brief Image to represent the device in 2D user interfaces or NULL if not set.

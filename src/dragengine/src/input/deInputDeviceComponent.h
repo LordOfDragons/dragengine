@@ -62,7 +62,19 @@ public:
 		ectGesture,
 		
 		/** \brief Thumbrest. */
-		ectThumbrest
+		ectThumbrest,
+		
+		/** \brief Mouse. */
+		ectMouse,
+		
+		/** \brief Mouse wheel. */
+		ectMouseWheel,
+		
+		/** \brief Hat. */
+		ectHat,
+		
+		/** \brief Tilt. */
+		ectTilt
 	};
 	
 	

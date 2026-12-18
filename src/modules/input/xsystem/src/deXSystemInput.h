@@ -141,6 +141,9 @@ public:
 	/** Index of device with identifier or -1 if absent. */
 	int IndexOfDeviceWithID(const char *id) override;
 	
+	/** Index of component with identifier on device at index or -1 if absent. */
+	int IndexOfComponentWithID(int device, const char *id) override;
+	
 	/** Index of button with identifier on device at index or -1 if absent. */
 	int IndexOfButtonWithID(int device, const char *id) override;
 	
