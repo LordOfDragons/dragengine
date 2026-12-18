@@ -27,9 +27,7 @@
 
 #include <dragengine/common/string/decString.h>
 #include <dragengine/input/deInputEvent.h>
-
-class deInputDeviceButton;
-
+#include <dragengine/input/deInputDeviceButton.h>
 
 
 /**
