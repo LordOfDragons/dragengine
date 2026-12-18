@@ -211,7 +211,7 @@ void deainpDeviceManager::LogDevices(){
 				device.GetButtons().VisitIndexed([&](int i, const deainpDeviceButton &button){
 					pModule.LogInfoFormat("    - '%s' (%s)[%s] %d => %d",
 						button.GetName().GetString(), button.GetID().GetString(),
-						buttonTypes.GetAtOrDefault(button.GetType(), "?"),
+						"?" /*buttonTypes.GetAtOrDefault(button.GetType(), "?")*/,
 						button.GetAICode(), i);
 				});
 			}
