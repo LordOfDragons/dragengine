@@ -43,6 +43,7 @@
 #include <dragengine/deEngine.h>
 #include <dragengine/app/deOSUnix.h>
 #include <dragengine/common/exceptions.h>
+#include <dragengine/common/collection/decTDictionary.h>
 #include <dragengine/input/deInputEvent.h>
 #include <dragengine/input/deInputEventQueue.h>
 #include <dragengine/systems/deInputSystem.h>
