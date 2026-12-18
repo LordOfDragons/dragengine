@@ -451,6 +451,7 @@
     <ClCompile Include="..\..\..\..\src\modules\input\w32input\src\dewiDevice.cpp" />
     <ClCompile Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceAxis.cpp" />
     <ClCompile Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceButton.cpp" />
+    <ClCompile Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceComponent.cpp" />
     <ClCompile Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceFeedback.cpp" />
     <ClCompile Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceKeyboard.cpp" />
     <ClCompile Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceManager.cpp" />
@@ -462,6 +463,7 @@
     <ClInclude Include="..\..\..\..\src\modules\input\w32input\src\dewiDevice.h" />
     <ClInclude Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceAxis.h" />
     <ClInclude Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceButton.h" />
+    <ClInclude Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceComponent.h" />
     <ClInclude Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceFeedback.h" />
     <ClInclude Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceKeyboard.h" />
     <ClInclude Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceManager.h" />

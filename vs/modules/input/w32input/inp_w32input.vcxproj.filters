@@ -37,6 +37,9 @@
     <ClCompile Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceButton.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceComponent.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceFeedback.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -64,6 +67,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceButton.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceComponent.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\src\modules\input\w32input\src\dewiDeviceFeedback.h">
