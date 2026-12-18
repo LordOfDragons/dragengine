@@ -67,14 +67,14 @@ deainpDevice(module, esAndroid)
 	deainpDeviceComponent &componentMouse = GetComponents()[0];
 	componentMouse.SetID("mouse");
 	componentMouse.SetType(deInputDeviceComponent::ectMouse);
-	componentMouse.SetDisplayImages("stick");
-	componentMouse.SetDisplayText("");
+	// componentMouse.SetDisplayImages("stick");
+	// componentMouse.SetDisplayText("");
 	
 	deainpDeviceComponent &componentWheel = GetComponents()[1];
 	componentWheel.SetID("wheel");
 	componentWheel.SetType(deInputDeviceComponent::ectMouseWheel);
-	componentWheel.SetDisplayImages("stick");
-	componentWheel.SetDisplayText("");
+	// componentWheel.SetDisplayImages("stick");
+	// componentWheel.SetDisplayText("");
 	
 	deainpDeviceAxis &axisX = GetAxes()[0];
 	axisX.SetAbsolute(false);

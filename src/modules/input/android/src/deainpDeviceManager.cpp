@@ -31,6 +31,7 @@
 #include "deainpDevice.h"
 #include "deainpDeviceAxis.h"
 #include "deainpDeviceButton.h"
+#include "deainpDeviceComponent.h"
 #include "deainpDeviceFeedback.h"
 #include "deainpDeviceManager.h"
 #include "deainpDeviceMouse.h"
