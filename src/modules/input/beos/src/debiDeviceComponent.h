@@ -63,11 +63,12 @@ public:
 	/** \brief Create device component. */
 	debiDeviceComponent(deBeOSInput &module);
 	
+protected:
 	/** \brief Clean up device component. */
 	virtual ~debiDeviceComponent();
 	
 	
-	
+public:
 	/** \brief Input module. */
 	inline deBeOSInput &GetModule() const{ return pModule; }
 	
