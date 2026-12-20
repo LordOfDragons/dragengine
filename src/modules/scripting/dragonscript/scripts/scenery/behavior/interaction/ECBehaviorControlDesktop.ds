@@ -284,7 +284,7 @@ class ECBehaviorControlDesktop extends DefaultECBehavior
 			var Desktop desktop = pRenderableDesktop.getDesktop()
 			var Point mouseLocation = desktop.getMouseLocation()
 			var Point desktopSize = desktop.getSize()
-			var float mouseLocNormX = 1 - (mouseLocation.getX() cast float) / desktopSize.getX()
+			var float mouseLocNormX = (mouseLocation.getX() cast float) / desktopSize.getX()
 			var float mouseLocNormY = 1 - (mouseLocation.getY() cast float) / desktopSize.getY()
 			return getWorldMatrix() * DVector.new(pLowerLeft\
 				+ (pUpperLeft - pLowerLeft) * mouseLocNormY\
