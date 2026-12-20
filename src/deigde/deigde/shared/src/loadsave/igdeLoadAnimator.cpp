@@ -1172,7 +1172,7 @@ const decXmlElementTag &root, const char *basePath, deAnimator &animator){
 			
 		}else if(strcmp(tag->GetName(), "connection") == 0){
 			hasConnections = true;
-			target = GetAttributeInt(*tag, "target");
+			target = GetAttributeInt(*tag, "controller");
 			if(target >= 0 && target < rule->GetConnectionCount()){
 				rule->SetConnectionAt(target, GetAttributeInt(*tag, "controller"));
 			}
