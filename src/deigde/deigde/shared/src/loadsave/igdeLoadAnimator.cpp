@@ -1143,7 +1143,7 @@ const decXmlElementTag &root, const char *basePath, deAnimator &animator){
 	decString pathAnimator;
 	decVector vector;
 	const char *name;
-	int e, target;
+	int e;
 	
 	const deAnimatorRuleSubAnimator::Ref rule(deAnimatorRuleSubAnimator::Ref::New());
 	
@@ -1172,9 +1172,11 @@ const decXmlElementTag &root, const char *basePath, deAnimator &animator){
 			
 		}else if(strcmp(tag->GetName(), "connection") == 0){
 			hasConnections = true;
-			target = GetAttributeInt(*tag, "controller");
-			if(target >= 0 && target < rule->GetConnectionCount()){
-				rule->SetConnectionAt(target, GetAttributeInt(*tag, "controller"));
+			if(rule->GetSubAnimator()){
+				const int targetIndex = rule->GetSubAnimator()->GetControllers().IndexOfNamed(GetCDataString(*tag));
+				if(targetIndex >= 0 && targetIndex < rule->GetConnectionCount()){
+					rule->SetConnectionAt(targetIndex, GetAttributeInt(*tag, "controller"));
+				}
 			}
 			
 		}else if(strcmp(tag->GetName(), "enablePosition") == 0){
