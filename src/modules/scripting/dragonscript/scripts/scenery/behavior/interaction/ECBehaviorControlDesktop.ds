@@ -276,6 +276,20 @@ class ECBehaviorControlDesktop extends DefaultECBehavior
 			return getWorldMatrix() * DVector.new(pUpperLeft)
 		end
 		
+		/**
+		 * \brief Desktop mouse location in world space.
+		 * \version 1.36
+		 */
+		func DVector getMouseWorldPosition()
+			var Desktop desktop = pRenderableDesktop.getDesktop()
+			var Point mouseLocation = desktop.getMouseLocation()
+			var Point desktopSize = desktop.getSize()
+			var float mouseLocNormX = 1 - (mouseLocation.getX() cast float) / desktopSize.getX()
+			var float mouseLocNormY = 1 - (mouseLocation.getY() cast float) / desktopSize.getY()
+			return getWorldMatrix() * DVector.new(pLowerLeft\
+				+ (pUpperLeft - pLowerLeft) * mouseLocNormY\
+				+ (pLowerRight - pLowerLeft) * mouseLocNormX)
+		end
 		
 		
 		/**
