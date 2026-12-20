@@ -22,12 +22,9 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Gui
-
 pin Dragengine.Gui.Events
 pin Dragengine.Utils
-
 
 
 /**
@@ -37,12 +34,10 @@ class WidgetInputProcessor extends DefaultInputProcessor
 	var Widget pWidget
 	
 	
-	
 	/** \brief Create input processor. */
 	func new(Widget widget)
 		setWidget(widget)
 	end
-	
 	
 	
 	/**
@@ -65,50 +60,65 @@ class WidgetInputProcessor extends DefaultInputProcessor
 	end
 	
 	
-	
 	/** \brief Process input event. */
 	func void inputEvent(InputEvent event)
+		var Event widgetEvent = widgetEventFromInputEvent(event)
+		if widgetEvent != null
+			pWidget.processEvent(widgetEvent)
+		end
+	end
+	
+	/**
+	 * \brief Create widget event from input event.
+	 * \version 1.36
+	 * 
+	 * Returns null if input event can not be converted to a widget event.
+	 */
+	func Event widgetEventFromInputEvent(InputEvent event)
 		select event.getType()
 		case InputEventType.keyPress
-			pWidget.processEvent(KeyEvent.new(pWidget, KeyEvent.idKeyPressed,\
+			return KeyEvent.new(pWidget, KeyEvent.idKeyPressed,\
 				event.getKeyCode(), event.getState(), event.getKeyChar(),\
-				event.getSource(), event.getDevice(), event.getCode()))
+				event.getSource(), event.getDevice(), event.getCode())
 			
 		case InputEventType.keyRelease
-			pWidget.processEvent(KeyEvent.new(pWidget, KeyEvent.idKeyReleased,\
+			return KeyEvent.new(pWidget, KeyEvent.idKeyReleased,\
 				event.getKeyCode(), event.getState(), event.getKeyChar(),\
-				event.getSource(), event.getDevice(), event.getCode()))
+				event.getSource(), event.getDevice(), event.getCode())
 			
 		case InputEventType.mousePress
-			pWidget.processEvent(MouseEvent.new(pWidget, MouseEvent.idMousePressed,\
-				event.getCode(), event.getState(), event.getSource(), event.getDevice()))
+			return MouseEvent.new(pWidget, MouseEvent.idMousePressed,\
+				event.getCode(), event.getState(), event.getSource(), event.getDevice())
 			
 		case InputEventType.mouseRelease
-			pWidget.processEvent(MouseEvent.new(pWidget, MouseEvent.idMouseReleased,\
-				event.getCode(), event.getState(), event.getSource(), event.getDevice()))
+			return MouseEvent.new(pWidget, MouseEvent.idMouseReleased,\
+				event.getCode(), event.getState(), event.getSource(), event.getDevice())
 			
 		case InputEventType.mouseMove
-			pWidget.processEvent(MouseEvent.new(pWidget, MouseEvent.idMouseMoved,\
+			return MouseEvent.new(pWidget, MouseEvent.idMouseMoved,\
 				event.getCode(), event.getState(), Point.new(event.getX(), event.getY()),\
-				event.getSource(), event.getDevice()))
+				event.getSource(), event.getDevice())
 			
 		case InputEventType.mouseWheel
-			pWidget.processEvent(MouseEvent.new(pWidget, MouseEvent.idMouseWheeled,\
+			return MouseEvent.new(pWidget, MouseEvent.idMouseWheeled,\
 				event.getCode(), event.getState(), Point.new(event.getX(), event.getY()),\
-				event.getSource(), event.getDevice()))
+				event.getSource(), event.getDevice())
 			
 		case InputEventType.axisMove
-			pWidget.processEvent(GamepadEvent.new(pWidget, GamepadEvent.idGamepadAxisMoved,\
+			return GamepadEvent.new(pWidget, GamepadEvent.idGamepadAxisMoved,\
 				event.getSource(), event.getDevice(), event.getCode(),\
-				event.getState(), event.getValue()))
+				event.getState(), event.getValue())
 			
 		case InputEventType.buttonPress
-			pWidget.processEvent(GamepadEvent.new(pWidget, GamepadEvent.idGamepadButtonPressed,\
-				event.getSource(), event.getDevice(), event.getCode(), event.getState()))
+			return GamepadEvent.new(pWidget, GamepadEvent.idGamepadButtonPressed,\
+				event.getSource(), event.getDevice(), event.getCode(), event.getState())
 			
 		case InputEventType.buttonRelease
-			pWidget.processEvent(GamepadEvent.new(pWidget, GamepadEvent.idGamepadButtonReleased,\
-				event.getSource(), event.getDevice(), event.getCode(), event.getState()))
+			return GamepadEvent.new(pWidget, GamepadEvent.idGamepadButtonReleased,\
+				event.getSource(), event.getDevice(), event.getCode(), event.getState())
+			
+		else
+			return null
 		end
 	end
 end
