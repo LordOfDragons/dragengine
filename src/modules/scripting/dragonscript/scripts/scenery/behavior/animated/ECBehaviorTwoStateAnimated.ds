@@ -334,6 +334,80 @@ class ECBehaviorTwoStateAnimated extends DefaultECBehavior
 		end
 		
 		/**
+		 * \brief Behavior tree action "twoStateAnimated{(id)}.set".
+		 */
+		private class BTASet extends BTSMActionCondition
+			var Instance pInstance
+			
+			func new(Instance instance)
+				pInstance = instance
+			end
+			
+			func BTResult runActionShared(Object context, Dictionary parameters)
+				var Object value = parameters.getAt("controller.name", null)
+				if value != null
+					var AnimatorController c = pInstance.getControllerNamed(value cast String)
+					if c != null
+						value = parameters.getAt("controller.value", null)
+						if value != null
+							c.setValue(getValue(context, value))
+						end
+						
+						value = parameters.getAt("controller.value.increment", null)
+						if value != null
+							c.increment(getValue(context, value))
+						end
+						
+						value = parameters.getAt("controller.value.decrement", null)
+						if value != null
+							c.increment(-getValue(context, value))
+						end
+						
+						value = parameters.getAt("controller.value.relative", null)
+						if value != null
+							c.setRelativeValue(getValue(context, value))
+						end
+						
+						value = parameters.getAt("controller.value.relative.increment", null)
+						if value != null
+							c.setRelativeValue(c.getRelativeValue() + getValue(context, value))
+						end
+						
+						value = parameters.getAt("controller.value.relative.decrement", null)
+						if value != null
+							c.setRelativeValue(c.getRelativeValue() - getValue(context, value))
+						end
+						
+						value = parameters.getAt("controller.value.lower", null)
+						if value != null
+							c.setToLower()
+						end
+						
+						value = parameters.getAt("controller.value.upper", null)
+						if value != null
+							c.setToUpper()
+						end
+						
+						if parameters.has("controller.value.reverse")
+							c.reverse()
+						end
+					end
+				end
+				
+				return BTResult.success
+			end
+			
+			func float getValue(Object context, Object value)
+				if value.equals("eventParameter")
+					return (context cast SMContext).getEventParameter() cast float
+					
+				else
+					return (value cast String).toFloat()
+				end
+			end
+		end
+		
+		/**
 		 * \brief Behavior tree action "twoStateAnimated{(id)}.update".
 		 * \version 1.26
 		 */
@@ -425,6 +499,44 @@ class ECBehaviorTwoStateAnimated extends DefaultECBehavior
 				value = parameters.getAt(prefix + "progress.deactivate.greater", null)
 				if value != null
 					result &= pInstance.getPercentageDoneDeactivate() > (value cast String).toFloat()
+				end
+				
+				value = parameters.getAt(prefix + "controller.name", null)
+				if value != null
+					var AnimatorController c = pInstance.getControllerNamed(value cast String)
+					if c == null
+						return false
+					end
+					
+					value = parameters.getAt(prefix + "controller.value.less", null)
+					if value != null
+						result &= c.getValue() < (value cast String).toFloat()
+					end
+					
+					value = parameters.getAt(prefix + "controller.value.greater", null)
+					if value != null
+						result &= c.getValue() > (value cast String).toFloat()
+					end
+					
+					value = parameters.getAt(prefix + "controller.value.relative.less", null)
+					if value != null
+						result &= c.getRelativeValue() < (value cast String).toFloat()
+					end
+					
+					value = parameters.getAt(prefix + "controller.value.relative.greater", null)
+					if value != null
+						result &= c.getRelativeValue() > (value cast String).toFloat()
+					end
+					
+					value = parameters.getAt(prefix + "controller.value.atLower", null)
+					if value != null
+						result &= c.isAtLower() == value.equals("true")
+					end
+					
+					value = parameters.getAt(prefix + "controller.value.atUpper", null)
+					if value != null
+						result &= c.isAtUpper() == value.equals("true")
+					end
 				end
 				
 				return result
@@ -543,6 +655,7 @@ class ECBehaviorTwoStateAnimated extends DefaultECBehavior
 			if pECBehavior.getBTSMs().hasAny()
 				var String prefix = pECBehavior.getPrefix()
 				pBTSMs = ECComposeBTSM.Instance.new(element, pECBehavior.getBTSMs())
+				pBTSMs.addAllAction(prefix, "set", BTASet.new(this))
 				pBTSMs.addAllAction(prefix, "update", BTAUpdate.new(this))
 				pBTSMs.addAllActionCondition(prefix, "check", BTACheck.new(this, prefix))
 				pBTSMs.dropBTContexts()
@@ -610,6 +723,14 @@ class ECBehaviorTwoStateAnimated extends DefaultECBehavior
 		/** \brief Activated playback animator controller or null. */
 		func AnimatorController getControllerActivated()
 			return pControllerActivated
+		end
+		
+		/**
+		 * \brief Get named controller or null if absent.
+		 * \version 1.36
+		 */
+		func AnimatorController getControllerNamed(String name)
+			return pAnimatorInstance != null if pAnimatorInstance.getControllerNamed(name) else null
 		end
 		
 		
