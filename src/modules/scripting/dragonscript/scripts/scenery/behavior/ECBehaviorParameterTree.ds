@@ -133,14 +133,14 @@ class ECBehaviorParameterTree extends DefaultECBehavior
 		 */
 		func ParameterTree getDataPathTree()
 			if pParameterTree != null
-				return pParameterTree.getTreeAt(pDataPath, null)
+				return pDataPath.empty() if pParameterTree else pParameterTree.getTreeAt(pDataPath, null)
 			end
 			
 			var GameWorld gameWorld = getElement().getGameWorld()
 			if gameWorld != null
 				var ParameterTree pt = gameWorld.getBehaviorParameterTree().getParameterTree()
 				if pt != null
-					return pt.getTreeAt(pDataPath, null)
+					return pDataPath.empty() if pt else pt.getTreeAt(pDataPath, null)
 				end
 			end
 			
