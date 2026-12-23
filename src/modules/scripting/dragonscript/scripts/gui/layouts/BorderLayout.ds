@@ -215,30 +215,11 @@ class BorderLayout implements Layout
 		var bool hasBottom = pBottomWidget != null and pBottomWidget.getVisible()
 		
 		var BorderSize borderSize
-		var int leftSize = 0
-		var int leftDist = 0
-		var int leftBorderLeft = 0
-		var int leftBorderTop = 0
-		var int leftBorderBottom = 0
-		var int topSize = 0
-		var int topDist = 0
-		var int topBorderLeft = 0
-		var int topBorderTop = 0
-		var int topBorderRight = 0
-		var int rightSize = 0
-		var int rightDist = 0
-		var int rightBorderRight = 0
-		var int rightBorderTop = 0
-		var int rightBorderBottom = 0
-		var int bottomSize = 0
-		var int bottomDist = 0
-		var int bottomBorderLeft = 0
-		var int bottomBorderBottom = 0
-		var int bottomBorderRight = 0
-		var int contentBorderLeft = 0
-		var int contentBorderTop = 0
-		var int contentBorderWidth = 0
-		var int contentBorderHeight = 0
+		var int leftSize, leftDist, leftBorderLeft, leftBorderTop, leftBorderBottom
+		var int topSize, topDist, topBorderLeft, topBorderTop, topBorderRight
+		var int rightSize, rightDist, rightBorderRight, rightBorderTop, rightBorderBottom
+		var int bottomSize, bottomDist, bottomBorderLeft, bottomBorderBottom, bottomBorderRight
+		var int contentBorderLeft, contentBorderTop, contentBorderWidth, contentBorderHeight
 		
 		// determine the size of all widgets
 		if hasLeft

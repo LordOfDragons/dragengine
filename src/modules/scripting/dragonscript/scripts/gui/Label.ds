@@ -428,8 +428,7 @@ class Label extends Widget implements TextModelListener
 		pTextLayout = TextLayout.new(translate(pModel.getText()), getFont())
 		
 		if pWordWrap
-			pTextLayout.setMaximalWidth(DEMath.max(\
-				getWidth() - getPadding().getWidth(), 0))
+			pTextLayout.setMaximalWidth(DEMath.max(getWidth() - getPadding().getWidth(), 0))
 		end
 		
 		pTextLayout.setAlignment(TextLayout.Align.center)
