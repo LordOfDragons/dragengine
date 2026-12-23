@@ -22,9 +22,7 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Gui.Designers
-
 pin Dragengine.Scenery
 
 
@@ -34,44 +32,40 @@ pin Dragengine.Scenery
  */
 class DefaultMenuItemToggleDesigner extends DefaultWidgetDesigner
 	/** \brief Design for a particular widget state. */
-	public class MenuItemToggleStateDesign extends StateDesign
-		private var Image pImageBox
-		private var Image pImageMark
-		
+	class MenuItemToggleStateDesign extends StateDesign
+		var Image pImageBox, pImageMark
 		
 		
 		/** \brief Create state design. */
-		public func new()
+		func new()
 		end
 		
 		/** \brief Create copy of state design. */
-		public func new(MenuItemToggleStateDesign stateDesign) super(stateDesign)
+		func new(MenuItemToggleStateDesign stateDesign) super(stateDesign)
 			pImageBox = stateDesign.pImageBox
 			pImageMark = stateDesign.pImageMark
 		end
 		
 		
-		
 		/** \brief Image for box. */
-		public func Image getImageBox()
+		func Image getImageBox()
 			return pImageBox
 		end
 		
 		/** \brief Set image for box. */
-		public func void setImageBox(Image image)
+		func void setImageBox(Image image)
 			pImageBox = image
 		end
 		
 		/** \brief Image for mark. */
-		public func Image getImageMark()
+		func Image getImageMark()
 			return pImageMark
 		end
 		
 		/** \brief Set image for mark. */
-		public func void setImageMark(Image image)
+		func void setImageMark(Image image)
 			pImageMark = image
 		end
-		
 		
 		
 		/**
@@ -87,7 +81,7 @@ class DefaultMenuItemToggleDesigner extends DefaultWidgetDesigner
 		 * | imageBox | Image | setImageBox |
 		 * | imageMark | Image | setImageMark |
 		 */
-		public func void setParameter(String name, Object value)
+		func void setParameter(String name, Object value)
 			if name.equals("imageBox")
 				setImageBox(value cast Image)
 				
@@ -100,9 +94,8 @@ class DefaultMenuItemToggleDesigner extends DefaultWidgetDesigner
 		end
 		
 		
-		
 		/** \brief Create copy of state. */
-		public func DefaultWidgetDesigner.StateDesign copyDesign()
+		func DefaultWidgetDesigner.StateDesign copyDesign()
 			return MenuItemToggleStateDesign.new(this)
 		end
 		
@@ -112,7 +105,7 @@ class DefaultMenuItemToggleDesigner extends DefaultWidgetDesigner
 		 * Updates state with parameters of this state if defined. Used to find the first
 		 * defined parameter for a series of states acting as fallback for each other.
 		 */
-		public func void merge(DefaultWidgetDesigner.StateDesign state)
+		func void merge(DefaultWidgetDesigner.StateDesign state)
 			super.merge(state)
 			
 			var MenuItemToggleStateDesign cbstate = state cast MenuItemToggleStateDesign
@@ -130,7 +123,7 @@ class DefaultMenuItemToggleDesigner extends DefaultWidgetDesigner
 		 * 
 		 * This is typically called on a merged design to find the first defined parameters.
 		 */
-		public func void apply(Widget widget)
+		func void apply(Widget widget)
 			super.apply(widget)
 			
 			var MenuItemToggle menuItem = widget cast MenuItemToggle
@@ -149,9 +142,8 @@ class DefaultMenuItemToggleDesigner extends DefaultWidgetDesigner
 	end
 	
 	
-	
 	/** \brief Create new box designer. */
-	public func new()
+	func new()
 		setDesignNormal(MenuItemToggleStateDesign.new())
 		setDesignDisabled(MenuItemToggleStateDesign.new())
 		setDesignFocused(MenuItemToggleStateDesign.new())
@@ -160,36 +152,34 @@ class DefaultMenuItemToggleDesigner extends DefaultWidgetDesigner
 	end
 	
 	/** \brief Create copy of widget designer. */
-	public func new(DefaultMenuItemToggleDesigner designer) super(designer)
+	func new(DefaultMenuItemToggleDesigner designer) super(designer)
 	end
 	
 	
-	
 	/** \brief Design for normal state. */
-	public func MenuItemToggleStateDesign getMenuItemToggleDesignNormal()
+	func MenuItemToggleStateDesign getMenuItemToggleDesignNormal()
 		return getDesignNormal() cast MenuItemToggleStateDesign
 	end
 	
 	/** \brief Design for disabled state. */
-	public func MenuItemToggleStateDesign getMenuItemToggleDesignDisabled()
+	func MenuItemToggleStateDesign getMenuItemToggleDesignDisabled()
 		return getDesignDisabled() cast MenuItemToggleStateDesign
 	end
 	
 	/** \brief Design for focused state. */
-	public func MenuItemToggleStateDesign getMenuItemToggleDesignFocused()
+	func MenuItemToggleStateDesign getMenuItemToggleDesignFocused()
 		return getDesignFocused() cast MenuItemToggleStateDesign
 	end
 	
 	/** \brief Design for hover state. */
-	public func MenuItemToggleStateDesign getMenuItemToggleDesignHover()
+	func MenuItemToggleStateDesign getMenuItemToggleDesignHover()
 		return getDesignHover() cast MenuItemToggleStateDesign
 	end
 	
 	/** \brief Design for focused hover state. */
-	public func MenuItemToggleStateDesign getMenuItemToggleDesignFocusedHover()
+	func MenuItemToggleStateDesign getMenuItemToggleDesignFocusedHover()
 		return getDesignFocusedHover() cast MenuItemToggleStateDesign
 	end
-	
 	
 	
 	/**
@@ -202,31 +192,34 @@ class DefaultMenuItemToggleDesigner extends DefaultWidgetDesigner
 	 * | {state}.imageBox | Image | getDesign{state}.setImageBox |
 	 * | {state}.imageMark | Image | getDesign{state}.setImageMark |
 	 */
-	public func void setParameter(String name, Object value)
+	func void setParameter(String name, Object value)
 		super.setParameter(name, value)
 	end
 	
 	/** \brief Create copy of designer. */
-	public func WidgetDesigner copyDesigner()
+	func WidgetDesigner copyDesigner()
 		return DefaultMenuItemToggleDesigner.new(this)
 	end
 	
 	
-	
 	/** \brief Design widget. */
-	public func void designWidget(Widget widget)
+	func void designWidget(Widget widget)
 		// create box and mark widgets if not existing
 		var MenuItemToggle menuItem = widget cast MenuItemToggle
 		
 		var DisplayImage widgetBox = menuItem.getBoxWidget() cast DisplayImage
 		if widgetBox == null
 			widgetBox = DisplayImage.new(null)
+			widgetBox.setStretchIfSmaller(true)
+			widgetBox.setDesignerSelector("BoxImage." + menuItem.getDesignerSelector())
 			menuItem.setBoxWidget(widgetBox)
 		end
 		
 		var DisplayImage widgetMark = menuItem.getMarkWidget() cast DisplayImage
 		if widgetMark == null
 			widgetMark = DisplayImage.new(null)
+			widgetMark.setStretchIfSmaller(true)
+			widgetMark.setDesignerSelector("MarkImage." + menuItem.getDesignerSelector())
 			menuItem.setMarkWidget(widgetMark)
 		end
 		

@@ -22,9 +22,7 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Gui
-
 pin Dragengine.Gui.Events
 pin Dragengine.Gui.Layouts
 pin Dragengine.Scenery
@@ -38,28 +36,24 @@ pin Dragengine.Scenery
  * Supports designing using designer selector "OptionBox".
  */
 class OptionBox extends ToggleButton
-	private var Widget pWidgetOptionBox
-	private var Widget pWidgetSelected
-	private var Panel pPanelCheckTextImage
-	private var Panel pPanelOptionBox
-	private var Panel pPanelSelected
-	
+	var Widget pWidgetOptionBox, pWidgetSelected
+	var Panel pPanelCheckTextImage, pPanelOptionBox, pPanelSelected
 	
 	
 	/** \brief Create option box. */
-	public func new()
+	func new()
 		setStickyToggled(true)
 		setDesignerSelector("OptionBox")
 	end
 	
 	/** \brief Create text option button. */
-	public func new(String text) super(text)
+	func new(String text) super(text)
 		setStickyToggled(true)
 		setDesignerSelector("OptionBox")
 	end
 	
 	/** \brief Create text and image option button. */
-	public func new(String text, Image image) super(text, image)
+	func new(String text, Image image) super(text, image)
 		setStickyToggled(true)
 		setDesignerSelector("OptionBox")
 	end
@@ -68,7 +62,7 @@ class OptionBox extends ToggleButton
 	 * \brief Create option button.
 	 * \version 1.11
 	 */
-	public func new(ToggleModel model) super(model)
+	func new(ToggleModel model) super(model)
 		setStickyToggled(true)
 		setDesignerSelector("OptionBox")
 	end
@@ -77,7 +71,7 @@ class OptionBox extends ToggleButton
 	 * \brief Create text option button.
 	 * \version 1.11
 	 */
-	public func new(ToggleModel model, String text) super(model, text)
+	func new(ToggleModel model, String text) super(model, text)
 		setStickyToggled(true)
 		setDesignerSelector("OptionBox")
 	end
@@ -86,7 +80,7 @@ class OptionBox extends ToggleButton
 	 * \brief Create text and image option button.
 	 * \version 1.11
 	 */
-	public func new(ToggleModel model, String text, Image image) super(model, text, image)
+	func new(ToggleModel model, String text, Image image) super(model, text, image)
 		setStickyToggled(true)
 		setDesignerSelector("OptionBox")
 	end
@@ -95,23 +89,18 @@ class OptionBox extends ToggleButton
 	 * Disposes of the widget. This cleans all references and prepars the widget
 	 * for beeing freed. If the widget is already disposed nothing happens.
 	 */
-	public func void dispose()
-		pWidgetOptionBox = null
-		pWidgetSelected = null
-		pPanelOptionBox = null
-		pPanelSelected = null
-		pPanelCheckTextImage = null
-		
+	func void dispose()
+		pWidgetOptionBox = pWidgetSelected = null
+		pPanelOptionBox = pPanelSelected = pPanelCheckTextImage = null
 		super.dispose()
 	end
-	
 	
 	
 	/**
 	 * \brief Option box widget or \em null if not set.
 	 * \details For use by option box designers.
 	 */
-	public func Widget getOptionBoxWidget()
+	func Widget getOptionBoxWidget()
 		return pWidgetOptionBox
 	end
 	
@@ -119,7 +108,7 @@ class OptionBox extends ToggleButton
 	 * \brief Set option box widget or \em null if not set.
 	 * \details For use by option box designers.
 	 */
-	public func void setOptionBoxWidget(Widget widget)
+	func void setOptionBoxWidget(Widget widget)
 		if widget == pWidgetOptionBox
 			return
 		end
@@ -139,7 +128,7 @@ class OptionBox extends ToggleButton
 	 * \brief Option selected widget or \em null if not set.
 	 * \details For use by option box designers.
 	 */
-	public func Widget getSelectedWidget()
+	func Widget getSelectedWidget()
 		return pWidgetSelected
 	end
 	
@@ -147,7 +136,7 @@ class OptionBox extends ToggleButton
 	 * \brief Set option selected widget.
 	 * \details For use by option box designers.
 	 */
-	public func void setSelectedWidget(Widget widget)
+	func void setSelectedWidget(Widget widget)
 		if widget == pWidgetSelected
 			return
 		end
@@ -164,28 +153,23 @@ class OptionBox extends ToggleButton
 	end
 	
 	
-	
 	/** \brief Designer changed. */
-	public func void onDesignerChanged()
+	func void onDesignerChanged()
 		setOptionBoxWidget(null)
 		setSelectedWidget(null)
 	end
-	
 	
 	
 	/**
 	 * \brief Create button content widgets.
 	 * \details Call if the layout of the widgets changes. Removes the old widgets first.
 	 */
-	public func void createContentWidgets()
+	func void createContentWidgets()
 		var bool enabled = getEnabled()
 		var String text = getText()
 		
-		pWidgetOptionBox = null
-		pWidgetSelected = null
-		pPanelOptionBox = null
-		pPanelSelected = null
-		pPanelCheckTextImage = null
+		pWidgetOptionBox = pWidgetSelected = null
+		pPanelOptionBox = pPanelSelected = pPanelCheckTextImage = null
 		
 		removeAllWidgets()
 		setWidgetImage(null)
@@ -195,15 +179,21 @@ class OptionBox extends ToggleButton
 		
 		// optionbox with option mark
 		addWidget(Panel.new(StackLayout.new(), block Panel p
+			p.setStateChangeNotifyChildren(true)
+			
 			pPanelOptionBox = Panel.new(CentrizedBoxLayout.new(LayoutAxis.y))
+			pPanelOptionBox.setStateChangeNotifyChildren(true)
 			p.addWidget(pPanelOptionBox)
 			
 			pPanelSelected = Panel.new(CentrizedBoxLayout.new(LayoutAxis.y))
+			pPanelSelected.setStateChangeNotifyChildren(true)
 			p.addWidget(pPanelSelected)
 		end), BorderLayout.Area.left)
 		
 		// image and text
 		pPanelCheckTextImage = Panel.new(FlowLayout.new(LayoutAxis.x), block Panel p
+			p.setStateChangeNotifyChildren(true)
+			
 			var DisplayImage widgetImage = DisplayImage.new(null, "Image." + getDesignerSelector())
 			widgetImage.setEnabled(enabled)
 			p.addWidget(widgetImage)
@@ -222,13 +212,13 @@ class OptionBox extends ToggleButton
 	end
 	
 	/** \brief Set text of the button. */
-	public func void setText(String text)
+	func void setText(String text)
 		super.setText(text)
 		pPanelCheckTextImage.setVisible(getWidgetText().getVisible() or getWidgetImage().getVisible())
 	end
 	
 	/** \brief Update image to display depending on current button state. */
-	public func void updateWidgetImage()
+	func void updateWidgetImage()
 		super.updateWidgetImage()
 		pPanelCheckTextImage.setVisible(getWidgetText().getVisible() or getWidgetImage().getVisible())
 	end

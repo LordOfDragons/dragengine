@@ -22,9 +22,7 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Gui
-
 pin Dragengine.Gui.Events
 pin Dragengine.Gui.Layouts
 pin Dragengine.Scenery
@@ -36,41 +34,37 @@ pin Dragengine.Scenery
  * Specialization of the ToggleButton showing a tickable check box.
  */
 class CheckBox extends ToggleButton
-	private var Widget pWidgetCheckBox
-	private var Widget pWidgetCheck
-	private var Panel pPanelCheckTextImage
-	private var Panel pPanelCheckBox
-	private var Panel pPanelCheck
-	
+	var Widget pWidgetCheckBox, pWidgetCheck
+	var Panel pPanelCheckTextImage, pPanelCheckBox, pPanelCheck
 	
 	
 	/** \brief Create check box. */
-	public func new()
+	func new()
 		setDesignerSelector("CheckBox")
 	end
 	
 	/** \brief Create text check button. */
-	public func new(String text) super(text)
+	func new(String text) super(text)
 		setDesignerSelector("CheckBox")
 	end
 	
 	/** \brief Create text and image check button. */
-	public func new(String text, Image image) super(text, image)
+	func new(String text, Image image) super(text, image)
 		setDesignerSelector("CheckBox")
 	end
 	
 	/** \brief Create check box. */
-	public func new(ToggleModel model) super(model)
+	func new(ToggleModel model) super(model)
 		setDesignerSelector("CheckBox")
 	end
 	
 	/** \brief Create text check button. */
-	public func new(ToggleModel model, String text) super(model, text)
+	func new(ToggleModel model, String text) super(model, text)
 		setDesignerSelector("CheckBox")
 	end
 	
 	/** \brief Create text and image check button. */
-	public func new(ToggleModel model, String text, Image image) super(model, text, image)
+	func new(ToggleModel model, String text, Image image) super(model, text, image)
 		setDesignerSelector("CheckBox")
 	end
 	
@@ -78,23 +72,18 @@ class CheckBox extends ToggleButton
 	 * Disposes of the widget. This cleans all references and prepars the widget
 	 * for beeing freed. If the widget is already disposed nothing happens.
 	 */
-	public func void dispose()
-		pWidgetCheckBox = null
-		pWidgetCheck = null
-		pPanelCheckBox = null
-		pPanelCheck = null
-		pPanelCheckTextImage = null
-		
+	func void dispose()
+		pWidgetCheckBox = pWidgetCheck = null
+		pPanelCheckBox = pPanelCheck = pPanelCheckTextImage = null
 		super.dispose()
 	end
-	
 	
 	
 	/**
 	 * \brief Check box widget or \em null if not set.
 	 * \details For use by check box designers.
 	 */
-	public func Widget getCheckBoxWidget()
+	func Widget getCheckBoxWidget()
 		return pWidgetCheckBox
 	end
 	
@@ -102,7 +91,7 @@ class CheckBox extends ToggleButton
 	 * \brief Set check box widget or \em null if not set.
 	 * \details For use by check box designers.
 	 */
-	public func void setCheckBoxWidget(Widget widget)
+	func void setCheckBoxWidget(Widget widget)
 		if widget == pWidgetCheckBox
 			return
 		end
@@ -122,7 +111,7 @@ class CheckBox extends ToggleButton
 	 * \brief Check mark widget or \em null if not set.
 	 * \details For use by check box designers.
 	 */
-	public func Widget getCheckWidget()
+	func Widget getCheckWidget()
 		return pWidgetCheck
 	end
 	
@@ -130,7 +119,7 @@ class CheckBox extends ToggleButton
 	 * \brief Set check mark widget.
 	 * \details For use by check box designers.
 	 */
-	public func void setCheckWidget(Widget widget)
+	func void setCheckWidget(Widget widget)
 		if widget == pWidgetCheck
 			return
 		end
@@ -147,29 +136,24 @@ class CheckBox extends ToggleButton
 	end
 	
 	
-	
 	/** \brief Designer changed. */
-	public func void onDesignerChanged()
+	func void onDesignerChanged()
 		super.onDesignerChanged()
 		setCheckBoxWidget(null)
 		setCheckWidget(null)
 	end
 	
 	
-	
 	/**
 	 * \brief Create button content widgets.
 	 * \details Call if the layout of the widgets changes. Removes the old widgets first.
 	 */
-	public func void createContentWidgets()
+	func void createContentWidgets()
 		var bool enabled = getEnabled()
 		var String text = getText()
 		
-		pWidgetCheckBox = null
-		pWidgetCheck = null
-		pPanelCheckBox = null
-		pPanelCheck = null
-		pPanelCheckTextImage = null
+		pWidgetCheckBox = pWidgetCheck = null
+		pPanelCheckBox = pPanelCheck = pPanelCheckTextImage = null
 		
 		removeAllWidgets()
 		setWidgetImage(null)
@@ -179,15 +163,21 @@ class CheckBox extends ToggleButton
 		
 		// checkbox with check mark
 		addWidget(Panel.new(StackLayout.new(), block Panel p
+			p.setStateChangeNotifyChildren(true)
+			
 			pPanelCheckBox = Panel.new(CentrizedBoxLayout.new(LayoutAxis.y))
+			pPanelCheckBox.setStateChangeNotifyChildren(true)
 			p.addWidget(pPanelCheckBox)
 			
 			pPanelCheck = Panel.new(CentrizedBoxLayout.new(LayoutAxis.y))
+			pPanelCheck.setStateChangeNotifyChildren(true)
 			p.addWidget(pPanelCheck)
 		end), BorderLayout.Area.left)
 		
 		// image and text
 		pPanelCheckTextImage = Panel.new(FlowLayout.new(LayoutAxis.x), block Panel p
+			p.setStateChangeNotifyChildren(true)
+			
 			var DisplayImage widgetImage = DisplayImage.new(null, "Image." + getDesignerSelector())
 			widgetImage.setEnabled(enabled)
 			p.addWidget(widgetImage)
@@ -206,13 +196,13 @@ class CheckBox extends ToggleButton
 	end
 	
 	/** \brief Set text of the button. */
-	public func void setText(String text)
+	func void setText(String text)
 		super.setText(text)
 		pPanelCheckTextImage.setVisible(getWidgetText().getVisible() or getWidgetImage().getVisible())
 	end
 	
 	/** \brief Update image to display depending on current button state. */
-	public func void updateWidgetImage()
+	func void updateWidgetImage()
 		super.updateWidgetImage()
 		pPanelCheckTextImage.setVisible(getWidgetText().getVisible() or getWidgetImage().getVisible())
 	end

@@ -22,9 +22,7 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Gui
-
 pin Dragengine.Gui.Events
 pin Dragengine.Gui.Layouts
 
@@ -34,38 +32,39 @@ pin Dragengine.Gui.Layouts
  * \version 1.11
  */
 class MenuItemSubMenu extends MenuItemCommand
-	private var Widget pWidgetArrow
-	private var Panel pPanelArrow
-	private var MenuPopup pSubMenu
-	
+	var Widget pWidgetArrow
+	var Panel pPanelArrow
+	var MenuPopup pSubMenu
 	
 	
 	/** \brief Create menu item command. */
-	public func new(String text) this(null, text)
+	func new(String text) this(null, text)
 	end
 	
 	/** \brief Create menu item command. */
-	public func new(Image icon, String text) super(icon, text)
+	func new(Image icon, String text) super(icon, text)
 		runWhileBlockingLayout(block
+			setStateChangeNotifyChildren(true)
 			setDesignerSelector("MenuItem.SubMenu")
 			
 			pPanelArrow = Panel.new(CentrizedBoxLayout.new(LayoutAxis.y))
+			pPanelArrow.setStateChangeNotifyChildren(true)
 			addRightIcon(pPanelArrow)
 		end)
 	end
 	
 	/** \brief Create menu item command. */
-	public func new(String text, MenuPopup subMenu) this(text)
+	func new(String text, MenuPopup subMenu) this(text)
 		setSubMenu(subMenu)
 	end
 	
 	/** \brief Create menu item command. */
-	public func new(Image icon, String text, MenuPopup subMenu) this(icon, text)
+	func new(Image icon, String text, MenuPopup subMenu) this(icon, text)
 		setSubMenu(subMenu)
 	end
 	
 	/** \brief Dispose of menu item. */
-	public func void dispose()
+	func void dispose()
 		pWidgetArrow = null
 		pPanelArrow = null
 		
@@ -78,14 +77,13 @@ class MenuItemSubMenu extends MenuItemCommand
 	end
 	
 	
-	
 	/** \brief Sub menu to show or null if not set. */
-	public func MenuPopup getSubMenu()
+	func MenuPopup getSubMenu()
 		return pSubMenu
 	end
 	
 	/** \brief Set sub menu to show or null if not set. */
-	public func void setSubMenu(MenuPopup menu)
+	func void setSubMenu(MenuPopup menu)
 		if menu == pSubMenu
 			return
 		end
@@ -103,15 +101,14 @@ class MenuItemSubMenu extends MenuItemCommand
 	end
 	
 	
-	
 	/** \brief Fire action. */
-	public func void fireAction(int modifiers)
+	func void fireAction(int modifiers)
 		// no super call since this would close the top level menu popup
 		fireActionListeners(modifiers)
 	end
 	
 	/** \brief Show sub menu. */
-	public func void showSubMenu()
+	func void showSubMenu()
 		if pSubMenu == null or pSubMenu.getVisible()
 			return
 		end
@@ -135,19 +132,18 @@ class MenuItemSubMenu extends MenuItemCommand
 	end
 	
 	/** \brief Hide sub menu if visible. */
-	public func void hideSubMenu()
+	func void hideSubMenu()
 		if pSubMenu != null and pSubMenu.getVisible()
 			pSubMenu.popdown()
 		end
 	end
 	
 	
-	
 	/**
 	 * \brief Arrow widget or \em null if not set.
 	 * \note For use by designers.
 	 */
-	public func Widget getWidgetArrow()
+	func Widget getWidgetArrow()
 		return pWidgetArrow
 	end
 	
@@ -155,7 +151,7 @@ class MenuItemSubMenu extends MenuItemCommand
 	 * \brief Set arrow widget or \em null if not set.
 	 * \note For use by designers.
 	 */
-	public func void setWidgetArrow(Widget widget)
+	func void setWidgetArrow(Widget widget)
 		if widget == pWidgetArrow
 			return
 		end
@@ -172,9 +168,8 @@ class MenuItemSubMenu extends MenuItemCommand
 	end
 	
 	
-	
 	/** \brief Mouse moved. */
-	public func void onMouseMove(MouseEvent event)
+	func void onMouseMove(MouseEvent event)
 		super.onMouseMove(event)
 		
 		var MenuPopup menu = getParentMenuPopup()

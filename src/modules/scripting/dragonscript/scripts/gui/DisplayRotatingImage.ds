@@ -22,9 +22,7 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Gui
-
 pin Dragengine.Gui.Events
 pin Dragengine.Scenery
 
@@ -44,128 +42,128 @@ pin Dragengine.Scenery
  * positive Y coordinate shift value moves the image upwards.
  */
 class DisplayRotatingImage extends DisplayImage
-	private var float pRotation
-	private var Vector2 pRotationCenter
-	private var Vector2 pImageOffset
-	private var float pScale
+	var float pRotation, pScale
+	var Vector2 pRotationCenter, pImageOffset
 	
 	
 	/** \brief Create display rotating image widget. */
-	public func new() this( null, RepeatMode.once )
+	func new() this(null, RepeatMode.once)
 	end
 	
-	public func new( Image image ) this( image, RepeatMode.once )
+	func new(Image image) this(image, RepeatMode.once)
 	end
 	
-	public func new( Image image, RepeatMode repeatMode ) super( image, repeatMode )
-		this.pRotation = 0
-		this.pRotationCenter = Vector2.new( 0.5, 0.5 )
-		this.pImageOffset = Vector2.new()
-		this.pScale = 1
+	func new(Image image, RepeatMode repeatMode) super(image, repeatMode)
+		pRotationCenter = Vector2.new(0.5, 0.5)
+		pImageOffset = Vector2.new()
+		pScale = 1
 	end
 	
-	public func new( Image image, String designerSelector ) this( image )
-		this.setDesignerSelector( designerSelector )
+	func new(Image image, String designerSelector) this(image)
+		setDesignerSelector(designerSelector)
 	end
-	
 	
 	
 	/** \brief Rotation angle in degrees. */
-	public func float getRotation()
-		return this.pRotation
+	func float getRotation()
+		return pRotation
 	end
 	
 	/** \brief Set rotation angle in degrees. */
-	public func void setRotation( float rotation )
-		if DEMath.fabs( rotation - this.pRotation ) < 0.0001
+	func void setRotation(float rotation)
+		if DEMath.fabs(rotation - pRotation) < 0.0001
 			return
 		end
 		
-		this.pRotation = rotation
+		pRotation = rotation
 		
-		this.updateCanvasImage()
+		updateCanvasImage()
 	end
 	
 	/** \brief Rotation center relative to widget size. */
-	public func Vector2 getRotationCenter()
-		return this.pRotationCenter
+	func Vector2 getRotationCenter()
+		return pRotationCenter
 	end
 	
 	/** \brief Set rotation center relative to widget size. */
-	public func void setRotationCenter( Vector2 center )
-		if center.equals( this.pRotationCenter )
+	func void setRotationCenter(Vector2 center)
+		if center.equals(pRotationCenter)
 			return
 		end
 		
-		this.pRotationCenter = center
+		pRotationCenter = center
 		
-		this.updateCanvasImage()
+		updateCanvasImage()
 	end
 	
 	/** \brief Offset relative to full image size relative to rotation center. */
-	public func Vector2 getImageOffset()
-		return this.pImageOffset
+	func Vector2 getImageOffset()
+		return pImageOffset
 	end
 	
 	/** \brief Set offset relative to full image size relative to rotation center. */
-	public func void setImageOffset( Vector2 offset )
-		if offset.equals( this.pImageOffset )
+	func void setImageOffset(Vector2 offset)
+		if offset.equals(pImageOffset)
 			return
 		end
 		
-		this.pImageOffset = offset
+		pImageOffset = offset
 		
-		this.updateCanvasImage()
+		updateCanvasImage()
 	end
 	
 	/** \brief Scale of image. */
-	public func float getScale()
-		return this.pScale
+	func float getScale()
+		return pScale
 	end
 	
 	/** \brief Set scale of image. */
-	public func void setScale( float scale )
-		if DEMath.fabs( scale - this.pScale ) < 0.0001
+	func void setScale(float scale)
+		if DEMath.fabs(scale - pScale) < 0.0001
 			return
 		end
 		
-		this.pScale = scale
+		pScale = scale
 		
-		this.updateCanvasImage()
+		updateCanvasImage()
 	end
 	
 	
-	
 	/** \brief Update canvas image. */
-	public func void updateCanvasImage()
+	func void updateCanvasImage()
 		super.updateCanvasImage()
 		
-		if this.getImage() == null or this.pRotationCenter == null
+		if getImage() == null or pRotationCenter == null
 			// pRotationCenter is null during construction time
 			return
 		end
 		
-		var Point contentSize = this.getCanvasContent().getSize()
-		var Point center = Vector2.new( \
-			this.pRotationCenter.getX() * contentSize.getX(), \
-			this.pRotationCenter.getY() * contentSize.getY() ).round()
-		var CanvasImage canvasImage = this.getCanvasImage()
-		var Point imageSize = canvasImage.getSize()
-		var Point offset = Vector2.new( \
-			this.pImageOffset.getX() * imageSize.getX(), \
-			this.pImageOffset.getY() * imageSize.getY() ).round()
+		var Point contentSize = getCanvasContent().getSize()
+		var Point center = Vector2.new(\
+			pRotationCenter.getX() * contentSize.getX(), \
+			pRotationCenter.getY() * contentSize.getY()).round()
+		var CanvasImage canvasImage = getCanvasImage()
 		
-		canvasImage.setPosition( center - imageSize / 2 + offset )
+		var Point imageSize = canvasImage.getSize()
+		if getStretchIfSmaller() and not (imageSize <= contentSize)
+			imageSize = ratioStretchSize(imageSize, contentSize)
+		end
+		
+		var Point offset = Vector2.new(\
+			pImageOffset.getX() * imageSize.getX(), \
+			pImageOffset.getY() * imageSize.getY()).round()
+		
+		canvasImage.setPosition(center - imageSize / 2 + offset)
 		
 		// tc-offset: -(size/2) + size*offset
-		var Vector2 shift = Vector2.new( \
-			imageSize.getX() * ( this.pImageOffset.getX() - 0.5 ), \
-			imageSize.getY() * ( this.pImageOffset.getY() - 0.5 ) )
+		var Vector2 shift = Vector2.new(\
+			imageSize.getX() * (pImageOffset.getX() - 0.5), \
+			imageSize.getY() * (pImageOffset.getY() - 0.5))
 		
-		canvasImage.setTransform( \
-			TexMatrix2.newTranslation( shift ) \
-			* TexMatrix2.newScaling( this.pScale, this.pScale ) \
-			* TexMatrix2.newRotation( this.pRotation ) \
-			* TexMatrix2.newTranslation( -shift ) )
+		canvasImage.setTransform(\
+			TexMatrix2.newTranslation(shift) \
+			* TexMatrix2.newScaling(pScale, pScale) \
+			* TexMatrix2.newRotation(pRotation) \
+			* TexMatrix2.newTranslation(-shift))
 	end
 end

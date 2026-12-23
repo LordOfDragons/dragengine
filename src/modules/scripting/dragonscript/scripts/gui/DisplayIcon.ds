@@ -23,7 +23,6 @@
  */
 
 namespace Dragengine.Gui
-
 pin Dragengine.Gui.Events
 pin Dragengine.Scenery
 
@@ -37,13 +36,13 @@ pin Dragengine.Scenery
  */
 class DisplayIcon extends DisplayImage
 	/** \brief Create display icon widget. */
-	public func new() this(null)
+	func new() this(null)
 	end
 	
-	public func new(Image icon) this(icon, "Icon")
+	func new(Image icon) this(icon, "Icon")
 	end
 	
-	public func new(Image icon, String designerSelector) super(icon, RepeatMode.center)
+	func new(Image icon, String designerSelector) super(icon, RepeatMode.center)
 		setDesignerSelector(designerSelector)
 	end
 end

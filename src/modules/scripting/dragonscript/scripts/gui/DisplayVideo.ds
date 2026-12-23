@@ -22,9 +22,7 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Gui
-
 pin Dragengine.Gui.Events
 pin Dragengine.Scenery
 pin Dragengine.Utils
@@ -45,8 +43,7 @@ class DisplayVideo extends Widget
 	var VideoPlayer pVideoPlayer
 	var Speaker pSpeaker
 	var Video pVideo
-	var bool pProtectVideoColorTransform
-	
+	var bool pProtectVideoColorTransform, pStretchIfSmaller
 	
 	
 	/** \brief Create display video widget. */
@@ -94,7 +91,6 @@ class DisplayVideo extends Widget
 		setSpeaker(null)
 		super.dispose()
 	end
-	
 	
 	
 	/** Video to display or null if not set. */
@@ -177,6 +173,29 @@ class DisplayVideo extends Widget
 		end
 	end
 	
+	/**
+	 * \brief Ratio stretch image if smaller than widget size.
+	 * \version 1.36
+	 * 
+	 * Applies only the \ref RepeatMode#once and \ref RepeatMode#center.
+	 */
+	func bool getStretchIfSmaller()
+		return pStretchIfSmaller
+	end
+	
+	/**
+	 * \brief Set to ratio stretch image if smaller than widget size.
+	 * \version 1.36
+	 * 
+	 * Applies only the \ref RepeatMode#once and \ref RepeatMode#center.
+	 */
+	func void setStretchIfSmaller(bool stretch)
+		if stretch == pStretchIfSmaller
+			return
+		end
+		pStretchIfSmaller = stretch
+		updateCanvasVideo()
+	end
 	
 	
 	/** Minimal size of widget. */
@@ -186,7 +205,6 @@ class DisplayVideo extends Widget
 		end
 		return getPadding().getSize() + pVideo.getSize()
 	end
-	
 	
 	
 	/**
@@ -202,7 +220,6 @@ class DisplayVideo extends Widget
 	func void onPaddingChanged()
 		updateCanvasVideo()
 	end
-	
 	
 	
 	/** \brief Looping playback. */
@@ -284,7 +301,6 @@ class DisplayVideo extends Widget
 	end
 	
 	
-	
 	/** \brief Get play time in seconds. */
 	func float getPlayTime()
 		return pVideoPlayer.getPlayTo()
@@ -336,7 +352,6 @@ class DisplayVideo extends Widget
 	end
 	
 	
-	
 	/** Update canvas video. */
 	func void updateCanvasVideo()
 		if pVideo == null
@@ -349,10 +364,15 @@ class DisplayVideo extends Widget
 		
 		select pRepeatMode
 		case RepeatMode.once
+			var Point videoSize = pVideo.getSize()
+			if pStretchIfSmaller and not (videoSize <= size)
+				videoSize = ratioStretchSize(videoSize, size)
+			end
+			
 			pCanvasVideo.setRepeatX(1)
 			pCanvasVideo.setRepeatY(1)
 			pCanvasVideo.setPosition(position)
-			pCanvasVideo.setSize(pVideo.getSize())
+			pCanvasVideo.setSize(videoSize)
 			
 		case RepeatMode.stretch
 			pCanvasVideo.setRepeatX(1)
@@ -389,10 +409,15 @@ class DisplayVideo extends Widget
 			pCanvasVideo.setSize(Point.new(videoWidth * repeatX, videoHeight * repeatY))
 			
 		case RepeatMode.center
+			var Point videoSize = pVideo.getSize()
+			if pStretchIfSmaller and not (videoSize <= size)
+				videoSize = ratioStretchSize(videoSize, size)
+			end
+			
 			pCanvasVideo.setRepeatX(1)
 			pCanvasVideo.setRepeatY(1)
-			pCanvasVideo.setPosition(position + (size - pVideo.getSize()) / 2)
-			pCanvasVideo.setSize(pVideo.getSize())
+			pCanvasVideo.setPosition(position + (size - videoSize) / 2)
+			pCanvasVideo.setSize(videoSize)
 			
 		case RepeatMode.stretchRatio
 			var Point videoSize = pVideo.getSize()
@@ -415,6 +440,23 @@ class DisplayVideo extends Widget
 		end
 	end
 	
+	/**
+	 * \brief Ratio stretch size.
+	 * \version 1.36
+	 */
+	func Point ratioStretchSize(Point size, Point targetSize)
+		if size > Point.new()
+			var int stretched = size.getY() * targetSize.getX() / size.getX()
+			if stretched <= targetSize.getY()
+				return Point.new(targetSize.getX(), stretched)
+				
+			else
+				stretched = size.getX() * targetSize.getY() / size.getY()
+				return Point.new(stretched, targetSize.getY())
+			end
+		end
+		return targetSize
+	end
 	
 	
 	/** \brief Size changed. */

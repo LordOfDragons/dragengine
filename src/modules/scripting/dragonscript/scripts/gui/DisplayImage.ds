@@ -22,9 +22,7 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Gui
-
 pin Dragengine.Gui.Events
 pin Dragengine.Scenery
 
@@ -37,7 +35,7 @@ class DisplayImage extends Widget
 	var RepeatMode pRepeatMode
 	var Image pImage
 	var bool pProtectImageColorTransform
-	
+	var bool pStretchIfSmaller
 	
 	
 	/** \brief Create display image widget. */
@@ -68,7 +66,6 @@ class DisplayImage extends Widget
 	func new(Image image, RepeatMode repeatMode, String designerSelector) this(image, repeatMode)
 		setDesignerSelector(designerSelector)
 	end
-	
 	
 	
 	/** \brief Image to display or \em null if not set. */
@@ -152,6 +149,29 @@ class DisplayImage extends Widget
 		pProtectImageColorTransform = protect
 	end
 	
+	/**
+	 * \brief Ratio stretch image if smaller than widget size.
+	 * \version 1.36
+	 * 
+	 * Applies only the \ref RepeatMode#once and \ref RepeatMode#center.
+	 */
+	func bool getStretchIfSmaller()
+		return pStretchIfSmaller
+	end
+	
+	/**
+	 * \brief Set to ratio stretch image if smaller than widget size.
+	 * \version 1.36
+	 * 
+	 * Applies only the \ref RepeatMode#once and \ref RepeatMode#center.
+	 */
+	func void setStretchIfSmaller(bool stretch)
+		if stretch == pStretchIfSmaller
+			return
+		end
+		pStretchIfSmaller = stretch
+		updateCanvasImage()
+	end
 	
 	
 	/** \brief Minimal size of widget. */
@@ -166,12 +186,10 @@ class DisplayImage extends Widget
 	end
 	
 	
-	
 	/** \brief Image canvas. */
 	protected func CanvasImage getCanvasImage()
 		return pCanvasImage
 	end
-	
 	
 	
 	/**
@@ -189,7 +207,6 @@ class DisplayImage extends Widget
 	end
 	
 	
-	
 	/** Update canvas image. */
 	func void updateCanvasImage()
 		if pImage == null
@@ -202,10 +219,15 @@ class DisplayImage extends Widget
 		
 		select pRepeatMode
 		case RepeatMode.once
+			var Point imageSize = pImage.getSize()
+			if pStretchIfSmaller and not (imageSize <= size)
+				imageSize = ratioStretchSize(imageSize, size)
+			end
+			
 			pCanvasImage.setRepeatX(1)
 			pCanvasImage.setRepeatY(1)
 			pCanvasImage.setPosition(position)
-			pCanvasImage.setSize(pImage.getSize())
+			pCanvasImage.setSize(imageSize)
 			
 		case RepeatMode.stretch
 			pCanvasImage.setRepeatX(1)
@@ -242,25 +264,18 @@ class DisplayImage extends Widget
 			pCanvasImage.setSize(Point.new(imageWidth * repeatX, imageHeight * repeatY))
 			
 		case RepeatMode.center
-			pCanvasImage.setRepeatX(1)
-			pCanvasImage.setRepeatY(1)
-			pCanvasImage.setPosition(position + (size - pImage.getSize()) / 2)
-			pCanvasImage.setSize(pImage.getSize())
-			
-		case RepeatMode.stretchRatio
 			var Point imageSize = pImage.getSize()
-			var Point newSize = size
-			if imageSize > Point.new()
-				var int stretched = imageSize.getY() * size.getX() / imageSize.getX()
-				if stretched <= size.getY()
-					newSize = Point.new(size.getX(), stretched)
-					
-				else
-					stretched = imageSize.getX() * size.getY() / imageSize.getY()
-					newSize = Point.new(stretched, size.getY())
-				end
+			if pStretchIfSmaller and not (imageSize <= size)
+				imageSize = ratioStretchSize(imageSize, size)
 			end
 			
+			pCanvasImage.setRepeatX(1)
+			pCanvasImage.setRepeatY(1)
+			pCanvasImage.setPosition(position + (size - imageSize) / 2)
+			pCanvasImage.setSize(imageSize)
+			
+		case RepeatMode.stretchRatio
+			var Point newSize = ratioStretchSize(pImage.getSize(), size)
 			pCanvasImage.setRepeatX(1)
 			pCanvasImage.setRepeatY(1)
 			pCanvasImage.setPosition(position + (size - newSize) / 2)
@@ -268,6 +283,23 @@ class DisplayImage extends Widget
 		end
 	end
 	
+	/**
+	 * \brief Ratio stretch size.
+	 * \version 1.36
+	 */
+	func Point ratioStretchSize(Point size, Point targetSize)
+		if size > Point.new()
+			var int stretched = size.getY() * targetSize.getX() / size.getX()
+			if stretched <= targetSize.getY()
+				return Point.new(targetSize.getX(), stretched)
+				
+			else
+				stretched = size.getX() * targetSize.getY() / size.getY()
+				return Point.new(stretched, targetSize.getY())
+			end
+		end
+		return targetSize
+	end
 	
 	
 	/** \brief Size changed. */
