@@ -92,18 +92,19 @@ class OBJECT_OT_DEToolSpreadAnimation(bpy.types.Operator):
 				tgroups = ash.groups(target)
 				if bone.name in tgroups:
 					tgroup = tgroups[bone.name]
-					delgroups = [x for x in target.fcurves if x.group == tgroup]
+					delgroups = [x for x in ash.fcurves(target) if x.group == tgroup]
 					for delgroup in delgroups:
-						target.fcurves.remove(delgroup)
+						ash.fcurves(target).remove(delgroup)
 			
 			# create copy of all fcurves in all targets
-			fcurves = [x for x in action.fcurves if x.group == group]
+			fcurves = [x for x in ash.fcurves(action) if x.group == group]
 			
 			for target in targets:
 				#print('- copy to action: {}'.format(target.name))
 				
 				for fcurve in fcurves:
-					tfcurve = target.fcurves.new(fcurve.data_path, index=fcurve.array_index, action_group=bone.name)
+					tfcurve = ash.fcurves(target).new(fcurve.data_path, index=fcurve.array_index)
+					tfcurve.group = ash.ensure_group(target, bone.name)
 					
 					tfcurve.auto_smoothing = fcurve.auto_smoothing
 					tfcurve.color = fcurve.color
