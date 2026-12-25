@@ -348,6 +348,19 @@ class ECBehaviorTwoStateAnimated extends DefaultECBehavior
 				if value != null
 					var AnimatorController c = pInstance.getControllerNamed(value cast String)
 					if c != null
+						value = parameters.getAt("controller.range.lower", null)
+						var Object value2 = parameters.getAt("controller.range.upper", null)
+						if value != null or value2 != null
+							c.setRange(\
+								value != null if (value cast String).toFloat() else c.getLower(),\
+								value2 != null if (value2 cast String).toFloat() else c.getUpper())
+						end
+						
+						value = parameters.getAt("controller.frozen", null)
+						if value != null
+							c.setFrozen((value.equals("true")))
+						end
+						
 						value = parameters.getAt("controller.value", null)
 						if value != null
 							c.setValue(getValue(context, value))
@@ -536,6 +549,11 @@ class ECBehaviorTwoStateAnimated extends DefaultECBehavior
 					value = parameters.getAt(prefix + "controller.value.atUpper", null)
 					if value != null
 						result &= c.isAtUpper() == value.equals("true")
+					end
+					
+					value = parameters.getAt(prefix + "controller.frozen", null)
+					if value != null
+						result &= c.getFrozen() == value.equals("true")
 					end
 				end
 				
