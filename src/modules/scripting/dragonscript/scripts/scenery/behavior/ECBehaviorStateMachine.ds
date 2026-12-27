@@ -239,7 +239,7 @@ class ECBehaviorStateMachine extends DefaultECBehavior
 	
 	/** \brief Behavior instance. */
 	class Instance extends DefaultECBehaviorInstance implements BehaviorPostInit
-		private class SMASelf implements SMAction
+		private class SMACSelf implements SMAction, SMCondition
 			var Instance pInstance
 			
 			func new(Instance instance)
@@ -263,110 +263,13 @@ class ECBehaviorStateMachine extends DefaultECBehavior
 					c.setLogStateChanges(t.has("stateChanges"))
 				end
 			end
-		end
-		
-		private class BTASet implements BTAction
-			var Instance pInstance
 			
-			func new(Instance instance)
-				pInstance = instance
-			end
-			
-			func BTResult runAction(BTContext context, Dictionary parameters)
-				var Object value
-				
-				if parameters.has("reset")
-					pInstance.getContext().reset()
-				end
-				
-				value = parameters.getAt("state", null)
-				if value != null
-					var SMState state = pInstance.getStateMachine().getStateAt(value cast String)
-					if state == null
-						return BTResult.failure
-					end
-					pInstance.getContext().setCurrentState(state)
-				end
-				
-				return BTResult.success
-			end
-		end
-		
-		private class BTAEvent implements BTAction
-			var Instance pInstance
-			
-			func new(Instance instance)
-				pInstance = instance
-			end
-			
-			func BTResult runAction(BTContext context, Dictionary parameters)
-				pInstance.runEvent(parameters.getAt("id") cast String)
-				return BTResult.success
-			end
-		end
-		
-		private class BTACheck implements BTAction, BTCondition
-			var Instance pInstance
-			var String pPrefix
-			
-			func new(Instance instance, String prefix)
-				pInstance = instance
-				pPrefix = prefix
-			end
-			
-			func BTResult runAction(BTContext context, Dictionary parameters)
-				return check("", parameters) if BTResult.success\
-					else (parameters.has("wait") if BTResult.running else BTResult.failure)
-			end
-			
-			func bool evaluateCondition(BTContext context, Dictionary parameters)
-				return check(pPrefix, parameters)
-			end
-			
-			func bool check(String prefix, Dictionary parameters)
-				var SMState state = pInstance.getContext().getCurrentState()
-				var String stateid = state.getID()
+			func bool evaluateCondition(SMContext context, Dictionary parameters)
 				var bool result = true
-				var Object value
 				
-				value = parameters.getAt(prefix + "state", null)
+				var Object value = parameters.getAt("self.true", null)
 				if value != null
-					result &= stateid.equals(value cast String)
-				end
-				
-				value = parameters.getAt(prefix + "state.not", null)
-				if value != null
-					result &= not stateid.equals(value cast String)
-				end
-				
-				value = parameters.getAt(prefix + "state.starts", null)
-				if value != null
-					result &= stateid.startsWith(value cast String)
-				end
-				
-				value = parameters.getAt(prefix + "state.starts.not", null)
-				if value != null
-					result &= not stateid.startsWith(value cast String)
-				end
-				
-				value = parameters.getAt(prefix + "state.ends", null)
-				if value != null
-					result &= stateid.endsWith(value cast String)
-				end
-				
-				value = parameters.getAt(prefix + "state.ends.not", null)
-				if value != null
-					result &= not stateid.endsWith(value cast String)
-				end
-				
-				value = parameters.getAt(prefix + "state.contains", null)
-				if value != null
-					result &= stateid.findString(value cast String) != -1
-				end
-				
-				value = parameters.getAt(prefix + "state.contains.not", null)
-				if value != null
-					result &= stateid.findString(value cast String) == -1
+					result = (value cast String).trimBoth().equals("true")
 				end
 				
 				return result
@@ -831,12 +734,14 @@ class ECBehaviorStateMachine extends DefaultECBehavior
 			end
 			
 			var SMACGameWorld smacGameWorld = SMACGameWorld.new(this)
-			pContext.setAction("self", SMASelf.new(this))
+			var SMACSelf smacSelf = SMACSelf.new(this)
+			pContext.setAction("self", smacSelf)
 			pContext.setAction("element.set", SMAElementSet.new(this))
 			pContext.setAction("element.update", SMAElementUpdate.new(this))
 			pContext.setAction("eventElement.update", SMAEventElementUpdate.new(this))
 			pContext.setAction("gameWorld", smacGameWorld)
 			
+			pContext.setCondition("self", smacSelf)
 			pContext.setCondition("element.check", SMCElementCheck.new(this))
 			pContext.setCondition("eventElement.check", SMCEventElementCheck.new(this))
 			pContext.setCondition("gameWorld", smacGameWorld)

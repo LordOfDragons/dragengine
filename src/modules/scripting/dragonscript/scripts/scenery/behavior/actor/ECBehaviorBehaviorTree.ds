@@ -309,7 +309,7 @@ class ECBehaviorBehaviorTree extends DefaultECBehavior
 	
 	/** \brief Behavior instance. */
 	class Instance extends DefaultECBehaviorInstance
-		private class BTASelf implements BTAction
+		private class BTACSelf implements BTAction, BTCondition
 			var Instance pInstance
 			
 			func new(Instance instance)
@@ -331,6 +331,17 @@ class ECBehaviorBehaviorTree extends DefaultECBehavior
 				end
 				
 				return BTResult.success
+			end
+			
+			func bool evaluateCondition(BTContext context, Dictionary parameters)
+				var bool result = true
+				
+				var Object value = parameters.getAt("self.true", null)
+				if value != null
+					result = (value cast String).trimBoth().equals("true")
+				end
+				
+				return result
 			end
 		end
 		
@@ -580,11 +591,13 @@ class ECBehaviorBehaviorTree extends DefaultECBehavior
 			pContext.setConsole(BehaviorElementClass.sharedFactoryHelper.defaultConsole())
 			
 			var BTACGameWorld btacGameWorld = BTACGameWorld.new(this)
-			pContext.setAction("self", BTASelf.new(this))
+			var BTACSelf btacSelf = BTACSelf.new(this)
+			pContext.setAction("self", btacSelf)
 			pContext.setAction("element.set", BTACElementSet.new(this))
 			pContext.setAction("element.update", BTACElementUpdate.new(this))
 			pContext.setAction("gameWorld", btacGameWorld)
 			
+			pContext.setCondition("self", btacSelf)
 			pContext.setCondition("element.check", BTACElementCheck.new(this))
 			pContext.setCondition("gameWorld", btacGameWorld)
 			

@@ -57,7 +57,7 @@ pin Dragengine.BehaviorTreeSystem
  */
 class GABehaviorStateMachine extends DefaultGABehavior
 	/** \brief Action "self". */
-	private class SMASelf implements SMAction
+	private class SMACSelf implements SMAction, SMCondition
 		var GABehaviorStateMachine pInstance
 		
 		func new(GABehaviorStateMachine instance)
@@ -80,6 +80,17 @@ class GABehaviorStateMachine extends DefaultGABehavior
 				c.setLogTransitions(t.has("transitions"))
 				c.setLogStateChanges(t.has("stateChanges"))
 			end
+		end
+		
+		func bool evaluateCondition(SMContext context, Dictionary parameters)
+			var bool result = true
+			
+			var Object value = parameters.getAt("self.true", null)
+			if value != null
+				result = (value cast String).trimBoth().equals("true")
+			end
+			
+			return result
 		end
 	end
 	
@@ -1053,7 +1064,9 @@ class GABehaviorStateMachine extends DefaultGABehavior
 			pContext.setCondition(basesm.pPrefix + "check", BTSMCheck.new(basesm, basesm.pPrefix))
 		end
 		
-		pContext.setAction("self", SMASelf.new(this))
+		var SMACSelf smacSelf = SMACSelf.new(this)
+		pContext.setAction("self", smacSelf)
+		pContext.setCondition("self", smacSelf)
 		
 		pContext.setAction("engine.update", SMAEngineUpdate.new(this))
 		pContext.setCondition("engine.check", SMCEngineCheck.new(this))
