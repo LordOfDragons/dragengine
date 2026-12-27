@@ -92,7 +92,7 @@ class ECBehaviorParameterTree extends DefaultECBehavior
 				var Object pval
 				
 				if ptree != null
-					pval = ptree.getAt(parameters.getAt(prefix + "path") cast String, null)
+					pval = ptree.getChainedValue((parameters.getAt(prefix + "path") cast String).split(";"), null)
 				end
 				if pval == null
 					pval = ""
@@ -181,7 +181,7 @@ class ECBehaviorParameterTree extends DefaultECBehavior
 				
 				var Array parts = parameters.split(",")
 				
-				var Object value = ptree.getAt(parts.getAt(0) cast String, null)
+				var Object value = ptree.getChainedValue((parts.getAt(0) cast String).split(";"), null)
 				if value == null and parts.getCount() > 1
 					value = parts.getAt(1)
 				end

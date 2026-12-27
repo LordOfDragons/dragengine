@@ -31,8 +31,9 @@ pin Dragengine.Utils
  * 
  * Rule has this format:
  * \code
- * {app.setting:<value-path>}
- * {app.setting:<value-path>,<default-value>}
+ * {app.setting:<setting-path>}
+ * {app.setting:<setting-path>,<default-value>}
+ * {app.setting:<setting-path1>;<setting-path2>...,<default-value>}
  * \endcode
  */
 class BTSMTRAppSetting implements TagResolverRule
@@ -41,10 +42,14 @@ class BTSMTRAppSetting implements TagResolverRule
 	
 	func String resolveTag(String parameters, Object context)
 		var Array parts = parameters.split(",")
-		var Object value = BaseGameApp.getApp().getSettings().getAt(parts.getAt(0) cast String, null)
+		
+		var Object value = BaseGameApp.getApp().getSettings().\
+			getChainedValue((parts.getAt(0) cast String).split(";"), null)
+		
 		if value == null and parts.getCount() > 1
 			value = parts.getAt(1)
 		end
+		
 		return value != null if value.toString() else ""
 	end
 end

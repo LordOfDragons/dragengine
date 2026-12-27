@@ -22,9 +22,7 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Utils
-
 pin Dragengine.Gui
 pin Dragengine.Scenery
 
@@ -44,7 +42,6 @@ pin Dragengine.Scenery
  */
 class ParameterTree
 	var Dictionary pParameters
-	
 	
 	
 	/** \brief Create parameter tree. */
@@ -74,7 +71,6 @@ class ParameterTree
 			end
 		end)
 	end
-	
 	
 	
 	/** \brief Count of parameters. */
@@ -168,7 +164,6 @@ class ParameterTree
 	func void forEach(Block ablock)
 		pParameters.forEach(ablock)
 	end
-	
 	
 	
 	/** \brief Value of parameter or default value if absent. */
@@ -316,6 +311,40 @@ class ParameterTree
 		pParameters.setAt(path, value)
 	end
 	
+	
+	/**
+	 * \brief Get chained value from parameter tree or null if path or key is missing.
+	 * \version 1.36
+	 * 
+	 * Path is resolved component wise starting with the parameter tree root. Each path element
+	 * is resolved using the last found path object. Each object along the chain
+	 * (except the last one) has to be a \ref ParameterTree, \ref Dictionary or \ref Array.
+	 * For \ref Array the path element has to be a valid integer index.
+	 */
+	func Object getChainedValue(Array path, Object defaultValue)
+		if path.getCount() == 0
+			return defaultValue
+		end
+		
+		return path.inject(pParameters, block Object container, String key
+			if container != null
+				if container castable ParameterTree
+					return (container cast ParameterTree).getAt(key, null)
+					
+				elif container castable Dictionary
+					return (container cast Dictionary).getAt(key, null)
+					
+				elif container castable Array
+					var int index = (key cast String).toInt()
+					var Array arr = container cast Array
+					if index >= 0 and index < arr.getCount()
+						return arr.getAt(index)
+					end
+				end
+			end
+			return defaultValue
+		end)
+	end
 	
 	
 	/** \brief Print parameters to console. */

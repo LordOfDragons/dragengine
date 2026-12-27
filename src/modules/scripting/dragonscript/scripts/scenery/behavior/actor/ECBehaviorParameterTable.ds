@@ -94,16 +94,23 @@ class ECBehaviorParameterTable extends DefaultECBehavior
 			
 			func BTResult runActionShared(Object context, Dictionary parameters)
 				var String name = parameters.getAt("name") cast String
-				var Object value
-				
-				value = parameters.getAt("value", null)
+				runInt(context, name, parameters)
+				runFloat(context, name, parameters)
+				runBool(context, name, parameters)
+				runString(context, name, parameters)
+				return BTResult.success
+			end
+			
+			func void runInt(Object context, String name, Dictionary parameters)
+				var Object value = parameters.getAt("value", null)
 				if value != null
 					pInstance.setParameterValue(name, (value cast String).toInt())
 				end
 				
 				value = parameters.getAt("value.parameter", null)
 				if value != null
-					pInstance.setParameterValue(name, pInstance.getParameterValue(value cast String, 0))
+					pInstance.setParameterValue(name,\
+						pInstance.getParameterValue(value cast String, 0))
 				end
 				
 				value = parameters.getAt("value.increment", null)
@@ -183,11 +190,176 @@ class ECBehaviorParameterTable extends DefaultECBehavior
 				value = parameters.getAt("value.swap", null)
 				if value != null
 					var int v = pInstance.getParameterValue(name, 0)
-					pInstance.setParameterValue(name, pInstance.getParameterValue(value cast String, 0))
+					pInstance.setParameterValue(name,\
+						pInstance.getParameterValue(value cast String, 0))
 					pInstance.setParameterValue(value cast String, v)
 				end
+			end
+			
+			func void runFloat(Object context, String name, Dictionary parameters)
+				var Object value = parameters.getAt("float", null)
+				if value != null
+					pInstance.setParameterValue(name, (value cast String).toFloat())
+				end
 				
-				return BTResult.success
+				value = parameters.getAt("float.parameter", null)
+				if value != null
+					pInstance.setParameterValue(name,\
+						pInstance.getParameterValue(value cast String, 0.0))
+				end
+				
+				value = parameters.getAt("float.increment", null)
+				if value != null
+					pInstance.setParameterValue(name, pInstance.getParameterValue(name, 0.0)\
+						+ (value cast String).toFloat())
+				end
+				
+				value = parameters.getAt("float.increment.parameter", null)
+				if value != null
+					pInstance.setParameterValue(name, pInstance.getParameterValue(name, 0.0)\
+						+ pInstance.getParameterValue(value cast String, 0.0))
+				end
+				
+				value = parameters.getAt("float.decrement", null)
+				if value != null
+					pInstance.setParameterValue(name, pInstance.getParameterValue(name, 0.0)\
+						- (value cast String).toFloat())
+				end
+				
+				value = parameters.getAt("float.decrement.parameter", null)
+				if value != null
+					pInstance.setParameterValue(name, pInstance.getParameterValue(name, 0.0)\
+						- pInstance.getParameterValue(value cast String, 0.0))
+				end
+				
+				value = parameters.getAt("float.multiply", null)
+				if value != null
+					pInstance.setParameterValue(name, pInstance.getParameterValue(name, 0.0)\
+						* (value cast String).toFloat())
+				end
+				
+				value = parameters.getAt("float.multiply.parameter", null)
+				if value != null
+					pInstance.setParameterValue(name, pInstance.getParameterValue(name, 0.0)\
+						* pInstance.getParameterValue(value cast String, 0.0))
+				end
+				
+				value = parameters.getAt("float.divide", null)
+				if value != null
+					pInstance.setParameterValue(name, pInstance.getParameterValue(name, 0.0)\
+						/ (value cast String).toFloat())
+				end
+				
+				value = parameters.getAt("float.divide.parameter", null)
+				if value != null
+					pInstance.setParameterValue(name, pInstance.getParameterValue(name, 0.0)\
+						/ pInstance.getParameterValue(value cast String, 0.0))
+				end
+				
+				value = parameters.getAt("float.minimum", null)
+				if value != null
+					pInstance.setParameterValue(name, DEMath.min(\
+						pInstance.getParameterValue(name, 0.0), (value cast String).toFloat()))
+				end
+				
+				value = parameters.getAt("float.minimum.parameter", null)
+				if value != null
+					pInstance.setParameterValue(name, DEMath.min(\
+						pInstance.getParameterValue(name, 0.0),\
+						pInstance.getParameterValue(value cast String, 0.0)))
+				end
+				
+				value = parameters.getAt("float.maximum", null)
+				if value != null
+					pInstance.setParameterValue(name, DEMath.max(\
+						pInstance.getParameterValue(name, 0.0), (value cast String).toFloat()))
+				end
+				
+				value = parameters.getAt("float.maximum.parameter", null)
+				if value != null
+					pInstance.setParameterValue(name, DEMath.max(\
+						pInstance.getParameterValue(name, 0.0),\
+						pInstance.getParameterValue(value cast String, 0.0)))
+				end
+				
+				value = parameters.getAt("float.swap", null)
+				if value != null
+					var float v = pInstance.getParameterValue(name, 0.0)
+					pInstance.setParameterValue(name,\
+						pInstance.getParameterValue(value cast String, 0.0))
+					pInstance.setParameterValue(value cast String, v)
+				end
+			end
+			
+			func void runBool(Object context, String name, Dictionary parameters)
+				var Object value = parameters.getAt("bool", null)
+				if value != null
+					pInstance.setParameterValue(name,\
+						value.equals("true") or value.equals("yes") or value.equals("1"))
+				end
+				
+				value = parameters.getAt("bool.parameter", null)
+				if value != null
+					pInstance.setParameterValue(name,\
+						pInstance.getParameterValue(value cast String, false))
+				end
+				
+				value = parameters.getAt("bool.and", null)
+				if value != null
+					pInstance.setParameterValue(name, pInstance.getParameterValue(name, false)\
+						and (value.equals("true") or value.equals("yes") or value.equals("1")))
+				end
+				
+				value = parameters.getAt("bool.and.parameter", null)
+				if value != null
+					pInstance.setParameterValue(name, pInstance.getParameterValue(name, false)\
+						and pInstance.getParameterValue(value cast String, false))
+				end
+				
+				value = parameters.getAt("bool.or", null)
+				if value != null
+					pInstance.setParameterValue(name, pInstance.getParameterValue(name, false)\
+						or (value.equals("true") or value.equals("yes") or value.equals("1")))
+				end
+				
+				value = parameters.getAt("bool.or.parameter", null)
+				if value != null
+					pInstance.setParameterValue(name, pInstance.getParameterValue(name, false)\
+						or pInstance.getParameterValue(value cast String, false))
+				end
+				
+				if parameters.has("bool.toggle")
+					pInstance.setParameterValue(name, not pInstance.getParameterValue(name, false))
+				end
+				
+				value = parameters.getAt("bool.swap", null)
+				if value != null
+					var bool v = pInstance.getParameterValue(name, false)
+					pInstance.setParameterValue(name,\
+						pInstance.getParameterValue(value cast String, false))
+					pInstance.setParameterValue(value cast String, v)
+				end
+			end
+			
+			func void runString(Object context, String name, Dictionary parameters)
+				var Object value = parameters.getAt("string", null)
+				if value != null
+					pInstance.setParameterValue(name, value cast String)
+				end
+				
+				value = parameters.getAt("string.parameter", null)
+				if value != null
+					pInstance.setParameterValue(name,\
+						pInstance.getParameterValue(value cast String, ""))
+				end
+				
+				value = parameters.getAt("string.swap", null)
+				if value != null
+					var String v = pInstance.getParameterValue(name, "")
+					pInstance.setParameterValue(name,\
+						pInstance.getParameterValue(value cast String, ""))
+					pInstance.setParameterValue(value cast String, v)
+				end
 			end
 		end
 		
@@ -204,6 +376,15 @@ class ECBehaviorParameterTable extends DefaultECBehavior
 			
 			func bool evaluateConditionShared(String prefix, Object context, Dictionary parameters)
 				var String name = parameters.getAt(prefix + "name") cast String
+				var bool result = true
+				result &= evaluateInt(prefix, context, name, parameters)
+				result &= evaluateFloat(prefix, context, name, parameters)
+				result &= evaluateBool(prefix, context, name, parameters)
+				result &= evaluateString(prefix, context, name, parameters)
+				return result
+			end
+			
+			func bool evaluateInt(String prefix, Object context, String name, Dictionary parameters)
 				var int pval = pInstance.getParameterValue(name, 0)
 				var bool result = true
 				var Object value
@@ -266,6 +447,130 @@ class ECBehaviorParameterTable extends DefaultECBehavior
 				value = parameters.getAt(prefix + "value.greaterOrEqual.parameter", null)
 				if value != null
 					result &= pval >= pInstance.getParameterValue(value cast String, 0)
+				end
+				
+				return result
+			end
+			
+			func bool evaluateFloat(String prefix, Object context, String name, Dictionary parameters)
+				var float pval = pInstance.getParameterValue(name, 0.0)
+				var bool result = true
+				var Object value
+				
+				value = parameters.getAt(prefix + "float", null)
+				if value != null
+					result &= pval == (value cast String).toFloat()
+				end
+				
+				value = parameters.getAt(prefix + "float.parameter", null)
+				if value != null
+					result &= pval == pInstance.getParameterValue(value cast String, 0.0)
+				end
+				
+				value = parameters.getAt(prefix + "float.not", null)
+				if value != null
+					result &= pval != (value cast String).toFloat()
+				end
+				
+				value = parameters.getAt(prefix + "float.not.parameter", null)
+				if value != null
+					result &= pval != pInstance.getParameterValue(value cast String, 0.0)
+				end
+				
+				value = parameters.getAt(prefix + "float.less", null)
+				if value != null
+					result &= pval < (value cast String).toFloat()
+				end
+				
+				value = parameters.getAt(prefix + "float.less.parameter", null)
+				if value != null
+					result &= pval < pInstance.getParameterValue(value cast String, 0.0)
+				end
+				
+				value = parameters.getAt(prefix + "float.lessOrEqual", null)
+				if value != null
+					result &= pval <= (value cast String).toFloat()
+				end
+				
+				value = parameters.getAt(prefix + "float.lessOrEqual.parameter", null)
+				if value != null
+					result &= pval <= pInstance.getParameterValue(value cast String, 0.0)
+				end
+				
+				value = parameters.getAt(prefix + "float.greater", null)
+				if value != null
+					result &= pval > (value cast String).toFloat()
+				end
+				
+				value = parameters.getAt(prefix + "float.greater.parameter", null)
+				if value != null
+					result &= pval > pInstance.getParameterValue(value cast String, 0.0)
+				end
+				
+				value = parameters.getAt(prefix + "float.greaterOrEqual", null)
+				if value != null
+					result &= pval >= (value cast String).toFloat()
+				end
+				
+				value = parameters.getAt(prefix + "float.greaterOrEqual.parameter", null)
+				if value != null
+					result &= pval >= pInstance.getParameterValue(value cast String, 0.0)
+				end
+				
+				return result
+			end
+			
+			func bool evaluateBool(String prefix, Object context, String name, Dictionary parameters)
+				var bool pval = pInstance.getParameterValue(name, false)
+				var bool result = true
+				var Object value
+				
+				value = parameters.getAt(prefix + "bool", null)
+				if value != null
+					result &= pval == (value.equals("true") or value.equals("yes") or value.equals("1"))
+				end
+				
+				value = parameters.getAt(prefix + "bool.parameter", null)
+				if value != null
+					result &= pval == pInstance.getParameterValue(value cast String, false)
+				end
+				
+				value = parameters.getAt(prefix + "bool.not", null)
+				if value != null
+					result &= pval != (value.equals("true") or value.equals("yes") or value.equals("1"))
+				end
+				
+				value = parameters.getAt(prefix + "bool.not.parameter", null)
+				if value != null
+					result &= pval != pInstance.getParameterValue(value cast String, false)
+				end
+				
+				return result
+			end
+			
+			func bool evaluateString(String prefix, Object context, String name, Dictionary parameters)
+				var String pval = pInstance.getParameterValue(name, "")
+				var bool result = true
+				var Object value
+				
+				value = parameters.getAt(prefix + "string", null)
+				if value != null
+					result &= pval == (value cast String)
+				end
+				
+				value = parameters.getAt(prefix + "string.parameter", null)
+				if value != null
+					result &= pval == pInstance.getParameterValue(value cast String, "")
+				end
+				
+				value = parameters.getAt(prefix + "string.not", null)
+				if value != null
+					result &= pval != (value cast String)
+				end
+				
+				value = parameters.getAt(prefix + "string.not.parameter", null)
+				if value != null
+					result &= pval != pInstance.getParameterValue(value cast String, "")
 				end
 				
 				return result

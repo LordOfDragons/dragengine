@@ -22,9 +22,7 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine
-
 pin Dragengine.LoadSave
 
 
@@ -39,26 +37,20 @@ pin Dragengine.LoadSave
  * retrieve it later on as boolean value the values "1", "true" and "yes" will be
  * converted to true with all other string values converted to false.
  * 
- * Values are cleared by setting them to \em null.
+ * Values are cleared by setting them to null.
  */
 class ParameterTableEntry
-	/** \brief Parameter name. */
 	var String pName
-	
-	/** \brief Value or \em null if not set. */
 	var Object pValue
-	
 	
 	
 	/** \brief Create parameter table entry. */
 	func new(String name)
 		if name.empty()
-			throw EInvalidParam.new()
+			throw ENullPointer.new()
 		end
-		
 		pName = name
 	end
-	
 	
 	
 	/** \brief Name. */
@@ -67,58 +59,51 @@ class ParameterTableEntry
 	end
 	
 	
-	
 	/** \brief Boolean value or default value if parameter is not set. */
 	func bool getValue(bool defaultValue)
-		if pValue != null
-			if pValue castable Persistable
-				return false
-				
-			elif pValue castable String
-				return pValue.equals("1") or pValue.equals("true") or pValue.equals("yes")
-				
-			else
-				return pValue cast bool
-			end
+		if pValue == null
+			return defaultValue
+			
+		elif pValue castable Persistable
+			return false
+			
+		elif pValue castable String
+			return pValue.equals("1") or pValue.equals("true") or pValue.equals("yes")
 			
 		else
-			return defaultValue
+			return pValue cast bool
 		end
 	end
 	
 	/** \brief Integer value or default value if parameter is not set. */
 	func int getValue(int defaultValue)
-		if pValue != null
-			if pValue castable Persistable
-				return 0
-				
-			elif pValue castable String
-				return (pValue cast String).toInt()
-				
-			else
-				return pValue cast int
-			end
+		if pValue == null
+			return defaultValue
+			
+		elif pValue castable Persistable
+			return 0
+			
+		elif pValue castable String
+			return (pValue cast String).toInt()
 			
 		else
-			return defaultValue
+			return pValue cast int
 		end
 	end
 	
 	/** \brief FLoating point value or default value if parameter is not set. */
 	func float getValue(float defaultValue)
-		if pValue != null
-			if pValue castable Persistable
-				return 0.0
-				
-			elif pValue castable String
-				return (pValue cast String).toFloat()
-				
-			else
-				return pValue cast float
-			end
+		if pValue == null
+			return defaultValue
+			
+		elif pValue castable Persistable
+			return 0
+			
+		elif pValue castable String
+			return (pValue cast String).toFloat()
 			
 		else
-			return defaultValue
+			return pValue cast float
 		end
 	end
 	
@@ -152,48 +137,73 @@ class ParameterTableEntry
 		return pValue
 	end
 	
-	/** \brief Value is \em null. */
+	/** \brief Value is null. */
 	func bool isNull()
 		return pValue == null
 	end
 	
-	/** \brief Value is not \em null. */
+	/** \brief Value is not null. */
 	func bool isNotNull()
 		return pValue != null
 	end
 	
 	
-	
-	/** \brief Set value or \em null if not set. */
+	/** \brief Set value or null if not set. */
 	func void setValue(bool value)
 		pValue = value
 	end
 	
-	/** \brief Set value or \em null if not set. */
+	/** \brief Set value or null if not set. */
 	func void setValue(int value)
 		pValue = value
 	end
 	
-	/** \brief Set value or \em null if not set. */
+	/** \brief Set value or null if not set. */
 	func void setValue(float value)
 		pValue = value
 	end
 	
-	/** \brief Set value or \em null if not set. */
+	/** \brief Set value or null if not set. */
 	func void setValue(String value)
 		pValue = value
 	end
 	
-	/** \brief Set value or \em null if not set. */
+	/** \brief Set value or null if not set. */
 	func void setValue(Persistable value)
 		pValue = value
 	end
 	
-	/** \brief Clear value setting it to \em null. */
+	/** \brief Clear value setting it to null. */
 	func void clearValue()
 		pValue = null
 	end
 	
+	/**
+	 * \brief Set value from object.
+	 * \version 1.36
+	 * \throws EInvalidParam Object is not null and not castable to \ref bool, \ref int,
+	 *                       \ref float, \ref String nor \ref Persistable.
+	 */
+	func void setValueObject(Object value)
+		if value == null
+			pValue = null
+			
+		elif value castable bool or value castable int or value castable float\
+		or value castable String or value castable Persistable
+			pValue = value
+			
+		else
+			throw EInvalidParam.new()
+		end
+	end
+	
+	/**
+	 * \brief Set value from another table entry.
+	 * \version 1.36
+	 */
+	func void setValueFrom(ParameterTableEntry entry)
+		pValue = entry.pValue
+	end
 	
 	
 	/** \brief Read parameter table entry from file. */

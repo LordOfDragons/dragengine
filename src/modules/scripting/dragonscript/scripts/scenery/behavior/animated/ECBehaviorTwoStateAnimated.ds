@@ -561,6 +561,63 @@ class ECBehaviorTwoStateAnimated extends DefaultECBehavior
 			end
 		end
 		
+		/** Resolver rule "twoStateAnimated{(id)}". */
+		private class BTSMResolve implements TagResolverRule
+			var Instance pInstance
+			
+			func new(Instance instance)
+				pInstance = instance
+			end
+			
+			func String resolveTag(String parameters, Object context)
+				var Array parts = parameters.split(",")
+				var String type = parts.getAt(0) cast String
+				var AnimatorController controller
+				var Object value
+				
+				if type.equals("controller.value")
+					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
+					value = controller != null if controller.getValue() else 0
+					
+				elif type.equals("controller.value.relative")
+					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
+					value = controller != null if controller.getRelativeValue() else 0
+					
+				elif type.equals("controller.lower")
+					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
+					value = controller != null if controller.getLower() else 0
+					
+				elif type.equals("controller.upper")
+					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
+					value = controller != null if controller.getUpper() else 0
+					
+				elif type.equals("controller.range")
+					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
+					value = controller != null if (controller.getUpper() - controller.getLower()) else 0
+					
+				elif type.equals("controller.toUpper")
+					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
+					value = controller != null if (controller.getUpper() - controller.getValue()) else 0
+					
+				elif type.equals("controller.toUpper.relative")
+					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
+					value = controller != null if DEMath.linearStep(controller.getValue(),\
+						controller.getLower(), controller.getUpper(), 1, 0) else 0
+					
+				elif type.equals("controller.toLower")
+					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
+					value = controller != null if (controller.getValue() - controller.getLower()) else 0
+					
+				elif type.equals("controller.toLower.relative")
+					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
+					value = controller != null if DEMath.linearStep(controller.getValue(),\
+						controller.getLower(), controller.getUpper()) else 0
+				end
+				
+				return value != null if value.toString() else ""
+			end
+		end
+		
 		/** \brief Trigger listener to switch state. */
 		private class SwitchStateListener extends ECBehaviorTriggered.DefaultListener
 			var Instance pInstance
@@ -676,6 +733,7 @@ class ECBehaviorTwoStateAnimated extends DefaultECBehavior
 				pBTSMs.addAllAction(prefix, "set", BTASet.new(this))
 				pBTSMs.addAllAction(prefix, "update", BTAUpdate.new(this))
 				pBTSMs.addAllActionCondition(prefix, "check", BTACheck.new(this, prefix))
+				pBTSMs.addAllTagResolveRule("", prefix.substring(0, -1), BTSMResolve.new(this))
 				pBTSMs.dropBTContexts()
 			end
 			
