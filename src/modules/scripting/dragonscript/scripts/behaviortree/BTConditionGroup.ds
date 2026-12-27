@@ -30,7 +30,7 @@ pin Dragengine.Utils
  * \brief Behavior tree condition group.
  */
 class BTConditionGroup
-	var Array pConditions, pConditionGroups
+	var Array pConditions, pConditionGroups, pResolveParameters
 	var BTRule.ConditionMode pConditionMode
 	var Dictionary pParameters
 	
@@ -43,6 +43,7 @@ class BTConditionGroup
 		pConditionGroups = Array.new()
 		pConditionMode = BTRule.ConditionMode.allTrue
 		pParameters = Dictionary.new()
+		pResolveParameters = Array.new()
 	end
 	
 	
@@ -52,6 +53,35 @@ class BTConditionGroup
 	 */
 	func Dictionary getParameters()
 		return pParameters
+	end
+	
+	/**
+	 * \brief Parameters require resolving as \ref Array of \ref String.
+	 * \warning Do not change the content of the array as it is shared.
+	 * \version 1.36
+	 */
+	func Array getResolveParameters()
+		return pResolveParameters
+	end
+	
+	/**
+	 * \brief Resolve parameters as Dictionary of \ref String key and \ref String value.
+	 * \version 1.36
+	 * 
+	 * If no parameters require resolving, dictionary is returned unmodified. If parameters require
+	 * resolving, a copy of the dictionary with parameters require resolving modified is returned.
+	 */
+	func Dictionary resolveParameters(BTContext context)
+		if pResolveParameters.getCount() == 0
+			return pParameters
+		end
+		
+		var TagResolver resolver = context.getTagResolver()
+		var Dictionary parameters = Dictionary.new(pParameters)
+		pResolveParameters.forEach(block String each
+			parameters.setAt(each, resolver.resolveTags(pParameters.getAt(each, "") cast String, context))
+		end)
+		return parameters
 	end
 	
 	
@@ -154,11 +184,13 @@ class BTConditionGroup
 			return true
 		end
 		
+		var Dictionary parameters = resolveParameters(context)
+		
 		select pConditionMode
 		case BTRule.ConditionMode.allTrue
 			return pConditions.find(block String each
 				var BTCondition condition = context.getCondition(each)
-				return condition == null or not condition.evaluateCondition(context, pParameters)
+				return condition == null or not condition.evaluateCondition(context, parameters)
 			end) == null and pConditionGroups.find(block BTConditionGroup each
 				return not each.evaluateConditions(context)
 			end) == null
@@ -166,7 +198,7 @@ class BTConditionGroup
 		case BTRule.ConditionMode.anyTrue
 			return pConditions.find(block String each
 				var BTCondition condition = context.getCondition(each)
-				return condition != null and condition.evaluateCondition(context, pParameters)
+				return condition != null and condition.evaluateCondition(context, parameters)
 			end) != null or pConditionGroups.find(block BTConditionGroup each
 				return each.evaluateConditions(context)
 			end) != null
@@ -174,7 +206,7 @@ class BTConditionGroup
 		case BTRule.ConditionMode.anyFalse
 			return pConditions.find(block String each
 				var BTCondition condition = context.getCondition(each)
-				return condition == null or not condition.evaluateCondition(context, pParameters)
+				return condition == null or not condition.evaluateCondition(context, parameters)
 			end) != null or pConditionGroups.find(block BTConditionGroup each
 				return not each.evaluateConditions(context)
 			end) != null
@@ -182,7 +214,7 @@ class BTConditionGroup
 		case BTRule.ConditionMode.allFalse
 			return pConditions.find(block String each
 				var BTCondition condition = context.getCondition(each)
-				return condition != null and condition.evaluateCondition(context, pParameters)
+				return condition != null and condition.evaluateCondition(context, parameters)
 			end) == null and pConditionGroups.find(block BTConditionGroup each
 				return each.evaluateConditions(context)
 			end) == null

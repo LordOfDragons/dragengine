@@ -71,13 +71,9 @@ class ECBehaviorParameterTable extends DefaultECBehavior
 		end
 		
 		func ECBehavior addBehavior(BehaviorElementClass eclass, String id, Dictionary parameters)
-			if not id.empty()
-				throw EInvalidParam.new("id is not empty string")
-			end
+			assertIdEmpty(id)
 			var ECBehaviorParameterTable behavior = ECBehaviorParameterTable.new(eclass)
-			
 			getHelper().allBTSM(behavior.getBTSMs(), eclass, parameters)
-			
 			getHelper().setPropertiesFromParameters(eclass, parameters, "parameterTable")
 			return behavior
 		end
@@ -276,6 +272,32 @@ class ECBehaviorParameterTable extends DefaultECBehavior
 			end
 		end
 		
+		/** Resolver rule "parameterTable". */
+		private class BTSMResolve implements TagResolverRule
+			var Instance pInstance
+			
+			func new(Instance instance)
+				pInstance = instance
+			end
+			
+			func String resolveTag(String parameters, Object context)
+				var Array parts = parameters.split(",")
+				var Object value
+				
+				var ParameterTableEntry entry = pInstance.getParameterTable().\
+					getAtOrNull(parts.getAt(0) cast String)
+				if entry != null
+					value = entry.getValue()
+				end
+				
+				if value == null and parts.getCount() > 1
+					value = parts.getAt(1)
+				end
+				
+				return value != null if value.toString() else ""
+			end
+		end
+		
 		
 		var ECBehaviorParameterTable pECBehavior
 		var ParameterTable pParameterTable
@@ -302,6 +324,7 @@ class ECBehaviorParameterTable extends DefaultECBehavior
 				var ECComposeBTSM.Instance btsms = ECComposeBTSM.Instance.new(getElement(), pECBehavior.getBTSMs())
 				btsms.addAllAction(prefix, "set", BTASet.new(this))
 				btsms.addAllActionCondition(prefix, "check", BTACheck.new(this, prefix))
+				btsms.addAllTagResolveRule("", prefix.substring(0, -1), BTSMResolve.new(this))
 			end
 		end
 		

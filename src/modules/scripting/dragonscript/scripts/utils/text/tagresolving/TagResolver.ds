@@ -46,6 +46,18 @@ class TagResolver
 		pRules = Dictionary.new()
 	end
 	
+	/**
+	 * \brief Create copy of tag resolver.
+	 * \version 1.36
+	 */
+	func new(TagResolver resolver)
+		pCharTagBegin = resolver.pCharTagBegin
+		pCharTagEnd = resolver.pCharTagEnd
+		pCharDelimiter = resolver.pCharDelimiter
+		pRules = Dictionary.new(resolver.pRules)
+		pDefaultRule = resolver.pDefaultRule
+	end
+	
 	
 	/** \brief Character starting tag. */
 	func byte getCharTagBegin()
@@ -95,10 +107,56 @@ class TagResolver
 	
 	/** \brief Add rule. */
 	func void addRule(String name, TagResolverRule rule)
-		if name == null or rule == null or pRules.has(name)
-			throw EInvalidParam.new()
+		if pRules.has(name)
+			throw EInvalidParam.new("rule exists")
+		end
+		addOrReplaceRule(name, rule)
+	end
+	
+	/**
+	 * \brief Add rule replacing existing rule if present.
+	 * \version 1.36
+	 */
+	func void addOrReplaceRule(String name, TagResolverRule rule)
+		if name == null
+			throw ENullPointer.new("name")
+		end
+		if rule == null
+			throw ENullPointer.new("rule")
 		end
 		pRules.setAt(name, rule)
+	end
+	
+	/**
+	 * \brief Set rule.
+	 * \version 1.36
+	 * 
+	 * If rule is not null, behaves like \ref #addOrReplaceRule(). If rule is null,
+	 * behaves like \ref #removeRuleIfExisting().
+	 */
+	func void setRule(String name, TagResolverRule rule)
+		if rule != null
+			addOrReplaceRule(name, rule)
+			
+		else
+			removeRuleIfExisting(name)
+		end
+	end
+	
+	/**
+	 * \brief Remove rule.
+	 * \version 1.36
+	 */
+	func void removeRule(String name)
+		pRules.remove(name)
+	end
+	
+	/**
+	 * \brief Remove rule if existing.
+	 * \version 1.36
+	 */
+	func void removeRuleIfExisting(String name)
+		pRules.removeIfExisting(name)
 	end
 	
 	/** \brief Remove all rules. */

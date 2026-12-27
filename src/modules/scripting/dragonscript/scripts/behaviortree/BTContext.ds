@@ -105,18 +105,15 @@ class BTContext
 	
 	
 	var BehaviorTree pBehaviorTree
-	var Dictionary pConditions
-	var Dictionary pActions
+	var Dictionary pConditions, pActions
+	var TagResolver pTagResolver
 	var BTRule pCurrentRule
 	var bool pActionFirstRun
 	var BTResult pLastResult
 	var Array pRunAwayList
-	
 	var Console pConsole
 	var String pLoggingName
-	var bool pLogSteps
-	var bool pLogRuleChanges
-	
+	var bool pLogSteps, pLogRuleChanges
 	
 	
 	/** \brief Create behavior tree context. */
@@ -128,6 +125,7 @@ class BTContext
 		pBehaviorTree = behaviorTree
 		pConditions = Dictionary.new()
 		pActions = Dictionary.new()
+		pTagResolver = TagResolver.new()
 		pCurrentRule = behaviorTree.getRootRule()
 		pActionFirstRun = true
 		pRunAwayList = Array.new(100, null)
@@ -163,7 +161,8 @@ class BTContext
 		pBehaviorTree = behaviorTree
 		pConditions = Dictionary.new(context.pConditions)
 		pActions = Dictionary.new(context.pActions)
-		pCurrentRule = context.pBehaviorTree.getRootRule()
+		pTagResolver = TagResolver.new(context.pTagResolver)
+		pCurrentRule = behaviorTree.getRootRule()
 		pActionFirstRun = context.pActionFirstRun
 		pRunAwayList = Array.new(context.pRunAwayList.getCount(), null)
 		
@@ -172,7 +171,6 @@ class BTContext
 		pLogSteps = context.pLogSteps
 		pLogRuleChanges = context.pLogRuleChanges
 	end
-	
 	
 	
 	/** \brief Behavior tree. */
@@ -196,7 +194,6 @@ class BTContext
 		pBehaviorTree = behaviorTree
 		reset()
 	end
-	
 	
 	
 	/** \brief Number of conditions. */
@@ -246,7 +243,6 @@ class BTContext
 	end
 	
 	
-	
 	/** \brief Number of actions. */
 	func int getActionCount()
 		return pActions.getCount()
@@ -293,6 +289,25 @@ class BTContext
 		pActions.removeAll()
 	end
 	
+	
+	/**
+	 * \brief Tag resolver.
+	 * \version 1.36
+	 */
+	func TagResolver getTagResolver()
+		return pTagResolver
+	end
+	
+	/**
+	 * \brief Set tag resolver.
+	 * \version 1.36
+	 */
+	func void setTagResolver(TagResolver resolver)
+		if resolver == null
+			throw ENullPointer.new("resolver")
+		end
+		pTagResolver = resolver
+	end
 	
 	
 	/** \brief Current rule. */
@@ -372,7 +387,6 @@ class BTContext
 	end
 	
 	
-	
 	/** \brief Console or \em null if not wishing to log anything. */
 	func Console getConsole()
 		return pConsole
@@ -415,7 +429,6 @@ class BTContext
 	func void setLogRuleChanges(bool logRuleChanges)
 		pLogRuleChanges = logRuleChanges
 	end
-	
 	
 	
 	/**
@@ -548,7 +561,6 @@ class BTContext
 	end
 	
 	
-	
 	/**
 	 * \brief Hook method called if setCurrentRule() is called.
 	 * 
@@ -598,7 +610,6 @@ class BTContext
 		
 		return path.toString()
 	end
-	
 	
 	
 	/** \brief Read state from file. */

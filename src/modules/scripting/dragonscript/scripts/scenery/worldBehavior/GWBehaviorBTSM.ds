@@ -59,6 +59,7 @@ class GWBehaviorBTSM extends DefaultGWBehavior
 	
 	var Dictionary pBTActions, pBTConditions, pSMActions, pSMConditions
 	var SafeArray pReceiveEventsSMs
+	var TagResolver pTagResolver
 	
 	
 	/** \brief Create element. */
@@ -68,6 +69,7 @@ class GWBehaviorBTSM extends DefaultGWBehavior
 		pSMActions = Dictionary.new()
 		pSMConditions = Dictionary.new()
 		pReceiveEventsSMs = SafeArray.new()
+		pTagResolver = TagResolver.new()
 	end
 	
 	func void dispose()
@@ -76,6 +78,7 @@ class GWBehaviorBTSM extends DefaultGWBehavior
 		pSMActions.removeAll()
 		pSMConditions.removeAll()
 		pReceiveEventsSMs.removeAll()
+		pTagResolver.removeAllRules()
 		super.dispose()
 	end
 	
@@ -312,6 +315,26 @@ class GWBehaviorBTSM extends DefaultGWBehavior
 	/** \brief Remove all state machine actions. */
 	func void removeAllSMActions()
 		pSMActions.removeAll()
+	end
+	
+	
+	/**
+	 * \brief Tag resolver for resolving parameter values.
+	 * \version 1.36
+	 */
+	func TagResolver getTagResolver()
+		return pTagResolver
+	end
+	
+	/**
+	 * \brief Set tag resolver for resolving parameter values.
+	 * \version 1.36
+	 */
+	func void setTagResolver(TagResolver resolver)
+		if resolver == null
+			throw ENullPointer.new()
+		end
+		pTagResolver = resolver
 	end
 	
 	

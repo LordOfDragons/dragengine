@@ -373,8 +373,8 @@ class ECBehaviorStateMachine extends DefaultECBehavior
 			end
 		end
 		
-		/** State machine action and condition "gameWorld". */
-		private class SMACGameWorld implements SMAction, SMCondition
+		/** State machine action, condition and resolver rule "gameWorld". */
+		private class SMACGameWorld implements SMAction, SMCondition, TagResolverRule
 			var Instance pInstance
 			
 			func new(Instance instance)
@@ -431,6 +431,12 @@ class ECBehaviorStateMachine extends DefaultECBehavior
 				nparams.remove("gameWorld.condition")
 				nparams.setAt("gameWorld.element", pInstance.getElement())
 				return condition.evaluateCondition(context, nparams)
+			end
+			
+			func String resolveTag(String parameters, Object context)
+				var GameWorld gameWorld = pInstance.getElement().getGameWorld()
+				return gameWorld != null if gameWorld.getBehaviorBTSM().getTagResolver().\
+					resolveTags("{" + parameters + "}", context) else ""
 			end
 		end
 		
@@ -830,9 +836,17 @@ class ECBehaviorStateMachine extends DefaultECBehavior
 			pContext.setAction("element.update", SMAElementUpdate.new(this))
 			pContext.setAction("eventElement.update", SMAEventElementUpdate.new(this))
 			pContext.setAction("gameWorld", smacGameWorld)
+			
 			pContext.setCondition("element.check", SMCElementCheck.new(this))
 			pContext.setCondition("eventElement.check", SMCEventElementCheck.new(this))
 			pContext.setCondition("gameWorld", smacGameWorld)
+			
+			var TagResolver resolver = pContext.getTagResolver()
+			resolver.addRule("gameWorld", smacGameWorld)
+			resolver.addRule("app.config", BTSMTRAppConfig.new())
+			resolver.addRule("app.setting", BTSMTRAppSetting.new())
+			resolver.addRule("math", BTSMTRMath.new())
+			resolver.addRule("string", BTSMTRString.new())
 			
 			pECBehavior.setActionsConditions(this)
 			

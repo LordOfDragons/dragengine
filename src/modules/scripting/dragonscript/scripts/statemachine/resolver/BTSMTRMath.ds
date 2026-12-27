@@ -1,0 +1,308 @@
+/*
+ * MIT License
+ *
+ * Copyright (C) 2026, DragonDreams GmbH (info@dragondreams.ch)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+namespace Dragengine.StateMachineSystem
+pin Dragengine.Utils
+
+/**
+ * \brief State machine resolver rule applying mathematical operations.
+ * \version 1.36
+ * 
+ * Rule has this format:
+ * \code
+ * {math:<operation>,<operand>}
+ * {math:<operation>,<operand1>,...}
+ * \endcode
+ * 
+ * Operands are trimmed of leading and trailing whitespace.
+ * 
+ * Operations supported for operands of any type:
+ * 
+ * | Operation | Operands | Description |
+ * | --- | --- | --- |
+ * | equal | 2 | Equal |
+ * | notEqual | 2 | Not equal |
+ * 
+ * Operations supported for operands of boolean type:
+ * 
+ * | Operation | Operands | Description |
+ * | --- | --- | --- |
+ * | bool.and | 2+ | Logical AND |
+ * | bool.or | 2+ | Logical OR |
+ * | bool.not | 1 | Logical NOT |
+ * 
+ * Operations supported for operands of integer type:
+ * 
+ * | Operation | Operands | Description |
+ * | --- | --- | --- |
+ * | int.less | 2+ | Less than |
+ * | int.lessOrEqual | 2+ | Less than or equal |
+ * | int.greater | 2+ | Greater than |
+ * | int.greaterOrEqual | 2+ | Greater than or equal |
+ * | int.minimum | 2+ | Minimum |
+ * | int.maximum | 2+ | Maximum |
+ * | int.add | 2+ | Addition |
+ * | int.subtract | 2+ | Subtraction |
+ * | int.multiply | 2+ | Multiplication |
+ * | int.divide | 2+ | Division |
+ * | int.shiftLeft | 2+ | Bitwise shift left |
+ * | int.shiftRight | 2+ | Bitwise shift right |
+ * | int.modulo | 2+ | Modulo |
+ * | int.bitAnd | 2+ | Bitwise AND |
+ * | int.bitOr | 2+ | Bitwise OR |
+ * | int.bitXor | 2+ | Bitwise XOR |
+ * | int.negate | 1 | Negation |
+ * | int.absolute | 1 | Absolute value |
+ * | int.bitInvert | 1 | Bitwise inversion |
+ * | int.random | 2 | Random value between and including lower (first) and upper (second) |
+ * 
+ * Operations supported for operands of float type:
+ * 
+ * | Operation | Operands | Description |
+ * | --- | --- | --- |
+ * | float.less | 2+ | Less than |
+ * | float.lessOrEqual | 2+ | Less than or equal |
+ * | float.greater | 2+ | Greater than |
+ * | float.greaterOrEqual | 2+ | Greater than or equal |
+ * | float.minimum | 2+ | Minimum |
+ * | float.maximum | 2+ | Maximum |
+ * | float.add | 2+ | Addition |
+ * | float.subtract | 2+ | Subtraction |
+ * | float.multiply | 2+ | Multiplication |
+ * | float.divide | 2+ | Division |
+ * | float.modulo | 2+ | Modulo |
+ * | float.negate | 1 | Negation |
+ * | float.absolute | 1 | Absolute value |
+ * | float.floor | 1 | Floor |
+ * | float.ceil | 1 | Ceiling |
+ * | float.pow | 2+ | Power |
+ * | float.sqrt | 1 | Square root |
+ * | float.exp | 1 | Exponential |
+ * | float.log | 1 | Natural logarithm |
+ * | float.log10 | 1 | Base-10 logarithm |
+ * | float.sin | 1 | Sine |
+ * | float.cos | 1 | Cosine |
+ * | float.tan | 1 | Tangent |
+ * | float.asin | 1 | Arc sine |
+ * | float.acos | 1 | Arc cosine |
+ * | float.atan | 1 | Arc tangent |
+ * | float.random | 0 | Random value between and including lower (first) and upper (second) |
+ * | float.probability | 1 | Random value between 0 and 1 is less than or equal to operand |
+ * 
+ * For unknown operator, empty string is returned.
+ */
+class BTSMTRMath implements TagResolverRule
+	func new()
+	end
+	
+	func String resolveTag(String parameters, Object context)
+		var Array parts = parameters.split(",")
+		var String type = parts.getAt(0) cast String
+		parts = parts.map(1, parts.getCount(), block String each: return each.trimBoth(): end)
+		
+		var Object result
+		
+		if type.equals("equal")
+			result = parts.getAt(0).equals(parts.getAt(1))
+			
+		elif type.equals("notEqual")
+			result = not parts.getAt(0).equals(parts.getAt(1))
+			
+		elif type.startsWith("bool.")
+			type = type.substring(5)
+			parts = parts.map(block String a:
+				return a.equals("true") or a.equals("yes") or a.equals("1")
+			end)
+			
+			if type.equals("and")
+				result = parts.fold(block bool a, bool b: return a and b: end)
+				
+			elif type.equals("or")
+				result = parts.fold(block bool a, bool b: return a or b: end)
+				
+			elif type.equals("not")
+				result = not parts.getAt(0) cast bool
+			end
+			
+		elif type.startsWith("int.")
+			type = type.substring(4)
+			parts = parts.map(block String each: return each.toInt(): end)
+			
+			if type.equals("less")
+				result = parts.fold(block int a, int b: return a < b: end)
+				
+			elif type.equals("lessOrEqual")
+				result = parts.fold(block int a, int b: return a <= b: end)
+				
+			elif type.equals("greater")
+				result = parts.fold(block int a, int b: return a > b: end)
+				
+			elif type.equals("greaterOrEqual")
+				result = parts.fold(block int a, int b: return a >= b: end)
+				
+			elif type.equals("minimum")
+				result = parts.fold(block int a, int b: return DEMath.min(a, b): end)
+				
+			elif type.equals("maximum")
+				result = parts.fold(block int a, int b: return DEMath.max(a, b): end)
+				
+			elif type.equals("add")
+				result = parts.fold(block int a, int b: return a + b: end)
+				
+			elif type.equals("subtract")
+				result = parts.fold(block int a, int b: return a - b: end)
+				
+			elif type.equals("multiply")
+				result = parts.fold(block int a, int b: return a * b: end)
+				
+			elif type.equals("divide")
+				result = parts.fold(block int a, int b: return a / b: end)
+				
+			elif type.equals("shiftLeft")
+				result = parts.fold(block int a, int b: return a << b: end)
+				
+			elif type.equals("shiftRight")
+				result = parts.fold(block int a, int b: return a >> b: end)
+				
+			elif type.equals("modulo")
+				result = parts.fold(block int a, int b: return a % b: end)
+				
+			elif type.equals("bitAnd")
+				result = parts.fold(block int a, int b: return a & b: end)
+				
+			elif type.equals("bitOr")
+				result = parts.fold(block int a, int b: return a | b: end)
+				
+			elif type.equals("bitXor")
+				result = parts.fold(block int a, int b: return a ^ b: end)
+				
+			elif type.equals("negate")
+				result = -(parts.getAt(0) cast int)
+				
+			elif type.equals("absolute")
+				result = DEMath.abs(parts.getAt(0) cast int)
+				
+			elif type.equals("bitInvert")
+				result = ~(parts.getAt(0) cast int)
+				
+			elif type.equals("random")
+				result = DEMath.random(parts.getAt(0) cast int, parts.getAt(1) cast int)
+			end
+			
+		elif type.equals("float")
+			type = type.substring(6)
+			parts = parts.map(block String each: return each.toFloat(): end)
+			
+			if type.equals("less")
+				result = parts.fold(block float a, float b: return a < b: end)
+				
+			elif type.equals("lessOrEqual")
+				result = parts.fold(block float a, float b: return a <= b: end)
+				
+			elif type.equals("greater")
+				result = parts.fold(block float a, float b: return a > b: end)
+				
+			elif type.equals("greaterOrEqual")
+				result = parts.fold(block float a, float b: return a >= b: end)
+				
+			elif type.equals("minimum")
+				result = parts.fold(block float a, float b: return DEMath.min(a, b): end)
+				
+			elif type.equals("maximum")
+				result = parts.fold(block float a, float b: return DEMath.max(a, b): end)
+				
+			elif type.equals("add")
+				result = parts.fold(block float a, float b: return a + b: end)
+				
+			elif type.equals("subtract")
+				result = parts.fold(block float a, float b: return a - b: end)
+				
+			elif type.equals("multiply")
+				result = parts.fold(block float a, float b: return a * b: end)
+				
+			elif type.equals("divide")
+				result = parts.fold(block float a, float b: return a / b: end)
+				
+			elif type.equals("modulo")
+				result = parts.fold(block float a, float b: return DEMath.fmod(a, b): end)
+				
+			elif type.equals("negate")
+				result = -(parts.getAt(0) cast float)
+				
+			elif type.equals("absolute")
+				result = DEMath.fabs(parts.getAt(0) cast float)
+				
+			elif type.equals("floor")
+				result = DEMath.floor(parts.getAt(0) cast float)
+				
+			elif type.equals("ceil")
+				result = DEMath.ceil(parts.getAt(0) cast float)
+				
+			elif type.equals("pow")
+				result = parts.fold(block float a, float b: return DEMath.pow(a, b): end)
+				
+			elif type.equals("sqrt")
+				result = DEMath.sqrt(parts.getAt(0) cast float)
+				
+			elif type.equals("exp")
+				result = DEMath.exp(parts.getAt(0) cast float)
+				
+			elif type.equals("log")
+				result = DEMath.log(parts.getAt(0) cast float)
+				
+			elif type.equals("log10")
+				result = DEMath.log10(parts.getAt(0) cast float)
+				
+			elif type.equals("sin")
+				result = DEMath.sin(parts.getAt(0) cast float)
+				
+			elif type.equals("cos")
+				result = DEMath.cos(parts.getAt(0) cast float)
+				
+			elif type.equals("tan")
+				result = DEMath.tan(parts.getAt(0) cast float)
+				
+			elif type.equals("asin")
+				result = DEMath.asin(parts.getAt(0) cast float)
+				
+			elif type.equals("acos")
+				result = DEMath.acos(parts.getAt(0) cast float)
+				
+			elif type.equals("atan")
+				result = DEMath.atan(parts.getAt(0) cast float)
+				
+			elif type.equals("random")
+				result = DEMath.random(parts.getAt(0) cast float, parts.getAt(1) cast float)
+				
+			elif type.equals("probability")
+				result = DEMath.probability(parts.getAt(0) cast float)
+				
+			elif type.equals("probability.not")
+				result = not DEMath.probability(parts.getAt(0) cast float)
+			end
+		end
+		
+		return result != null if result.toString() else ""
+	end
+end

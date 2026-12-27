@@ -81,7 +81,7 @@ class SMStateAction extends SMConditionGroup
 		if not evaluateConditions(context)
 			if context.getLogActions() and context.getConsole() != null
 				context.getConsole().addMessage("{}: Action '{}' skipped {}".format(\
-					Array.newWith(context.getLoggingName(), pActionID, getParameters())))
+					Array.newWith(context.getLoggingName(), pActionID, resolveParameters(context))))
 			end
 			return false
 		end
@@ -93,11 +93,11 @@ class SMStateAction extends SMConditionGroup
 		
 		if context.getLogActions() and context.getConsole() != null
 			context.getConsole().addMessage("{}: Action '{}'({}) run {}".format(\
-				Array.newWith(context.getLoggingName(), pActionID, action, getParameters())))
+				Array.newWith(context.getLoggingName(), pActionID, action, resolveParameters(context))))
 		end
 		
 		if action != null
-			action.runAction(context, getParameters())
+			action.runAction(context, resolveParameters(context))
 		end
 		return true
 	end

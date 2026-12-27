@@ -60,6 +60,7 @@ class SMContext
 	
 	var StateMachine pStateMachine
 	var Dictionary pConditions, pActions
+	var TagResolver pTagResolver
 	var SMState pCurrentState
 	var Console pConsole
 	var String pLoggingName
@@ -77,6 +78,7 @@ class SMContext
 		pStateMachine = stateMachine
 		pConditions = Dictionary.new()
 		pActions = Dictionary.new()
+		pTagResolver = TagResolver.new()
 		pCurrentState = stateMachine.getStateAt(stateMachine.getInitialState())
 		pLoggingName = "StateMachine"
 	end
@@ -108,6 +110,7 @@ class SMContext
 		pStateMachine = stateMachine
 		pConditions = Dictionary.new(context.pConditions)
 		pActions = Dictionary.new(context.pActions)
+		pTagResolver = TagResolver.new(context.pTagResolver)
 		pCurrentState = stateMachine.getStateAt(stateMachine.getInitialState())
 		
 		pConsole = context.pConsole
@@ -256,6 +259,26 @@ class SMContext
 		context.forEachAction(block String name, SMAction action
 			pActions.setAt(name, action)
 		end)
+	end
+	
+	
+	/**
+	 * \brief Tag resolver.
+	 * \version 1.36
+	 */
+	func TagResolver getTagResolver()
+		return pTagResolver
+	end
+	
+	/**
+	 * \brief Set tag resolver.
+	 * \version 1.36
+	 */
+	func void setTagResolver(TagResolver resolver)
+		if resolver == null
+			throw ENullPointer.new("resolver")
+		end
+		pTagResolver = resolver
 	end
 	
 	
@@ -542,7 +565,6 @@ class SMContext
 	end
 	
 	
-	
 	/**
 	 * \brief Hook method called if setCurrentState() is called.
 	 * 
@@ -551,7 +573,6 @@ class SMContext
 	 */
 	protected func void onCurrentStateChanged()
 	end
-	
 	
 	
 	/** \brief Read state from file. */

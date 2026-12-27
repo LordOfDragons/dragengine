@@ -55,6 +55,10 @@ class GAComposeBTSM
 			context.setAction(prefix + name, actionCondition)
 			context.setCondition(prefix + name, actionCondition)
 		end
+		
+		func void addTagResolveRule(String prefix, String name, TagResolverRule rule)
+			context.getTagResolver().addOrReplaceRule(prefix + name, rule)
+		end
 	end
 	
 	
@@ -136,6 +140,17 @@ class GAComposeBTSM
 	func void forEachStateMachine(Block visitor)
 		pSMContexts.forEach(block EntrySM each
 			visitor.run(each.behavior)
+		end)
+	end
+	
+	
+	/**
+	 * \brief Add tag resolve rule to all state machines.
+	 * \version 1.36
+	 */
+	func void addAllTagResolveRule(String prefix, String name, TagResolverRule rule)
+		pSMContexts.forEach(block EntrySM each
+			each.addTagResolveRule(prefix, name, rule)
 		end)
 	end
 end

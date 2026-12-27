@@ -31,6 +31,7 @@ pin Dragengine.LoadSave
 pin Dragengine.Preloading
 pin Dragengine.Utils
 pin Dragengine.ConversationSystem
+pin Dragengine.StateMachineSystem
 
 
 /**
@@ -334,7 +335,7 @@ class ECBehaviorBehaviorTree extends DefaultECBehavior
 		end
 		
 		/** \brief Behavior tree action and condition "gameWorld". */
-		private class BTACGameWorld implements BTAction, BTCondition
+		private class BTACGameWorld implements BTAction, BTCondition, TagResolverRule
 			var Instance pInstance
 			
 			func new(Instance instance)
@@ -392,6 +393,12 @@ class ECBehaviorBehaviorTree extends DefaultECBehavior
 				nparams.remove("gameWorld.condition")
 				nparams.setAt("gameWorld.element", pInstance.getElement())
 				return condition.evaluateCondition(context, nparams)
+			end
+			
+			func String resolveTag(String parameters, Object context)
+				var GameWorld gameWorld = pInstance.getElement().getGameWorld()
+				return gameWorld != null if gameWorld.getBehaviorBTSM().getTagResolver().\
+					resolveTags("{" + parameters + "}", context) else ""
 			end
 		end
 		
@@ -572,13 +579,21 @@ class ECBehaviorBehaviorTree extends DefaultECBehavior
 			pContext = createContext(stub, pBehaviorTree)
 			pContext.setConsole(BehaviorElementClass.sharedFactoryHelper.defaultConsole())
 			
-			var BTACGameWorld btac = BTACGameWorld.new(this)
+			var BTACGameWorld btacGameWorld = BTACGameWorld.new(this)
 			pContext.setAction("self", BTASelf.new(this))
 			pContext.setAction("element.set", BTACElementSet.new(this))
 			pContext.setAction("element.update", BTACElementUpdate.new(this))
-			pContext.setAction("gameWorld", btac)
+			pContext.setAction("gameWorld", btacGameWorld)
+			
 			pContext.setCondition("element.check", BTACElementCheck.new(this))
-			pContext.setCondition("gameWorld", btac)
+			pContext.setCondition("gameWorld", btacGameWorld)
+			
+			var TagResolver resolver = pContext.getTagResolver()
+			resolver.addRule("gameWorld", btacGameWorld)
+			resolver.addRule("app.config", BTSMTRAppConfig.new())
+			resolver.addRule("app.setting", BTSMTRAppSetting.new())
+			resolver.addRule("math", BTSMTRMath.new())
+			resolver.addRule("string", BTSMTRString.new())
 			
 			setRequiresThink(pRun)
 			pECBehavior.createListeners(this)

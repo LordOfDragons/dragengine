@@ -1,0 +1,117 @@
+/*
+ * MIT License
+ *
+ * Copyright (C) 2026, DragonDreams GmbH (info@dragondreams.ch)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+namespace Dragengine.StateMachineSystem
+pin Dragengine.Utils
+
+/**
+ * \brief State machine resolver rule applying string operations.
+ * \version 1.36
+ * 
+ * Rule has this format:
+ * \code
+ * {string:<operation>,<argument>}
+ * {string:<operation>,<argument1>,...}
+ * \endcode
+ * 
+ * Arguments are trimmed of leading and trailing whitespace.
+ * 
+ * Operations supported:
+ * 
+ * | Operation | Arguments | Description |
+ * | --- | --- | --- |
+ * | starts | 2 | First argument starts with second |
+ * | starts.not | 2 | First argument does not start with second |
+ * | ends | 2 | First argument ends with second |
+ * | ends.not | 2 | First argument does not end with second |
+ * | contains | 2 | First argument contains second |
+ * | contains.not | 2 | First argument does not contain second |
+ * | find | 2 | Find the index of second argument in first |
+ * | find.any | 2 | Find the index of any character from second argument in first |
+ * | findLast | 2 | Find the last index of second argument in first |
+ * | findLast.any | 2 | Find the last index of any character from second argument in first |
+ * | lower | 1 | Convert first argument to lowercase |
+ * | upper | 1 | Convert first argument to uppercase |
+ * | translate | 1 | Translate argument using TranslationManager |
+ * | translate.format | 1+ | Translate argument using TranslationManager and format with additional arguments |
+ * 
+ * For unknown operator, empty string is returned.
+ */
+class BTSMTRString implements TagResolverRule
+	func new()
+	end
+	
+	func String resolveTag(String parameters, Object context)
+		var Array parts = parameters.split(",")
+		var String type = parts.getAt(0) cast String
+		parts = parts.map(1, parts.getCount(), block String each: return each.trimBoth(): end)
+		
+		var Object result
+		
+		if type.equals("starts")
+			result = (parts.getAt(0) cast String).startsWith(parts.getAt(1) cast String)
+			
+		elif type.equals("starts.not")
+			result = not (parts.getAt(0) cast String).startsWith(parts.getAt(1) cast String)
+			
+		elif type.equals("ends")
+			result = (parts.getAt(0) cast String).endsWith(parts.getAt(1) cast String)
+			
+		elif type.equals("ends.not")
+			result = not (parts.getAt(0) cast String).endsWith(parts.getAt(1) cast String)
+			
+		elif type.equals("contains")
+			result = (parts.getAt(0) cast String).findString(parts.getAt(1) cast String) != -1
+			
+		elif type.equals("contains.not")
+			result = (parts.getAt(0) cast String).findString(parts.getAt(1) cast String) == -1
+			
+		elif type.equals("find")
+			result = (parts.getAt(0) cast String).findString(parts.getAt(1) cast String)
+			
+		elif type.equals("find.any")
+			result = (parts.getAt(0) cast String).findAny(parts.getAt(1) cast String)
+			
+		elif type.equals("findLast")
+			result = (parts.getAt(0) cast String).findStringReverse(parts.getAt(1) cast String)
+			
+		elif type.equals("findLast.any")
+			result = (parts.getAt(0) cast String).findAnyReverse(parts.getAt(1) cast String)
+			
+		elif type.equals("lower")
+			result = (parts.getAt(0) cast String).toLower()
+			
+		elif type.equals("upper")
+			result = (parts.getAt(0) cast String).toUpper()
+			
+		elif type.equals("translate")
+			result = TranslationManager.get().translate(parts.getAt(0) cast String).toUTF8()
+			
+		elif type.equals("translate.format")
+			result = TranslationManager.get().translate(parts.getAt(0) cast String).toUTF8().format(parts.slice(1))
+		end
+		
+		return result != null if result.toString() else ""
+	end
+end

@@ -1068,6 +1068,12 @@ class GABehaviorStateMachine extends DefaultGABehavior
 		pContext.setAction("windowGameWorld.update", SMAWindowGameWorldUpdate.new(this))
 		pContext.setCondition("windowGameWorld.check", SMCWindowGameWorldCheck.new(this))
 		
+		var TagResolver resolver = pContext.getTagResolver()
+		resolver.addOrReplaceRule("app.config", BTSMTRAppConfig.new())
+		resolver.addOrReplaceRule("app.setting", BTSMTRAppSetting.new())
+		resolver.addOrReplaceRule("math", BTSMTRMath.new())
+		resolver.addOrReplaceRule("string", BTSMTRString.new())
+		
 		// make state machine available to state machines added before us
 		if pBTSMs.hasAny()
 			pBTSMs.addAllAction(pPrefix, "set", BTSMSet.new(this))

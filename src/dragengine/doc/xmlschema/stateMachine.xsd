@@ -208,6 +208,18 @@
 						</xs:documentation>
 					</xs:annotation>
 				</xs:attribute>
+				
+				<xs:attribute type='xs:boolean' name='resolve' use='optional'>
+					<xs:annotation>
+						<xs:documentation>
+							<![CDATA[
+							If true, parameter value is resolved using context tag resolver.
+							Resolving parameters allows to modify the value of a parameter at runtime
+							but it is slower than using static values. Use only when necessary.
+							]]>
+						</xs:documentation>
+					</xs:annotation>
+				</xs:attribute>
 			</xs:extension>
 		</xs:simpleContent>
 	</xs:complexType>

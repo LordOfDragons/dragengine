@@ -195,7 +195,11 @@ class LoadBehaviorTree extends BaseXmlLoader
 	private func bool readConditionGroup(EasyXMLElement element, BTConditionGroup group)
 		var String tagName = element.getTagName()
 		if tagName.equals("parameter")
-			group.getParameters().setAt(element.getAttributeNamed("name"), element.getFirstCData())
+			var String name = element.getAttributeNamed("name")
+			group.getParameters().setAt(name, element.getFirstCData())
+			if element.hasAttributeNamed("resolve") and element.getAttributeBoolNamed("resolve")
+				group.getResolveParameters().add(name)
+			end
 			
 		elif tagName.equals("condition")
 			group.addCondition(element.getFirstCData())

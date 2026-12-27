@@ -75,6 +75,13 @@ class ECComposeBTSM
 					context.setCondition(alias + name, actionCondition)
 				end
 			end
+			
+			func void addTagResolveRule(String prefix, String name, TagResolverRule rule)
+				context.getTagResolver().addOrReplaceRule(prefix + name, rule)
+				if alias != null
+					context.getTagResolver().addOrReplaceRule(alias + name, rule)
+				end
+			end
 		end
 		
 		private class EntrySM
@@ -110,6 +117,13 @@ class ECComposeBTSM
 				if alias != null
 					context.setAction(alias + name, actionCondition)
 					context.setCondition(alias + name, actionCondition)
+				end
+			end
+			
+			func void addTagResolveRule(String prefix, String name, TagResolverRule rule)
+				context.getTagResolver().addOrReplaceRule(prefix + name, rule)
+				if alias != null
+					context.getTagResolver().addOrReplaceRule(alias + name, rule)
 				end
 			end
 		end
@@ -161,6 +175,19 @@ class ECComposeBTSM
 			end)
 			pSMContexts.forEach(block EntrySM each
 				each.addActionCondition(prefix, name, actionCondition)
+			end)
+		end
+		
+		/**
+		 * \brief Add tag resolve rule to all behavior trees and state machines.
+		 * \version 1.36
+		 */
+		func void addAllTagResolveRule(String prefix, String name, TagResolverRule rule)
+			pBTContexts.forEach(block EntryBT each
+				each.addTagResolveRule(prefix, name, rule)
+			end)
+			pSMContexts.forEach(block EntrySM each
+				each.addTagResolveRule(prefix, name, rule)
 			end)
 		end
 		

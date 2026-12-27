@@ -32,7 +32,7 @@ pin Dragengine.Utils
  */
 class SMConditionGroup
 	var Dictionary pParameters
-	var Array pConditions, pConditionGroups
+	var Array pConditions, pConditionGroups, pResolveParameters
 	var SMTransition.ConditionMode pConditionMode
 	
 	
@@ -42,6 +42,7 @@ class SMConditionGroup
 		pConditions = Array.new()
 		pConditionGroups = Array.new()
 		pConditionMode = SMTransition.ConditionMode.allTrue
+		pResolveParameters = Array.new()
 	end
 	
 	/** \brief Create copy of condition group. */
@@ -50,10 +51,11 @@ class SMConditionGroup
 		pConditions = Array.new(group.pConditions)
 		pConditionGroups = Array.new(group.pConditionGroups)
 		pConditionMode = group.pConditionMode
+		pResolveParameters = Array.new(group.pResolveParameters)
 	end
 	
 	
-	/** \brief Get all conditions as \ref Array of \ref String. */
+	/** \brief Conditions as \ref Array of \ref String. */
 	func Array getConditions()
 		return pConditions
 	end
@@ -65,6 +67,36 @@ class SMConditionGroup
 	func Dictionary getParameters()
 		return pParameters
 	end
+	
+	/**
+	 * \brief Parameters require resolving as \ref Array of \ref String.
+	 * \warning Do not change the content of the array as it is shared.
+	 * \version 1.36
+	 */
+	func Array getResolveParameters()
+		return pResolveParameters
+	end
+	
+	/**
+	 * \brief Resolve parameters as Dictionary of \ref String key and \ref String value.
+	 * \version 1.36
+	 * 
+	 * If no parameters require resolving, dictionary is returned unmodified. If parameters require
+	 * resolving, a copy of the dictionary with parameters require resolving modified is returned.
+	 */
+	func Dictionary resolveParameters(SMContext context)
+		if pResolveParameters.getCount() == 0
+			return pParameters
+		end
+		
+		var TagResolver resolver = context.getTagResolver()
+		var Dictionary parameters = Dictionary.new(pParameters)
+		pResolveParameters.forEach(block String each
+			parameters.setAt(each, resolver.resolveTags(pParameters.getAt(each, "") cast String, context))
+		end)
+		return parameters
+	end
+	
 	
 	
 	/** \brief Count of conditions. */
@@ -156,13 +188,14 @@ class SMConditionGroup
 			return true
 		end
 		
+		var Dictionary parameters = resolveParameters(context)
 		var SMCondition condition
 		
 		select pConditionMode
 		case SMTransition.ConditionMode.allTrue
 			return pConditions.find(block String each
 				condition = context.getCondition(each)
-				return condition == null or not condition.evaluateCondition(context, pParameters)
+				return condition == null or not condition.evaluateCondition(context, parameters)
 			end) == null and pConditionGroups.find(block SMConditionGroup each
 				return not each.evaluateConditions(context)
 			end) == null
@@ -170,7 +203,7 @@ class SMConditionGroup
 		case SMTransition.ConditionMode.anyTrue
 			return pConditions.find(block String each
 				condition = context.getCondition(each)
-				return condition != null and condition.evaluateCondition(context, pParameters)
+				return condition != null and condition.evaluateCondition(context, parameters)
 			end) != null or pConditionGroups.find(block SMConditionGroup each
 				return each.evaluateConditions(context)
 			end) != null
@@ -178,7 +211,7 @@ class SMConditionGroup
 		case SMTransition.ConditionMode.anyFalse
 			return pConditions.find(block String each
 				condition = context.getCondition(each)
-				return condition == null or not condition.evaluateCondition(context, pParameters)
+				return condition == null or not condition.evaluateCondition(context, parameters)
 			end) != null or pConditionGroups.find(block SMConditionGroup each
 				return not each.evaluateConditions(context)
 			end) != null
@@ -186,7 +219,7 @@ class SMConditionGroup
 		case SMTransition.ConditionMode.allFalse
 			return pConditions.find(block String each
 				condition = context.getCondition(each)
-				return condition != null and condition.evaluateCondition(context, pParameters)
+				return condition != null and condition.evaluateCondition(context, parameters)
 			end) == null and pConditionGroups.find(block SMConditionGroup each
 				return each.evaluateConditions(context)
 			end) == null

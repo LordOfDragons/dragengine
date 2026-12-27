@@ -64,10 +64,9 @@ class ECBehaviorParameterTree extends DefaultECBehavior
 		end
 		
 		func ECBehavior addBehavior(BehaviorElementClass eclass, String id, Dictionary parameters)
-			if not id.empty()
-				throw EInvalidParam.new("id is not empty string")
-			end
+			assertIdEmpty(id)
 			var ECBehaviorParameterTree behavior = ECBehaviorParameterTree.new(eclass)
+			getHelper().allBTSM(behavior.getBTSMs(), eclass, parameters)
 			getHelper().setPropertiesFromParameters(eclass, parameters, "parameterTree")
 			return behavior
 		end
@@ -76,6 +75,122 @@ class ECBehaviorParameterTree extends DefaultECBehavior
 	
 	/** \brief Behavior instance. */
 	class Instance extends DefaultECBehaviorInstance
+		
+		/**
+		 * \brief Behavior tree action/condition "parameterTree.check".
+		 * \version 1.36
+		 */
+		private class BTACheck extends BTSMCondition
+			var Instance pInstance
+			
+			func new(Instance instance, String prefix) super(prefix)
+				pInstance = instance
+			end
+			
+			func bool evaluateConditionShared(String prefix, Object context, Dictionary parameters)
+				var ParameterTree ptree = pInstance.getDataPathTree()
+				var Object pval
+				
+				if ptree != null
+					pval = ptree.getAt(parameters.getAt(prefix + "path") cast String, null)
+				end
+				if pval == null
+					pval = ""
+				end
+				
+				var bool result = true
+				var Object value
+				
+				value = parameters.getAt(prefix + "value", null)
+				if value != null
+					result &= pval.equals(value)
+				end
+				
+				value = parameters.getAt(prefix + "value.parameter", null)
+				if value != null
+					result &= pval.equals(ptree != null if ptree.getAt(value cast String, null) else "")
+				end
+				
+				value = parameters.getAt(prefix + "value.not", null)
+				if value != null
+					result &= not pval.equals(value)
+				end
+				
+				value = parameters.getAt(prefix + "value.not.parameter", null)
+				if value != null
+					result &= not pval.equals(ptree != null if ptree.getAt(value cast String, null) else "")
+				end
+				
+				value = parameters.getAt(prefix + "value.less", null)
+				if value != null
+					result &= pval cast int < (value cast String).toInt()
+				end
+				
+				value = parameters.getAt(prefix + "value.less.parameter", null)
+				if value != null
+					result &= pval cast int < (ptree != null if ptree.getIntAt(value cast String, 0) else 0)
+				end
+				
+				value = parameters.getAt(prefix + "value.lessOrEqual", null)
+				if value != null
+					result &= pval cast int <= (value cast String).toInt()
+				end
+				
+				value = parameters.getAt(prefix + "value.lessOrEqual.parameter", null)
+				if value != null
+					result &= pval cast int <= (ptree != null if ptree.getIntAt(value cast String, 0) else 0)
+				end
+				
+				value = parameters.getAt(prefix + "value.greater", null)
+				if value != null
+					result &= pval cast int > (value cast String).toInt()
+				end
+				
+				value = parameters.getAt(prefix + "value.greater.parameter", null)
+				if value != null
+					result &= pval cast int > (ptree != null if ptree.getIntAt(value cast String, 0) else 0)
+				end
+				
+				value = parameters.getAt(prefix + "value.greaterOrEqual", null)
+				if value != null
+					result &= pval cast int >= (value cast String).toInt()
+				end
+				
+				value = parameters.getAt(prefix + "value.greaterOrEqual.parameter", null)
+				if value != null
+					result &= pval cast int >= (ptree != null if ptree.getIntAt(value cast String, 0) else 0)
+				end
+				
+				return result
+			end
+		end
+		
+		/** Resolver rule "parameterTree". */
+		private class BTSMResolve implements TagResolverRule
+			var Instance pInstance
+			
+			func new(Instance instance)
+				pInstance = instance
+			end
+			
+			func String resolveTag(String parameters, Object context)
+				var ParameterTree ptree = pInstance.getDataPathTree()
+				if ptree == null
+					return ""
+				end
+				
+				var Array parts = parameters.split(",")
+				
+				var Object value = ptree.getAt(parts.getAt(0) cast String, null)
+				if value == null and parts.getCount() > 1
+					value = parts.getAt(1)
+				end
+				
+				return value != null if value.toString() else ""
+			end
+		end
+		
+		
 		var ECBehaviorParameterTree pECBehavior
 		var ParameterTree pParameterTree
 		var String pDataPath
@@ -101,6 +216,13 @@ class ECBehaviorParameterTree extends DefaultECBehavior
 				else
 					pParameterTree = loader.loadFromFile(path)
 				end
+			end
+			
+			if pECBehavior.getBTSMs().hasAny()
+				var String prefix = pECBehavior.getPrefix()
+				var ECComposeBTSM.Instance btsms = ECComposeBTSM.Instance.new(getElement(), pECBehavior.getBTSMs())
+				btsms.addAllActionCondition(prefix, "check", BTACheck.new(this, prefix))
+				btsms.addAllTagResolveRule("", prefix.substring(0, -1), BTSMResolve.new(this))
 			end
 		end
 		
@@ -149,6 +271,7 @@ class ECBehaviorParameterTree extends DefaultECBehavior
 	end
 	
 	
+	var ECComposeBTSM pBTSMs
 	var String pPrefix
 	var ECPString pPath, pDataPath
 	
@@ -164,11 +287,17 @@ class ECBehaviorParameterTree extends DefaultECBehavior
 		end
 		
 		pPrefix = prefix
+		pBTSMs = ECComposeBTSM.new()
 		
 		eclass.addProperty(pPath = ECPString.new(prefix + "path", null))
 		eclass.addProperty(pDataPath = ECPString.new(prefix + "dataPath", ""))
 		
 		eclass.addBehavior(this)
+	end
+	
+	func void dispose()
+		pBTSMs = null
+		super.dispose()
 	end
 	
 	
@@ -185,6 +314,14 @@ class ECBehaviorParameterTree extends DefaultECBehavior
 	/** \brief Data path within the parameter tree. */
 	func ECPString getDataPath()
 		return pDataPath
+	end
+	
+	/**
+	 * \brief Compose behavior trees and state machines.
+	 * \version 1.36
+	 */
+	func ECComposeBTSM getBTSMs()
+		return pBTSMs
 	end
 	
 	

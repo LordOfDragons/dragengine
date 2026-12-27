@@ -99,7 +99,7 @@ class BTRuleAction extends BTRule
 		var BTResult result = BTResult.failure
 		
 		if action != null and evaluateConditions(context)
-			result = action.runAction(context, getParameters())
+			result = action.runAction(context, resolveParameters(context))
 			context.setActionFirstRun(false)
 		end
 		
