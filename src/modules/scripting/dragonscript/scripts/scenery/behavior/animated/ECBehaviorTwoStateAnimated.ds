@@ -595,23 +595,20 @@ class ECBehaviorTwoStateAnimated extends DefaultECBehavior
 					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
 					value = controller != null if (controller.getUpper() - controller.getLower()) else 0
 					
-				elif type.equals("controller.toUpper")
-					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
-					value = controller != null if (controller.getUpper() - controller.getValue()) else 0
+				elif type.equals("activate.time")
+					value = pInstance.getActivateTime()
 					
-				elif type.equals("controller.toUpper.relative")
-					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
-					value = controller != null if DEMath.linearStep(controller.getValue(),\
-						controller.getLower(), controller.getUpper(), 1, 0) else 0
+				elif type.equals("activate.time.relative")
+					value = pInstance.getPercentageDoneActivate()
 					
-				elif type.equals("controller.toLower")
-					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
-					value = controller != null if (controller.getValue() - controller.getLower()) else 0
+				elif type.equals("deactivate.time")
+					value = pInstance.getDeactivateTime()
 					
-				elif type.equals("controller.toLower.relative")
-					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
-					value = controller != null if DEMath.linearStep(controller.getValue(),\
-						controller.getLower(), controller.getUpper()) else 0
+				elif type.equals("deactivate.time.relative")
+					value = pInstance.getPercentageDoneDeactivate()
+					
+				elif type.equals("state")
+					value = pInstance.getState().name()
 				end
 				
 				return value != null if value.toString() else ""
@@ -882,22 +879,28 @@ class ECBehaviorTwoStateAnimated extends DefaultECBehavior
 		
 		/** \brief Percentage of activating done in the range from 0 to 1. */
 		func float getPercentageDoneActivate()
-			if pControllerActivate != null
-				return pControllerActivate.getRelativeValue()
-				
-			else
-				return 0
-			end
+			return pControllerActivate != null if pControllerActivate.getRelativeValue() else 0
+		end
+		
+		/**
+		 * \brief Activate time in seconds.
+		 * \version 1.36
+		 */
+		func float getActivateTime()
+			return pControllerActivate != null if pControllerActivate.getValue() else 0
 		end
 		
 		/** \brief Percentage of deactivating done in the range from 0 to 1. */
 		func float getPercentageDoneDeactivate()
-			if pControllerDeactivate != null
-				return pControllerDeactivate.getRelativeValue()
-				
-			else
-				return 0
-			end
+			return pControllerDeactivate != null if pControllerDeactivate.getRelativeValue() else 0
+		end
+		
+		/**
+		 * \brief Deactivate time in seconds.
+		 * \version 1.36
+		 */
+		func float getDeactivateTime()
+			return pControllerDeactivate != null if pControllerDeactivate.getValue() else 0
 		end
 		
 		/** \brief Set state. */

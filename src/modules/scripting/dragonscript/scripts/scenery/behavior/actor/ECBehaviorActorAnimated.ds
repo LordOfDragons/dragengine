@@ -470,24 +470,6 @@ class ECBehaviorActorAnimated extends DefaultECBehavior
 				elif type.equals("controller.range")
 					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
 					value = controller != null if (controller.getUpper() - controller.getLower()) else 0
-					
-				elif type.equals("controller.toUpper")
-					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
-					value = controller != null if (controller.getUpper() - controller.getValue()) else 0
-					
-				elif type.equals("controller.toUpper.relative")
-					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
-					value = controller != null if DEMath.linearStep(controller.getValue(),\
-						controller.getLower(), controller.getUpper(), 1, 0) else 0
-					
-				elif type.equals("controller.toLower")
-					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
-					value = controller != null if (controller.getValue() - controller.getLower()) else 0
-					
-				elif type.equals("controller.toLower.relative")
-					controller = pInstance.getControllerNamed(parts.getAt(1) cast String)
-					value = controller != null if DEMath.linearStep(controller.getValue(),\
-						controller.getLower(), controller.getUpper()) else 0
 				end
 				
 				return value != null if value.toString() else ""

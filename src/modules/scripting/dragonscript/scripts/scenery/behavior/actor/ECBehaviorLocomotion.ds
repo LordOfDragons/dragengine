@@ -1155,6 +1155,179 @@ class ECBehaviorLocomotion extends DefaultECBehavior
 			end
 		end
 		
+		/** Resolver rule "locomotion". */
+		private class BTSMResolve implements TagResolverRule
+			var Instance pInstance
+			
+			func new(Instance instance)
+				pInstance = instance
+			end
+			
+			func String resolveTag(String parameters, Object context)
+				var Locomotion l = pInstance.getLocomotion()
+				if l == null
+					return ""
+				end
+				
+				var Array parts = parameters.split(",")
+				var String type = parts.getAt(0) cast String
+				var Object value
+				
+				if type.equals("stance")
+					value = l.getStance()
+					
+				elif type.equals("stance.goal")
+					value = l.getStanceGoal()
+					
+				elif type.equals("tilt.mode")
+					value = l.getTiltMode().name()
+					
+				elif type.equals("tilt.vertical")
+					value = l.getTiltVertical()
+					
+				elif type.equals("tilt.vertical.goal")
+					value = l.getTiltVerticalGoal()
+					
+				elif type.equals("tilt.horizontal")
+					value = l.getTiltHorizontal()
+					
+				elif type.equals("tilt.horizontal.goal")
+					value = l.getTiltHorizontalGoal()
+					
+				elif type.equals("tilt.offset")
+					value = l.getTiltOffset()
+					
+				elif type.equals("limit.tilt.up")
+					value = l.getLimitTiltUp()
+					
+				elif type.equals("limit.tilt.down")
+					value = l.getLimitTiltDown()
+					
+				elif type.equals("limit.tilt.left")
+					value = l.getLimitTiltLeft()
+					
+				elif type.equals("limit.tilt.right")
+					value = l.getLimitTiltRight()
+					
+				elif type.equals("limit.look.up")
+					value = l.getLimitLookUp()
+					
+				elif type.equals("limit.look.down")
+					value = l.getLimitLookDown()
+					
+				elif type.equals("limit.look.left")
+					value = l.getLimitLookLeft()
+					
+				elif type.equals("limit.look.right")
+					value = l.getLimitLookRight()
+					
+				elif type.equals("look.vertical")
+					value = l.getLookVertical()
+					
+				elif type.equals("look.vertical.goal")
+					value = l.getLookVerticalGoal()
+					
+				elif type.equals("look.horizontal")
+					value = l.getLookHorizontal()
+					
+				elif type.equals("look.horizontal.goal")
+					value = l.getLookHorizontalGoal()
+					
+				elif type.equals("orientation")
+					value = l.getOrientation()
+					
+				elif type.equals("adjust.orientation.time")
+					value = l.getAdjustTimeOrientation()
+					
+				elif type.equals("turn.horizontal")
+					value = l.getTurnHorizontal()
+					
+				elif type.equals("turn.speed")
+					value = l.getTurningSpeed()
+					
+				elif type.equals("turn.inplace")
+					value = l.getTurnIP()
+					
+				elif type.equals("adjust.turn.inplace.time")
+					value = l.getAdjustTimeTurnIP()
+					
+				elif type.equals("limit.turn.inplace.left")
+					value = l.getLimitTurnInPlaceLeft()
+					
+				elif type.equals("limit.turn.inplace.right")
+					value = l.getLimitTurnInPlaceRight()
+					
+				elif type.equals("adjust.vertical.time")
+					value = l.getAdjustTimeVertical()
+					
+				elif type.equals("adjust.vertical.range")
+					value = l.getAdjustRangeVertical()
+					
+				elif type.equals("adjust.horizontal.time")
+					value = l.getAdjustTimeHorizontal()
+					
+				elif type.equals("adjust.horizontal.range")
+					value = l.getAdjustRangeHorizontal()
+					
+				elif type.equals("analog.vertical")
+					value = l.getAnalogMovingVertical()
+					
+				elif type.equals("analog.move.horizontal")
+					value = l.getAnalogMovingHorizontal()
+					
+				elif type.equals("analog.move.horizontal.goal")
+					value = l.getAnalogMovingHorizontalGoal()
+					
+				elif type.equals("analog.move.speed")
+					value = l.getAnalogMovingSpeed()
+					
+				elif type.equals("adjust.analog.move.horizontal.time")
+					value = l.getAdjustTimeAnalogMovingHorizontal()
+					
+				elif type.equals("adjust.analog.move.horizontal.range")
+					value = l.getAdjustRangeAnalogMovingHorizontal()
+					
+				elif type.equals("move.speed")
+					value = l.getMovingSpeed()
+					
+				elif type.equals("move.speed.absolut")
+					value = l.getAbsMovingSpeed()
+					
+				elif type.equals("move.orientation")
+					value = l.getMovingOrientation()
+					
+				elif type.equals("move.direction")
+					value = l.getMovingDirection()
+					
+				elif type.equals("adjust.linearVelocity.time")
+					value = l.getAdjustTimeLinearVelocity()
+					
+				elif type.equals("adjust.linearVelocity.range")
+					value = l.getAdjustRangeLinearVelocity()
+					
+				elif type.equals("adjust.stance.time")
+					value = l.getAdjustTimeStance()
+					
+				elif type.equals("adjust.stance.range")
+					value = l.getAdjustRangeStance()
+					
+				elif type.equals("adjust.tilt.vertical.time")
+					value = l.getAdjustTimeTiltVertical()
+					
+				elif type.equals("adjust.tilt.vertical.range")
+					value = l.getAdjustRangeTiltVertical()
+					
+				elif type.equals("adjust.tilt.horizontal.time")
+					value = l.getAdjustTimeTiltHorizontal()
+					
+				elif type.equals("adjust.tilt.horizontal.range")
+					value = l.getAdjustRangeTiltHorizontal()
+				end
+				
+				return value != null if value.toString() else ""
+			end
+		end
+		
 		
 		var ECBehaviorLocomotion pECBehavior
 		var ECBehaviorColliderAI.Instance pColliderAI
@@ -1212,6 +1385,7 @@ class ECBehaviorLocomotion extends DefaultECBehavior
 				btsms.addAllAction(prefix, "set", BTASet.new(this))
 				btsms.addAllAction(prefix, "update", BTAUpdate.new(this))
 				btsms.addAllActionCondition(prefix, "check", BTACheck.new(this, prefix))
+				btsms.addAllTagResolveRule("", prefix.substring(0, -1), BTSMResolve.new(this))
 			end
 		end
 		
