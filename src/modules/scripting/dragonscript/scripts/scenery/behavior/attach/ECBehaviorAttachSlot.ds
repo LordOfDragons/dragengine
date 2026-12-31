@@ -182,7 +182,8 @@ class ECBehaviorAttachSlot extends DefaultECBehavior
 					end
 					
 					if value.equals("eventElement")
-						var BehaviorElement element = ECBehaviorStateMachine.getEventParameterElement(context cast SMContext)
+						var BehaviorElement element =\
+							ECBehaviorStateMachine.getEventParameterElement(context cast SMContext)
 						if element == null
 							return BTResult.failure
 						end
@@ -192,28 +193,59 @@ class ECBehaviorAttachSlot extends DefaultECBehavior
 							return BTResult.failure
 						end
 						
-						if parameters.getAt("attach.world", "").equals("true")
-							attachable.detach()
-							pInstance.attachWorld(attachable)
-							
-						else
-							var CodecPropertyString codec = ElementClass.getSharedCodecPropertyString()
-							var Quaternion orientation = Quaternion.new()
-							var Vector position = Vector.new()
-							
-							value = parameters.getAt("attach.position", null)
+					elif value.equals("create")
+						var CodecPropertyString codec = ElementClass.getSharedCodecPropertyString()
+						var BehaviorFactoryHelper bfh = BehaviorElementClass.sharedFactoryHelper
+						var StubElement stub = StubElement.new(bfh.defaultElementClassList().\
+							getNamed(parameters.getAt("attach.class") cast String),\
+							bfh.defaultIDGenerator().nextID())
+						
+						var Element element
+						try
+							value = parameters.getAt("attach.properties", null)
 							if value != null
-								position = codec.decodeVector(value cast String)
+								codec.decodeStringDictionary(value cast String).\
+									forEach(block String k, String v
+										stub.setPropertyValueFor(k, v)
+									end)
 							end
 							
-							value = parameters.getAt("attach.rotation", null)
-							if value != null
-								orientation = Quaternion.newFromEuler(codec.decodeVector(value cast String))
-							end
+							element = stub.createElement()
+							pInstance.getElement().getGameWorld().addElement(element)
+							attachable = ECBehaviorAttachable.getInstanceIn(element cast BehaviorElement)
 							
-							attachable.detach()
-							pInstance.attach(attachable, position, orientation)
+						catch Exception e
+							if element != null
+								element.safeDispose()
+							end
+							return BTResult.failure
 						end
+						
+					else
+						return BTResult.failure
+					end
+					
+					if parameters.getAt("attach.world", "").equals("true")
+						attachable.detach()
+						pInstance.attachWorld(attachable)
+						
+					else
+						var CodecPropertyString codec = ElementClass.getSharedCodecPropertyString()
+						var Quaternion orientation = Quaternion.new()
+						var Vector position = Vector.new()
+						
+						value = parameters.getAt("attach.position", null)
+						if value != null
+							position = codec.decodeVector(value cast String)
+						end
+						
+						value = parameters.getAt("attach.rotation", null)
+						if value != null
+							orientation = Quaternion.newFromEuler(codec.decodeVector(value cast String))
+						end
+						
+						attachable.detach()
+						pInstance.attach(attachable, position, orientation)
 					end
 				end
 				
@@ -234,9 +266,8 @@ class ECBehaviorAttachSlot extends DefaultECBehavior
 				
 				value = parameters.getAt("interact", null)
 				if value != null
-					if not ECBehaviorInteraction.checkInteraction(pInstance.getAttachable(),\
-					value cast String, parameters.getAt("interact.parameters", null) cast String,\
-					pInstance.getElement())
+					if not ECBehaviorInteraction.checkInteraction(attachable, value cast String,\
+					parameters.getAt("interact.parameters", null) cast String, pInstance.getElement())
 						return BTResult.failure
 					end
 				end

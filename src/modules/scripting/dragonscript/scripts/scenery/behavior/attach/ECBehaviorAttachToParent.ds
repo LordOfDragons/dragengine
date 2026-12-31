@@ -100,9 +100,7 @@ class ECBehaviorAttachToParent extends DefaultECBehavior
 		end
 		
 		func ECBehavior addBehavior(BehaviorElementClass eclass, String id, Dictionary parameters)
-			if not id.empty()
-				throw EInvalidParam.new("id is not empty string")
-			end
+			assertIdEmpty(id)
 			var ECBehaviorAttachToParent behavior = ECBehaviorAttachToParent.new(eclass,\
 				ECBehaviorCollider.getBehaviorIn(eclass),\
 				ECBehaviorAttachable.getBehaviorIn(eclass))
@@ -130,10 +128,8 @@ class ECBehaviorAttachToParent extends DefaultECBehavior
 		private var ECBehaviorCollider.Instance pCollider
 		private var ECBehaviorAttachable.Instance pAttachable
 		private var ElementVisitor pAttachVisitor
-		private var String pBone
-		private var String pAttachSlot
-		private var bool pRelative
-		private var bool pRigMode
+		private var String pBone, pAttachSlot
+		private var bool pRelative, pRigMode
 		private var Vector pPosition
 		private var Quaternion pOrientation
 		
@@ -336,8 +332,8 @@ class ECBehaviorAttachToParent extends DefaultECBehavior
 				ECBehaviorAttachSlot.getInstanceIn(parent, pAttachSlot).attachWorld(pAttachable)
 				
 			else
-				ECBehaviorAttachSlot.getInstanceIn(parent, pAttachSlot) \
-					.attach(pAttachable, pPosition, pOrientation)
+				ECBehaviorAttachSlot.getInstanceIn(parent, pAttachSlot).attach(\
+					pAttachable, pPosition, pOrientation)
 			end
 		end
 		

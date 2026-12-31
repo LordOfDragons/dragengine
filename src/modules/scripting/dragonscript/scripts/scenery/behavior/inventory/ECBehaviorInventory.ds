@@ -135,6 +135,51 @@ class ECBehaviorInventory extends DefaultECBehavior
 	/** \brief Behavior instance. */
 	class Instance extends DefaultECBehaviorInstance
 		/**
+		 * \brief Behavior tree action/condition "inventory{(id)}.update".
+		 * \version 1.36
+		 */
+		private class BTAUpdate extends BTSMActionCondition
+			var Instance pInstance
+			
+			func new(Instance instance)
+				pInstance = instance
+			end
+			
+			func BTResult runActionShared(Object context, Dictionary parameters)
+				var ECBehaviorStashable.Instance stashable
+				var Object value
+				
+				value = parameters.getAt("add", null)
+				if value != null
+					if value.equals("eventElement")
+						var BehaviorElement element =\
+							ECBehaviorStateMachine.getEventParameterElement(context cast SMContext)
+						if element == null
+							return BTResult.failure
+						end
+						
+						stashable = ECBehaviorStashable.getInstanceIn(element)
+						if stashable == null
+							return BTResult.failure
+						end
+						
+					else
+						return BTResult.failure
+					end
+					
+					if parameters.getAt("add.hide", "").equals("true")
+						stashable.getElement().setVisible(false)
+						stashable.getElement().setTouchable(false)
+					end
+					
+					pInstance.add(stashable)
+				end
+				
+				return BTResult.success
+			end
+		end
+		
+		/**
 		 * \brief Behavior tree action/condition "inventory{(id)}.check".
 		 * \version 1.26
 		 */
