@@ -35,16 +35,14 @@ pin Dragengine.Utils
  * Provides component support to element class without subclassing from a specific class.
  */
 class ECComposeComponent
-	var ECPModel pModel
+	var ECPModel pModel, pAudioModel
 	var ECPSkin pSkin
 	var ECPRig pRig
 	var ECPOcclusionMesh pOcclusionMesh
-	var ECPModel pAudioModel
 	var ECPTextureReplacementList pTextureReplacements
-	var ECPBoolean pRenderEnvMap, pAffectsAudio
+	var ECPBoolean pRenderEnvMap, pAffectsAudio, pEnableGI
 	var ECPLayerMask pLayerMask, pLayerMaskRenderEnvMap, pLayerMaskAffectsAudio
 	var ECPEnumeration pHintMovement
-	var ECPBoolean pEnableGI
 	var ECPInteger pHintGIImportance
 	var String pPrefix
 	
@@ -55,8 +53,8 @@ class ECComposeComponent
 	 * Adds all properties to \em ownerClass. If you do not want a property to be configurable
 	 * using XML subclassing use ownerClass.removeProperty() to remove them.
 	 */
-	func new(ElementClass ownerClass) \
-	this(ownerClass, ECPTextureReplacementList.new("textureReplacements"), "component.")
+	func new(ElementClass ownerClass) this(ownerClass,\
+	ECPTextureReplacementList.new("textureReplacements"), "component.")
 	end
 	
 	/**
@@ -65,8 +63,8 @@ class ECComposeComponent
 	 * Adds all properties to \em ownerClass. If you do not want a property to be configurable
 	 * using XML subclassing use ownerClass.removeProperty() to remove them.
 	 */
-	func new(ElementClass ownerClass, String prefix) \
-	this(ownerClass, ECPTextureReplacementList.new("textureReplacements"), prefix)
+	func new(ElementClass ownerClass, String prefix) this(ownerClass,\
+	ECPTextureReplacementList.new("textureReplacements"), prefix)
 	end
 	
 	/**
@@ -120,7 +118,6 @@ class ECComposeComponent
 		
 		pPrefix = prefix
 	end
-	
 	
 	
 	/** \brief Model resource. */

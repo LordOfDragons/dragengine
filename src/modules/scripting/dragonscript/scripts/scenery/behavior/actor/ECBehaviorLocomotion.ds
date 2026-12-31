@@ -1169,7 +1169,7 @@ class ECBehaviorLocomotion extends DefaultECBehavior
 					return ""
 				end
 				
-				var Array parts = parameters.split(",")
+				var Array parts = parameters.splitExact(",")
 				var String type = parts.getAt(0) cast String
 				var Object value
 				

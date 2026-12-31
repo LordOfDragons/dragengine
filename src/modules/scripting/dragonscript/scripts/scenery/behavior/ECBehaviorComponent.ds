@@ -22,13 +22,13 @@
  * SOFTWARE.
  */
 
-
 namespace Dragengine.Scenery
-
 pin Dragengine.Gui
 pin Dragengine.LoadSave
 pin Dragengine.Preloading
 pin Dragengine.Utils
+pin Dragengine.BehaviorTreeSystem
+pin Dragengine.Gui.Events
 
 
 /**
@@ -43,7 +43,7 @@ pin Dragengine.Utils
  * 
  * \code{.ds}
  * class MyElement extends BehaviorElementClass
- *    public func new()
+ *    func new()
  *       ECBehaviorComponent.new(this, null)
  *       ECBehaviorComponent.new(this, null, "subComponent")
  *    end
@@ -72,7 +72,7 @@ pin Dragengine.Utils
  * 
  * \code{.ds}
  * class MyElementClass extends BehaviorElementClass
- *    public func new()
+ *    func new()
  *       var ECBehaviorCollider collider = ECBehaviorCollider.new(this, null)
  *       // assign collision shape or collision rig to the collider
  *       ECBehaviorComponent.new(this, collider)
@@ -87,7 +87,7 @@ pin Dragengine.Utils
  * 
  * \code{.ds}
  * class MyElementClass extends BehaviorElementClass
- *    public func new()
+ *    func new()
  *       var ECBehaviorComponent component = ECBehaviorComponent.new(this, null)
  *       ECBehaviorCollider.new(this, component)
  *    end
@@ -140,7 +140,6 @@ class ECBehaviorComponent extends DefaultECBehavior
 		func ECBehavior addBehavior(BehaviorElementClass eclass, String id, Dictionary parameters)
 			var ECBehaviorComponent behavior = ECBehaviorComponent.new(eclass,\
 				ECBehaviorCollider.getBehaviorIn(eclass), id)
-			getHelper().setPropertiesFromParameters(eclass, parameters, "component", id)
 			
 			if parameters.has("layerMask")
 				behavior.getComponent().getLayerMaskProperty().setLayerMask(\
@@ -158,22 +157,22 @@ class ECBehaviorComponent extends DefaultECBehavior
 					decodeLayerMask(parameters.getAt("layerMaskAffectsAudio") cast String))
 			end
 			
+			getHelper().setPropertiesFromParameters(eclass, parameters, "component", id)
+			
 			return behavior
 		end
 	end
 	
 	/** \brief Behavior instance. */
 	class Instance extends DefaultECBehaviorInstance
-		private var ECBehaviorComponent pECBehavior
-		private var Component pComponent
-		
+		var ECBehaviorComponent pECBehavior
+		var Component pComponent
 		
 		
 		/** \brief Create element. */
-		public func new(ECBehaviorComponent ecbehavior, BehaviorElement element) super(element)
+		func new(ECBehaviorComponent ecbehavior, BehaviorElement element) super(element)
 			pECBehavior = ecbehavior
 		end
-		
 		
 		
 		/** \brief Initialize element from stub. */
@@ -242,22 +241,20 @@ class ECBehaviorComponent extends DefaultECBehavior
 		end
 		
 		
-		
 		/** \brief Behavior. */
-		public func ECBehaviorComponent getECBehavior()
+		func ECBehaviorComponent getECBehavior()
 			return pECBehavior
 		end
 		
 		/** \brief Texture replacements. */
-		public func TextureReplacementList getTextureReplacements()
+		func TextureReplacementList getTextureReplacements()
 			return pECBehavior.getComponent().getTextureReplacements().getList()
 		end
 		
 		/** \brief Component. */
-		public func Component getComponent()
+		func Component getComponent()
 			return pComponent
 		end
-		
 		
 		
 		/**
@@ -266,7 +263,7 @@ class ECBehaviorComponent extends DefaultECBehavior
 		 * If component texture is set and skîn is assigned returns component texture skin.
 		 * Otherwise returns component skin.
 		 */
-		public func Skin getUsedSkin(String texture)
+		func Skin getUsedSkin(String texture)
 			if pComponent == null
 				return null
 			end
@@ -290,7 +287,7 @@ class ECBehaviorComponent extends DefaultECBehavior
 		 * If component texture is set and skîn is assigned returns component texture skin.
 		 * Otherwise returns component skin.
 		 */
-		public func Skin getUsedSkin(String texture, ObjectReference textureNumber)
+		func Skin getUsedSkin(String texture, ObjectReference textureNumber)
 			if pComponent == null
 				return null
 			end
@@ -312,23 +309,19 @@ class ECBehaviorComponent extends DefaultECBehavior
 		end
 		
 		
-		
-		/** \brief State changed (visble, touchable). */
-		public func void stateChanged()
+		func void stateChanged()
 			if pComponent != null
 				pComponent.setVisible(getElement().getVisible())
 			end
 		end
 		
-		/** \brief Add element to game world. */
-		public func void addToGameWorld()
+		func void addToGameWorld()
 			if pComponent != null
 				getElement().getGameWorld().getWorld().addComponent(pComponent)
 			end
 		end
 		
-		/** \brief Remove element from game world. */
-		public func void removeFromGameWorld()
+		func void removeFromGameWorld()
 			if pComponent != null
 				getElement().getGameWorld().getWorld().removeComponent(pComponent)
 			end
@@ -336,10 +329,8 @@ class ECBehaviorComponent extends DefaultECBehavior
 	end
 	
 	
-	
-	private var ECComposeComponent pComponent
-	private var ECBehaviorCollider pCollider
-	
+	var ECComposeComponent pComponent
+	var ECBehaviorCollider pCollider
 	
 	
 	/**
@@ -347,16 +338,15 @@ class ECBehaviorComponent extends DefaultECBehavior
 	 * 
 	 * These values are optional and can be null: \em collider.
 	 */
-	public func new(BehaviorElementClass eclass, ECBehaviorCollider collider) \
-	this(eclass, collider, "")
+	func new(BehaviorElementClass eclass, ECBehaviorCollider collider) this(eclass, collider, "")
 	end
 	
-	public func new(BehaviorElementClass eclass, ECBehaviorCollider collider, String id) \
+	func new(BehaviorElementClass eclass, ECBehaviorCollider collider, String id) \
 	this(eclass, collider, id, id.empty() if "component." else "component(" + id + ").")
 	end
 	
-	public func new(BehaviorElementClass eclass, ECBehaviorCollider collider, \
-	String id, String prefix) super(eclass, id)
+	func new(BehaviorElementClass eclass, ECBehaviorCollider collider, String id, String prefix)\
+	super(eclass, id)
 		pCollider = collider
 		
 		pComponent = ECComposeComponent.new(eclass, \
@@ -371,23 +361,21 @@ class ECBehaviorComponent extends DefaultECBehavior
 	end
 	
 	/** \brief Dispose of behavior. */
-	public func void dispose()
+	func void dispose()
 		pCollider = null
 		super.dispose()
 	end
 	
 	
-	
 	/** \brief Composeable component for element class. */
-	public func ECComposeComponent getComponent()
+	func ECComposeComponent getComponent()
 		return pComponent
 	end
 	
 	/** \brief Collider behavior. */
-	public func ECBehaviorCollider getCollider()
+	func ECBehaviorCollider getCollider()
 		return pCollider
 	end
-	
 	
 	
 	/**
@@ -395,7 +383,7 @@ class ECBehaviorComponent extends DefaultECBehavior
 	 * 
 	 * If \em model, \em skin or \em rig are null the respective path is not set.
 	 */
-	public  func void setCommonPath(String model, String skin, String rig)
+	func void setCommonPath(String model, String skin, String rig)
 		if model != null
 			pComponent.getModel().setPath(model)
 		end
@@ -420,7 +408,7 @@ class ECBehaviorComponent extends DefaultECBehavior
 	 * 
 	 * If \em model, \em skin or \em rig are null the respective path is not set.
 	 */
-	public  func void setCommonPath(String directory, String model, String skin, String rig)
+	func void setCommonPath(String directory, String model, String skin, String rig)
 		if model != null
 			pComponent.getModel().setPath(File.absolutePath(model, directory).getPath())
 		end
@@ -438,8 +426,8 @@ class ECBehaviorComponent extends DefaultECBehavior
 	 * If \em model, \em skin, \em rig, \em occlusionMesh or \em audioModel are null the
 	 * respective path is not set.
 	 */
-	public  func void setAllPath(String model, String skin, String rig, \
-	String occlusionMesh, String audioModel)
+	func void setAllPath(String model, String skin, String rig, String occlusionMesh,\
+	String audioModel)
 		setCommonPath(model, skin, rig)
 		if occlusionMesh != null
 			pComponent.getOcclusionMesh().setPath(occlusionMesh)
@@ -466,8 +454,8 @@ class ECBehaviorComponent extends DefaultECBehavior
 	 * If \em model, \em skin, \em rig, \em occlusionMesh or \em audioModel are null the
 	 * respective path is not set.
 	 */
-	public  func void setAllPath(String directory, String model, String skin, \
-	String rig, String occlusionMesh, String audioModel)
+	func void setAllPath(String directory, String model, String skin, String rig,\
+	String occlusionMesh, String audioModel)
 		setCommonPath(directory, model, skin, rig)
 		if occlusionMesh != null
 			pComponent.getOcclusionMesh().setPath(File.absolutePath(occlusionMesh, directory).getPath())
@@ -488,41 +476,39 @@ class ECBehaviorComponent extends DefaultECBehavior
 	 * componentBehavior.getComponent().getTextureReplacements().getList().add(replacement)
 	 * \endcode
 	 */
-	public func void addTextureReplacement(String name, String pathSkin)
+	func void addTextureReplacement(String name, String pathSkin)
 		var TextureReplacement replacement = TextureReplacement.new(name)
 		replacement.setPath(pathSkin)
 		pComponent.getTextureReplacements().getList().add(replacement)
 	end
 	
-	public func void addTextureReplacement(String name, String pathSkin, Vector2 tcScale)
+	func void addTextureReplacement(String name, String pathSkin, Vector2 tcScale)
 		var TextureReplacement replacement = TextureReplacement.new(name)
 		replacement.setPath(pathSkin)
 		replacement.setTransform(TexMatrix2.newScaling(tcScale))
 		pComponent.getTextureReplacements().getList().add(replacement)
 	end
 	
-	public func void addTextureReplacement(String name, String pathSkin, Color tint)
+	func void addTextureReplacement(String name, String pathSkin, Color tint)
 		var TextureReplacement replacement = TextureReplacement.new(name)
 		replacement.setPath(pathSkin)
 		replacement.setColorTint(tint)
 		pComponent.getTextureReplacements().getList().add(replacement)
 	end
 	
-	public func void addTextureReplacement(String name, String pathSkin, Vector2 tcScale, Color tint)
+	func void addTextureReplacement(String name, String pathSkin, Vector2 tcScale, Color tint)
 		var TextureReplacement replacement = TextureReplacement.new(name)
 		replacement.setPath(pathSkin)
 		replacement.setTransform(TexMatrix2.newScaling(tcScale))
 		replacement.setColorTint(tint)
 		pComponent.getTextureReplacements().getList().add(replacement)
 	end
-	
 	
 	
 	/** \brief Get instance in element from owner element class. */
-	public func Instance instance(BehaviorElement element)
+	func Instance instance(BehaviorElement element)
 		return element.getInstanceAt(getInstanceIndex()) cast Instance
 	end
-	
 	
 	
 	/**
@@ -531,7 +517,7 @@ class ECBehaviorComponent extends DefaultECBehavior
 	 * Use this method to check if a particular BehaviorElementClass contains a behavior
 	 * of type ECBehaviorCollider.
 	 */
-	static public func ECBehaviorComponent getBehaviorIn(BehaviorElementClass eclass)
+	static func ECBehaviorComponent getBehaviorIn(BehaviorElementClass eclass)
 		return eclass.findBehavior(block ECBehaviorComponent each
 			return true
 		end) cast ECBehaviorComponent
@@ -543,7 +529,7 @@ class ECBehaviorComponent extends DefaultECBehavior
 	 * Use this method to check if a particular BehaviorElementClass contains a behavior
 	 * of type ECBehaviorComponent with specific identifier.
 	 */
-	static public func ECBehaviorComponent getBehaviorIn(BehaviorElementClass eclass, String id)
+	static func ECBehaviorComponent getBehaviorIn(BehaviorElementClass eclass, String id)
 		return eclass.findBehavior(block ECBehaviorComponent each
 			return each.getID().equals(id)
 		end) cast ECBehaviorComponent
@@ -555,12 +541,11 @@ class ECBehaviorComponent extends DefaultECBehavior
 	 * Returns list contains ECBehaviorComponent behaviors in the order they have
 	 * been created in the element.
 	 */
-	static public func Array getAllBehaviorsIn(BehaviorElementClass eclass)
+	static func Array getAllBehaviorsIn(BehaviorElementClass eclass)
 		return eclass.collectBehaviors(block ECBehaviorComponent each
 			return true
 		end)
 	end
-	
 	
 	
 	/**
@@ -570,7 +555,7 @@ class ECBehaviorComponent extends DefaultECBehavior
 	 * of type ECBehaviorComponent.Instance . If more than one instance is present returns
 	 * the first instance.
 	 */
-	static public func Instance getInstanceIn(BehaviorElement element)
+	static func Instance getInstanceIn(BehaviorElement element)
 		return element.findInstance(block Instance each
 			return true
 		end) cast Instance
@@ -582,7 +567,7 @@ class ECBehaviorComponent extends DefaultECBehavior
 	 * Use this method to check if a particular BehaviorElement contains a behavior instance
 	 * of type ECBehaviorComponent.Instance with specific identifier.
 	 */
-	static public func Instance getInstanceIn(BehaviorElement element, String id)
+	static func Instance getInstanceIn(BehaviorElement element, String id)
 		return element.findInstance(block Instance each
 			return each.getECBehavior().getID().equals(id)
 		end) cast Instance
@@ -594,16 +579,15 @@ class ECBehaviorComponent extends DefaultECBehavior
 	 * Returns list contains ECBehaviorComponent.Instance instances in the order they have
 	 * been created in the element.
 	 */
-	static public func Array getAllInstancesIn(BehaviorElement element)
+	static func Array getAllInstancesIn(BehaviorElement element)
 		return element.collectInstances(block Instance each
 			return true
 		end)
 	end
 	
 	
-	
 	/** \brief Create Behavior instance. */
-	public func ECBehaviorInstance createInstance(BehaviorElement element)
+	func ECBehaviorInstance createInstance(BehaviorElement element)
 		return Instance.new(this, element)
 	end
 end

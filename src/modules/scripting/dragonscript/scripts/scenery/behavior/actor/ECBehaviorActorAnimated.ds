@@ -446,7 +446,7 @@ class ECBehaviorActorAnimated extends DefaultECBehavior
 			end
 			
 			func String resolveTag(String parameters, Object context)
-				var Array parts = parameters.split(",")
+				var Array parts = parameters.splitExact(",")
 				var String type = parts.getAt(0) cast String
 				var AnimatorController controller
 				var Object value

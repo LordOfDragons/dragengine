@@ -586,7 +586,7 @@ class ECBehaviorParameterTable extends DefaultECBehavior
 			end
 			
 			func String resolveTag(String parameters, Object context)
-				var Array parts = parameters.split(",")
+				var Array parts = parameters.splitExact(",")
 				var Object value
 				
 				var ParameterTableEntry entry = pInstance.getParameterTable().\

@@ -148,7 +148,7 @@ class DefaultECBehaviorInstance implements ECBehaviorInstance
 	 * super calling it.
 	 */
 	func void readFromFile(PersistencyEnvironment env, FileReader reader)
-		if reader.readByte() !=  0 // version
+		if reader.readByte() != 0 // version
 			throw EInvalidParam.new("unsupported version")
 		end
 	end

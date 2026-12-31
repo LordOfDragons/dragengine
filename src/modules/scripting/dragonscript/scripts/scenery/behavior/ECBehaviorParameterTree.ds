@@ -179,7 +179,7 @@ class ECBehaviorParameterTree extends DefaultECBehavior
 					return ""
 				end
 				
-				var Array parts = parameters.split(",")
+				var Array parts = parameters.splitExact(",")
 				
 				var Object value = ptree.getChainedValue((parts.getAt(0) cast String).split(";"), null)
 				if value == null and parts.getCount() > 1

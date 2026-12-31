@@ -41,7 +41,7 @@ class BTSMTRAppConfig implements TagResolverRule
 	end
 	
 	func String resolveTag(String parameters, Object context)
-		var Array parts = parameters.split(",")
+		var Array parts = parameters.splitExact(",")
 		
 		var Object value = BaseGameApp.getApp().getConfiguration().\
 			getChainedValue((parts.getAt(0) cast String).split(";"), null)

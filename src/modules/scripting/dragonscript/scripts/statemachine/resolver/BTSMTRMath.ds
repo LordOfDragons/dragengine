@@ -117,7 +117,7 @@ class BTSMTRMath implements TagResolverRule
 	end
 	
 	func String resolveTag(String parameters, Object context)
-		var Array parts = parameters.split(",")
+		var Array parts = parameters.splitExact(",")
 		var String type = parts.getAt(0) cast String
 		parts = parts.map(1, parts.getCount(), block String each: return each.trimBoth(): end)
 		
