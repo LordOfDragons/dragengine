@@ -675,6 +675,57 @@ class ECBehaviorStateMachine extends DefaultECBehavior
 			end
 		end
 		
+		/** Resolver rule "eventElement". */
+		private class BTSMResolveEventElement implements TagResolverRule
+			var Instance pInstance
+			
+			func new(Instance instance)
+				pInstance = instance
+			end
+			
+			func String resolveTag(String parameters, Object context)
+				var BehaviorElement element =\
+					ECBehaviorStateMachine.getEventParameterElement(context cast SMContext)
+				if element == null
+					return ""
+				end
+				
+				var Array parts = parameters.splitExact(",")
+				var String type = parts.getAt(0) cast String
+				var Object value
+				
+				if type.equals("parameterTree")
+					var ECBehaviorParameterTree.Instance behavior =\
+						ECBehaviorParameterTree.getInstanceIn(element)
+					if behavior != null
+						var ParameterTree ptree = behavior.getDataPathTree()
+						if ptree != null
+							value = ptree.getChainedValue((parts.getAt(1) cast String).split(";"), null)
+							if value == null and parts.getCount() > 2
+								value = parts.getAt(2)
+							end
+						end
+					end
+					
+				elif type.equals("parameterTable")
+					var ECBehaviorParameterTable.Instance behavior =\
+						ECBehaviorParameterTable.getInstanceIn(element)
+					if behavior != null
+						var ParameterTableEntry entry = behavior.getParameterTable().\
+							getAtOrNull(parts.getAt(0) cast String)
+						if entry != null
+							value = entry.getValue()
+							if value == null and parts.getCount() > 2
+								value = parts.getAt(2)
+							end
+						end
+					end
+				end
+				
+				return value != null if value.toString() else ""
+			end
+		end
+		
 		
 		var ECBehaviorStateMachine pECBehavior
 		var StateMachine pStateMachine
@@ -752,6 +803,7 @@ class ECBehaviorStateMachine extends DefaultECBehavior
 			resolver.addRule("app.setting", BTSMTRAppSetting.new())
 			resolver.addRule("math", BTSMTRMath.new())
 			resolver.addRule("string", BTSMTRString.new())
+			resolver.addRule("eventElement", BTSMResolveEventElement.new(this))
 			
 			pECBehavior.setActionsConditions(this)
 			

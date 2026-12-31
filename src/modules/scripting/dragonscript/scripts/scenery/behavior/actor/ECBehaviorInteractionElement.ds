@@ -227,6 +227,56 @@ class ECBehaviorInteractionElement extends DefaultECBehavior
 			end
 		end
 		
+		/** Resolver rule "interactionElement{(id)}". */
+		private class BTSMResolve implements TagResolverRule
+			var Instance pInstance
+			
+			func new(Instance instance)
+				pInstance = instance
+			end
+			
+			func String resolveTag(String parameters, Object context)
+				var BehaviorElement element = pInstance.getInteractionElement()
+				if element == null
+					return ""
+				end
+				
+				var Array parts = parameters.splitExact(",")
+				var String type = parts.getAt(0) cast String
+				var Object value
+				
+				if type.equals("parameterTree")
+					var ECBehaviorParameterTree.Instance behavior =\
+						ECBehaviorParameterTree.getInstanceIn(element)
+					if behavior != null
+						var ParameterTree ptree = behavior.getDataPathTree()
+						if ptree != null
+							value = ptree.getChainedValue((parts.getAt(1) cast String).split(";"), null)
+							if value == null and parts.getCount() > 2
+								value = parts.getAt(2)
+							end
+						end
+					end
+					
+				elif type.equals("parameterTable")
+					var ECBehaviorParameterTable.Instance behavior =\
+						ECBehaviorParameterTable.getInstanceIn(element)
+					if behavior != null
+						var ParameterTableEntry entry = behavior.getParameterTable().\
+							getAtOrNull(parts.getAt(0) cast String)
+						if entry != null
+							value = entry.getValue()
+							if value == null and parts.getCount() > 2
+								value = parts.getAt(2)
+							end
+						end
+					end
+				end
+				
+				return value != null if value.toString() else ""
+			end
+		end
+		
 		/**
 		 * \brief Conversation command/condition.
 		 * 
@@ -360,6 +410,7 @@ class ECBehaviorInteractionElement extends DefaultECBehavior
 				var ECComposeBTSM.Instance btsms = ECComposeBTSM.Instance.new(element, pECBehavior.getBTSMs())
 				btsms.addAllAction(prefix, "update", BTAUpdate.new(this))
 				btsms.addAllActionCondition(prefix, "check", BTACheck.new(this, prefix))
+				btsms.addAllTagResolveRule("", prefix.substring(0, -1), BTSMResolve.new(this))
 			end
 		end
 		
