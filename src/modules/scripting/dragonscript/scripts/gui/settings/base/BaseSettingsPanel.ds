@@ -285,7 +285,7 @@ class BaseSettingsPanel extends Panel
 			return each.getSetting() == setting
 		end) cast Setting
 		if entry != null
-			pModelInfoText.setText(setting.getInfoText(entry.getEditor()))
+			pModelInfoText.setText(translate(setting.getInfoText(entry.getEditor())))
 		end
 	end
 	
