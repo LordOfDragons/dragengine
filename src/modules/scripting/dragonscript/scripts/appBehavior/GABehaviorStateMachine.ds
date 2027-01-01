@@ -387,6 +387,16 @@ class GABehaviorStateMachine extends DefaultGABehavior
 					window.setCameraDirector(null)
 				end
 			end
+			
+			value = parameters.getAt("updateGameWorld", null)
+			if value != null
+				window.setUpdateGameWorld(value.equals("true"))
+			end
+			
+			value = parameters.getAt("updateCameraDirector", null)
+			if value != null
+				window.setUpdateCameraDirector(value.equals("true"))
+			end
 		end
 		
 		func void runCameraDirectorPlayerControlledActor(WindowGameWorld window, Dictionary parameters)
@@ -763,6 +773,16 @@ class GABehaviorStateMachine extends DefaultGABehavior
 			var Object value = parameters.getAt("windowGameWorld.visible", null)
 			if value != null
 				result &= window.getVisible() == value.equals("true")
+			end
+			
+			value = parameters.getAt("windowGameWorld.updateGameWorld", null)
+			if value != null
+				result &= window.getUpdateGameWorld() == value.equals("true")
+			end
+			
+			value = parameters.getAt("windowGameWorld.updateCameraDirector", null)
+			if value != null
+				result &= window.getUpdateCameraDirector() == value.equals("true")
 			end
 			
 			value = parameters.getAt("windowGameWorld.condition", null) cast String
