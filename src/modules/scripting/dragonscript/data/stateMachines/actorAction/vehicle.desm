@@ -492,6 +492,20 @@
 	
 	
 	<!--
+	Basic initialization done upon receiving "activate" event.
+	
+	Includes "shared.init.inputLocomotion" and "shared.init.inputLocomotion.player".
+	
+	Imported by adding this line to your transition:
+	<import>shared.created.activate</import>
+	-->
+	<state id='shared.created.activate'>
+		<import>shared.init.inputLocomotion</import>
+		<import>shared.init.inputLocomotion.player</import>
+	</state>
+	
+	
+	<!--
 	Initial state. Waits for "activate" or "activateWhileLoading" to transition into "ground" state.
 	-->
 	<state id='created'>
@@ -505,12 +519,10 @@
 			contains comments on how to init these values manually. You can also import the state
 			then manually adjust specific values.
 			-->
-			<import>shared.init.inputLocomotion</import>
-			<import>shared.init.inputLocomotion.player</import>
+			<import>shared.created.activate</import>
 		</transition>
 		
-		<transition event='activateWhileLoading' state='ground'>
-		</transition>
+		<transition event='activateWhileLoading' state='ground'/>
 	</state>
 	
 	

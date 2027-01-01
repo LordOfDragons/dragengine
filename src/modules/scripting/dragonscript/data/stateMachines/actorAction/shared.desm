@@ -257,5 +257,4 @@
 			<parameter name='ai.actionFinished'>failure</parameter>
 		</enterAction>
 	</state>
-	
 </stateMachine>
