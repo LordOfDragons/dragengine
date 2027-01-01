@@ -188,7 +188,8 @@ class DefaultBindingHelper
 		
 		pAxisBindings.forEach(block Binding each
 			if each.getDeviceID().equals(id)
-				var Binding binding = pBindingManager.findAxisBinding(id, each.getSourceID())
+				var Binding binding = pBindingManager.findAxisBinding(\
+					id, each.getSourceID(), each.getCommand())
 				if binding == null
 					pBindingManager.addAxisBinding(each)
 				end
@@ -197,7 +198,8 @@ class DefaultBindingHelper
 		
 		pButtonBindings.forEach(block Binding each
 			if each.getDeviceID().equals(id)
-				var Binding binding = pBindingManager.findButtonBinding(id, each.getSourceID())
+				var Binding binding = pBindingManager.findButtonBinding(\
+					id, each.getSourceID(), each.getCommand())
 				if binding == null
 					pBindingManager.addButtonBinding(each)
 				end

@@ -200,8 +200,28 @@ class BindingManager
 	/** \brief Find axis binding matching device and source. */
 	func Binding findAxisBinding(String deviceID, String axisID)
 		return pAxisBindings.find(block Binding each
-			return each.getDeviceID().equals(deviceID) \
-				and each.getSourceID().equals(axisID)
+			return each.getDeviceID().equals(deviceID) and each.getSourceID().equals(axisID)
+		end) cast Binding
+	end
+	
+	/**
+	 * \brief Find axis binding matching device and command.
+	 * \version 1.36
+	 */
+	func Binding findAxisBinding(String deviceID, Command command)
+		return pAxisBindings.find(block Binding each
+			return each.getDeviceID().equals(deviceID) and each.getCommand() == command
+		end) cast Binding
+	end
+	
+	/**
+	 * \brief Find axis binding matching device and source or command.
+	 * \version 1.36
+	 */
+	func Binding findAxisBinding(String deviceID, String sourceID, Command command)
+		return pAxisBindings.find(block Binding each
+			return each.getDeviceID().equals(deviceID)\
+				and (each.getSourceID().equals(sourceID) or each.getCommand() == command)
 		end) cast Binding
 	end
 	
@@ -303,6 +323,27 @@ class BindingManager
 	func Binding findButtonBinding(String deviceID, String buttonID)
 		return pButtonBindings.find(block Binding each
 			return each.getDeviceID().equals(deviceID) and each.getSourceID().equals(buttonID)
+		end) cast Binding
+	end
+	
+	/**
+	 * \brief Find button binding matching device and command.
+	 * \version 1.36
+	 */
+	func Binding findButtonBinding(String deviceID, Command command)
+		return pButtonBindings.find(block Binding each
+			return each.getDeviceID().equals(deviceID) and each.getCommand() == command
+		end) cast Binding
+	end
+	
+	/**
+	 * \brief Find button binding matching device and source or command.
+	 * \version 1.36
+	 */
+	func Binding findButtonBinding(String deviceID, String sourceID, Command command)
+		return pButtonBindings.find(block Binding each
+			return each.getDeviceID().equals(deviceID)\
+				and (each.getSourceID().equals(sourceID) or each.getCommand() == command)
 		end) cast Binding
 	end
 	
