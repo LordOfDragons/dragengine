@@ -251,5 +251,5 @@ void deAnimationManager::SystemAnimatorUnload(){
 
 
 void deAnimationManager::RemoveResource(deResource *resource){
-	pAnimations.Remove(resource);
+	pAnimations.RemoveIfPresent(resource);
 }
