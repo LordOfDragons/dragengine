@@ -31,6 +31,7 @@ pin Dragengine.Scenery
 pin Dragengine.CameraDirectors
 pin Dragengine.Preloading
 pin Dragengine.BehaviorTreeSystem
+pin Dragengine.LoadSave
 
 /**
  * \brief Game app behavior adding state machine support.
@@ -1147,6 +1148,25 @@ class GABehaviorStateMachine extends DefaultGABehavior
 	/** \brief Create context. */
 	protected func SMContext createContext(StateMachine stateMachine)
 		return SMContext.new(stateMachine)
+	end
+	
+	
+	func void readFromFile(PersistencyEnvironment env, FileReader reader)
+		select reader.readByte()
+		case 0
+			setStateMachine(reader.readVarString())
+			pContext.readFromFile(env, reader)
+			
+		else
+			throw EInvalidParam.new("unsupported version")
+		end
+	end
+	
+	func void writeToFile(PersistencyEnvironment env, FileWriter writer)
+		writer.writeByte(0)
+		writer.writeVarString(pStateMachine != null and pStateMachine.getFilename() != null\
+			if pStateMachine.getFilename() else "")
+		pContext.writeToFile(env, writer)
 	end
 	
 	

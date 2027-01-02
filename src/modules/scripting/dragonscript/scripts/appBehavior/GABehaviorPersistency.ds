@@ -1,0 +1,80 @@
+/*
+ * MIT License
+ *
+ * Copyright (C) 2027, DragonDreams GmbH (info@dragondreams.ch)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+namespace Dragengine
+pin Dragengine.LoadSave
+
+
+/**
+ * \brief Interface for application behaviors supporting persistency.
+ * \version 1.36
+ * 
+ * Allows BaseGameApp to persist behaviors in a backward and future expansion compatible way.
+ * Such behaviors needs to provide a unique behavior identifier saved together with the behavior
+ * data. While loading the behavior data is matched by using this behavior identifier.
+ * 
+ * Furthermore if a behavior data block does not match any behavior all behaviors are asked if
+ * they know how to load the behavior data block although not belonging to them. This is required
+ * if a user replaces a behavior with another behavior providing the same but enhanced behavior.
+ * Typically these behaviors are subclass of the replaced behavior. They can be written to support
+ * reading the behavior data block of the super class they enhance to avoid breaking save files
+ * if possible.
+ */
+interface GABehaviorPersistency
+	/**
+	 * \brief Read behavior from file.
+	 */
+	func void readFromFile(PersistencyEnvironment env, FileReader reader)
+	
+	/**
+	 * \brief Write behavior to file.
+	 */
+	func void writeToFile(PersistencyEnvironment env, FileWriter writer)
+	
+	/**
+	 * \brief Unique persistency identifier of behavior.
+	 * 
+	 * Has to return a string which is unique for use in persistency. This string will be stored
+	 * while persisting the behavior. This allows to assign restored behavior data to the correct
+	 * behavior if present.
+	 */
+	func String getPersistencyID()
+	
+	/**
+	 * \brief Behavior supports loading instance data of another behavior.
+	 * 
+	 * Returns true if this behavior supports loading data of another behavior matching behavior
+	 * identifier. Called for all behaviors if a data block is encountered with a behavior
+	 * identifier not matching any behaviors.
+	 */
+	func bool supportsPersistencyID(String identifier)
+	
+	/**
+	 * \brief Load instance data of another behavior.
+	 * 
+	 * Called if \ref #supportsPersistencyID(String) returns true for "identifier".
+	 * Requests behavior to load the supported data block into "behavior".
+	 */
+	func void loadSupportedData(String identifier, PersistencyEnvironment env, FileReader reader)
+end

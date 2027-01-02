@@ -1274,6 +1274,16 @@ class BaseGameApp extends Game
 		return pBehaviors.collectCastable(ablock)
 	end
 	
+	/**
+	 * \brief Persistency behavior with matching \ref GABehaviorPersistency#getPersistencyID() or null.
+	 * \version 1.36
+	 */
+	func GABehaviorPersistency getPersistencyBehaviorWith(String id)
+		return pBehaviors.findCastable(block GABehaviorPersistency each
+			return id.equals(each.getPersistencyID())
+		end) cast GABehaviorPersistency
+	end
+	
 	
 	/**
 	 * \brief Add default binding updater.
@@ -1829,6 +1839,73 @@ class BaseGameApp extends Game
 	 */
 	protected func void createAppBehaviors()
 	end
+	
+	/**
+	 * \brief Read behaviors from file.
+	 * \version 1.36
+	 */
+	func void readBehaviorsFromFile(PersistencyEnvironment env, FileReader reader)
+		select reader.readByte()
+		case 0
+			var int i, dataLength, count = reader.readVarUInt()
+			var GABehaviorPersistency behavior
+			var String identifier
+			
+			for i = 0 to count
+				identifier = reader.readVarString()
+				behavior = getPersistencyBehaviorWith(identifier)
+				dataLength = reader.readVarUInt()
+				
+				if behavior != null
+					behavior.readFromFile(env, reader)
+					
+				else
+					behavior = pBehaviors.findCastable(block GABehaviorPersistency each
+						return each.supportsPersistencyID(identifier)
+					end) cast GABehaviorPersistency
+					
+					if behavior != null
+						behavior.loadSupportedData(identifier, env, reader)
+						
+					else
+						reader.movePosition(dataLength)
+					end
+				end
+			end
+			
+		else
+			throw EInvalidParam.new("unsupported version")
+		end
+	end
+	
+	/**
+	 * \brief Write all behaviors to file.
+	 * \version 1.36
+	 */
+	func void writeBehaviorsToFile(PersistencyEnvironment env, FileWriter writer)
+		writeBehaviorsToFile(env, writer, pBehaviors)
+	end
+	
+	/**
+	 * \brief Write selected behaviors to file.
+	 * \version 1.36
+	 */
+	func void writeBehaviorsToFile(PersistencyEnvironment env, FileWriter writer, Array behaviors)
+		var MemoryFile behaviorData = MemoryFile.new("behaviorData")
+		
+		writer.writeByte(0)
+		
+		writer.writeVarUInt(behaviors.countCastable(block GABehaviorPersistency each
+			return true
+		end))
+		behaviors.forEachCastable(block GABehaviorPersistency each
+			each.writeToFile(env, behaviorData.getWriter(false))
+			writer.writeVarString(each.getPersistencyID())
+			writer.writeVarUInt(behaviorData.getSize())
+			writer.writeData(behaviorData.getReader())
+		end)
+	end
+	
 	
 	/**
 	 * \brief Load settings from saved settings or set default settings.

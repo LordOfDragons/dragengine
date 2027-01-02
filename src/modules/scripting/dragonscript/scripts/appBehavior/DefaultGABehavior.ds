@@ -24,6 +24,7 @@
 
 namespace Dragengine
 pin Dragengine.Commands
+pin Dragengine.LoadSave
 
 /**
  * \brief Default implementation of \ref GABehavior.
@@ -38,8 +39,8 @@ pin Dragengine.Commands
  * These actions are performed as outlined. All other data already initialized before app
  * behaviors are created should be modified during app behavior construction time.
  */
-class DefaultGABehavior implements GABehavior
-	var String pID
+class DefaultGABehavior implements GABehavior, GABehaviorPersistency
+	var String pID, pPersistencyID
 	
 	
 	/** \brief Create default behavior with empty identifier. */
@@ -51,8 +52,8 @@ class DefaultGABehavior implements GABehavior
 		if id == null
 			throw ENullPointer.new("id")
 		end
-		
 		pID = id
+		useClassNameAsPersistencyID()
 	end
 	
 	
@@ -75,5 +76,84 @@ class DefaultGABehavior implements GABehavior
 	end
 	
 	func void onAppActivate()
+	end
+	
+	
+	func String getPersistencyID()
+		return pPersistencyID
+	end
+	
+	func void setPersistencyID(String identifier)
+		if identifier == null
+			throw ENullPointer.new("identifier")
+		end
+		if identifier.empty()
+			throw EInvalidParam.new("identifier is empty string")
+		end
+		pPersistencyID = identifier
+	end
+	
+	func bool supportsPersistencyID(String identifier)
+		return false
+	end
+	
+	func void loadSupportedData(String identifier, PersistencyEnvironment env, FileReader reader)
+		throw EInvalidAction.new("not supported")
+	end
+	
+	/**
+	 * \brief Read behavior from file.
+	 * 
+	 * The default implementation reads a single byte expecting value 0 indicating version 0.
+	 * This allows subclasses to add persistency support by overwriting this method without
+	 * super calling it.
+	 */
+	func void readFromFile(PersistencyEnvironment env, FileReader reader)
+		if reader.readByte() != 0
+			throw EInvalidParam.new("unsupported version")
+		end
+	end
+	
+	/**
+	 * \brief Write behavior to file.
+	 * 
+	 * The default implementation writes a single byte of value 0 indicating version 0.
+	 * This allows subclasses to add persistency support by overwriting this method without
+	 * super calling it.
+	 */
+	func void writeToFile(PersistencyEnvironment env, FileWriter writer)
+		writer.writeByte(0)
+	end
+	
+	/**
+	 * \brief Set persistency identifier to "<class-name>:<identifier>".
+	 * \version 1.36
+	 * 
+	 * If identifier is empty string omits the double-colon.
+	 * 
+	 * \note Call this only during the constructor. Persistency identifier has to be static
+	 *       during the entire life time of the behavior.
+	 */
+	protected func void useClassNameAsPersistencyID()
+		pPersistencyID = className().splitExact('.').getAt(-1) cast String
+		if not pID.empty()
+			pPersistencyID = pPersistencyID + ":" + pID
+		end
+	end
+	
+	/**
+	 * \brief Set persistency identifier to "<fully-qualified-class-name>:<identifier>".
+	 * \version 1.36
+	 * 
+	 * If identifier is empty string omits the double-colon.
+	 * 
+	 * \note Call this only during the constructor. Persistency identifier has to be static
+	 *       during the entire life time of the behavior.
+	 */
+	protected func void useFullyQualifiedClassNameAsPersistencyID()
+		pPersistencyID = className()
+		if not pID.empty()
+			pPersistencyID = pPersistencyID + ":" + pID
+		end
 	end
 end

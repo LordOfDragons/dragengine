@@ -26,6 +26,7 @@ namespace Dragengine
 pin Dragengine.BehaviorTreeSystem
 pin Dragengine.StateMachineSystem
 pin Dragengine.Utils
+pin Dragengine.LoadSave
 
 /**
  * \brief Application behavior element adding timer support to behavior trees and state machines.
@@ -283,6 +284,42 @@ class GABehaviorTimers extends DefaultGABehavior
 	
 	func void onFrameUpdate(float elapsed)
 		updateTimers(elapsed)
+	end
+	
+	
+	func void readFromFile(PersistencyEnvironment env, FileReader reader)
+		pTimers.removeAll()
+		
+		select reader.readByte()
+		case 0
+			var int i, count = reader.readVarUInt()
+			var float timeout, remaining
+			var bool eventPending
+			var String name
+			
+			for i = 0 to count
+				name = reader.readVarString()
+				timeout = reader.readFloat()
+				remaining = reader.readFloat()
+				eventPending = env.readBool(reader)
+				pTimers.setAt(name, TrackedTimer.new(name, timeout, remaining, eventPending))
+			end
+			
+		else
+			throw EInvalidParam.new("unsupported version")
+		end
+	end
+	
+	func void writeToFile(PersistencyEnvironment env, FileWriter writer)
+		writer.writeByte(0)
+		
+		writer.writeVarUInt(pTimers.getCount())
+		pTimers.forEachValue(block TrackedTimer each
+			writer.writeVarString(each.getName())
+			writer.writeFloat(each.getTimeout())
+			writer.writeFloat(each.getRemaining())
+			env.writeBool(writer, each.getEventPending())
+		end)
 	end
 	
 	

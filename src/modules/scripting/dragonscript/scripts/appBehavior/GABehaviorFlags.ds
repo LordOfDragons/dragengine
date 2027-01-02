@@ -26,6 +26,7 @@ namespace Dragengine
 pin Dragengine.BehaviorTreeSystem
 pin Dragengine.StateMachineSystem
 pin Dragengine.Utils
+pin Dragengine.LoadSave
 
 /**
  * \brief Application behavior element adding flags support to behavior trees and state machines.
@@ -206,6 +207,36 @@ class GABehaviorFlags extends DefaultGABehavior
 			end
 		end)
 		return flags
+	end
+	
+	
+	func void readFromFile(PersistencyEnvironment env, FileReader reader)
+		pFlags.removeAll()
+		
+		select reader.readByte()
+		case 0
+			var int i, count = reader.readVarUInt()
+			for i = 0 to count
+				pFlags.setAt(reader.readVarString(), true)
+			end
+			
+		else
+			throw EInvalidParam.new("unsupported version")
+		end
+	end
+	
+	func void writeToFile(PersistencyEnvironment env, FileWriter writer)
+		writer.writeByte(0)
+		
+		writer.writeVarUInt(pFlags.count(block String name, bool flagged
+			return flagged
+		end))
+		
+		pFlags.forEach(block String name, bool flagged
+			if flagged
+				writer.writeVarString(name)
+			end
+		end)
 	end
 	
 	
