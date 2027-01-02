@@ -1,0 +1,274 @@
+/*
+ * MIT License
+ *
+ * Copyright (C) 2027, DragonDreams GmbH (info@dragondreams.ch)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+requires "Introspection"
+namespace Dragengine
+pin Dragengine.BehaviorTreeSystem
+pin Dragengine.StateMachineSystem
+pin Dragengine.Utils
+pin Dragengine.LoadSave
+pin Introspection
+pin Dragengine.Gui
+pin Dragengine.Gui.ModManagement
+
+/**
+ * \brief Application behavior adding modification support.
+ * \version 1.36
+ * 
+ * This behavior can be added only once.
+ * 
+ * Modifications have to implement the interface \ref Modification and are required to be located
+ * in the modification namespace. The modification namespace defaults to "Modifications" and can
+ * be changed using \ref BaseGameApp#getConfiguration() using string key
+ * "appBehavior/modifications/namespace".
+ * 
+ * Example configuration file:
+ * \code{.xml}
+ * <parameterTree>
+ *     <!-- other game configurations -->
+ *     
+ *     <!-- define namespace for modifications -->
+ *     <string path='appBehavior/modifications/namespace'>MyGame.Modifications</string>
+ * </parameterTree>
+ * \endcode
+ * 
+ * \see https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:gabehavior_modifications
+ */
+class GABehaviorModifications extends DefaultGABehavior
+	/** \brief Interface to be implemented by modifications. */
+	interface Modification
+		/** \brief Apply modification if supported. */
+		func void modify(String action, Object data)
+	end
+	
+	/** \brief Action "modifications.update". */
+	private class BTSMUpdate extends BTSMActionCondition
+		var GABehaviorModifications pInstance
+		
+		func new(GABehaviorModifications instance)
+			pInstance = instance
+		end
+		
+		func BTResult runActionShared(Object context, Dictionary parameters)
+			var Object value = parameters.getAt("modify", null)
+			if value != null
+				pInstance.modify(value cast String, parameters.getAt("modify.data", null))
+			end
+			
+			if parameters.has("manage")
+				pInstance.manage()
+			end
+			
+			return BTResult.success
+		end
+	end
+	
+	/** \brief Action/condition "modifications.check". */
+	private class BTSMCheck extends BTSMCondition
+		var GABehaviorModifications pInstance
+		
+		func new(GABehaviorModifications instance) super(instance.getPrefix())
+			pInstance = instance
+		end
+		
+		func bool evaluateConditionShared(String prefix, Object context, Dictionary parameters)
+			var bool result = true
+			return result
+		end
+	end
+	
+	
+	/**
+	 * \brief Global event send if modifications changed.
+	 * 
+	 * The event receives no additional data. The event is send by \ref #notifyModificationsChanged().
+	 */
+	public static var String eventModificationsChanged = "modifications.changed"
+	
+	
+	var String pPrefix
+	var GAComposeBTSM pBTSMs
+	var String pModificationNamespace
+	var Array pModifications
+	
+	
+	/** \brief Create behavior. */
+	func new()
+		pPrefix = "modifications."
+		pModificationNamespace = BaseGameApp.getApp().getConfiguration().getStringAt(\
+			"appBehavior/modifications/namespace", "Modifications")
+		pModifications = Array.new()
+		findModifications()
+	end
+	
+	func void initGame()
+		pBTSMs = GAComposeBTSM.new()
+		if pBTSMs.hasAny()
+			pBTSMs.addAllAction(pPrefix, "update", BTSMUpdate.new(this))
+			pBTSMs.addAllActionCondition(pPrefix, "check", BTSMCheck.new(this))
+		end
+	end
+	
+	func void cleanUp()
+		pModifications = null
+		pBTSMs = null
+	end
+	
+	
+	/** \brief Prefix. */
+	func String getPrefix()
+		return pPrefix
+	end
+	
+	/** \brief Composable component for state machines. */
+	func GAComposeBTSM getBTSM()
+		return pBTSMs
+	end
+	
+	/** \brief Get modification namespace. */
+	func String getModificationNamespace()
+		return pModificationNamespace
+	end
+	
+	/** \brief Set modification namespace. */
+	func void setModificationNamespace(String modificationNamespace)
+		if modificationNamespace == null
+			throw ENullPointer.new()
+		end
+		pModificationNamespace = modificationNamespace
+	end
+	
+	
+	/** \brief Count of modifications. */
+	func int getCount()
+		return pModifications.getCount()
+	end
+	
+	/** \brief Get modification at index. */
+	func Modification getAt(int index)
+		return pModifications.getAt(index) cast Modification
+	end
+	
+	/** \brief Visit modifications with block with parameter \ref Modification. */
+	func void forEach(Block ablock)
+		pModifications.forEach(ablock)
+	end
+	
+	/** \brief Run action on all modifications. */
+	func void modify(String action, Object data)
+		pModifications.forEach(block Modification each
+			each.modify(action, data)
+		end)
+	end
+	
+	/** \brief Show window to manage modifications. */
+	func void manage()
+		var Window window = BaseGameApp.getApp().getDesktop().getActiveWindow()
+		if window != null
+			manage(window)
+		end
+	end
+	
+	/** \brief Show window to manage modifications. */
+	func void manage(Window blockWindow)
+		if BaseGameApp.getApp().getBaseGameServices().getUserServiceCount() == 0
+			WindowDialog.message(blockWindow, "@UI.Modifications",\
+				"@UI.ModManagement.Message.NoModService", null, null, null)
+			return
+		end
+		
+		var MMWindowModManagement windowMM = MMWindowModManagement.new()
+		windowMM.setSize(blockWindow.getDesktop().getContainerSize() - Point.new(100, 100))
+		windowMM.setResultListener(WindowDialog.BlockResultListener.new(\
+			block MMPanelModManagement.ActivateModsResult result
+				if result == MMPanelModManagement.ActivateModsResult.activated
+					notifyModificationsChanged()
+				end
+			end))
+		windowMM.show(blockWindow, false, WindowModal.Placement.desktop)
+	end
+	
+	
+	/**
+	 * \brief Notify modifications changed.
+	 * 
+	 * Runs event "modifications.changed" on all \ref GABehaviorStateMachine and sends global
+	 * event "modifications.changed".
+	 */
+	func void notifyModificationsChanged()
+		pBTSMs.runEvent(pPrefix, "changed", this)
+		BaseGameApp.getApp().getGlobalEvents().sendEvent(eventModificationsChanged, this)
+	end
+	
+	
+	/** \brief Find modificaitons. */
+	private func void findModifications()
+		Engine.log("GABehaviorModifications: Find modifications")
+		
+		var Class ns
+		try
+			ns = Introspection.Class.new(pModificationNamespace)
+			
+		catch Exception e
+			return
+		end
+		
+		pModifications.removeAll()
+		
+		var int i, count = ns.getClassCount()
+		var Array emptyArray = Array.new()
+		for i = 0 to count
+			var Class c = ns.getClass(i)
+			if c.getClassType() != Class.CLASS
+				continue
+			end
+			
+			try
+				var Modification mod = c.getFunction("new", emptyArray).call(null, emptyArray) cast Modification
+				if mod == null
+					throw ENullPointer.new("constructor returned object")
+				end
+				
+				pModifications.add(mod)
+				Engine.log("- " + c.getName())
+				
+			catch Exception e
+				Engine.log("Failed loading modification class " + c.getName())
+				throw e
+			end
+		end
+	end
+	
+	
+	/**
+	 * \brief Get behavior in game app or null if absent.
+	 * 
+	 * Use this method to check if \ref BaseGameApp contains behavior of type \ref GABehaviorModifications.
+	 */
+	static func GABehaviorModifications getBehaviorInApp()
+		return BaseGameApp.getApp().findBehavior(block GABehaviorModifications each
+			return true
+		end) cast GABehaviorModifications
+	end
+end
