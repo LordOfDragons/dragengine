@@ -29,13 +29,16 @@ pin Dragengine.Utils
 pin Dragengine.LoadSave
 
 /**
- * \brief Application behavior element adding flags support to behavior trees and state machines.
+ * \brief Application behavior adding flags support to behavior trees and state machines.
  * \version 1.35
  * 
  * Behavior adds actions, conditions and events allowing behavior trees and state machines to set,
  * clear and check flags. Flags are stored in the application behavior and are not persisted.
  * 
- * This behavior can be added only once.
+ * This behavior can be added multiple times using unique identifier. If behavior identifier is not
+ * empty string replace prefix "flags." with "flags(<id>).". Multiple flags are useful to create
+ * separate flag pools, which is especially required to persist only specific
+ * \ref GABehaviorStateMachine without affecting other flag pools.
  * 
  * The following actions are added:
  * 
@@ -47,18 +50,6 @@ pin Dragengine.LoadSave
  * | --- | --- | --- |
  * | set | string | Set named flag |
  * | clear | string | Clear named flag |
- * 
- * \par Action "flags.check"
- * 
- * Check for flag condition. Not existing flags are considered cleared.
- * The following parameters are supported:
- * 
- * | Parameter | Value | Description |
- * | --- | --- | --- |
- * | flag | string | Flag to check |
- * | set | true,false | Flag is set |
- * | wait | | Wait until the flag is set or cleared |
- * | reset | | Toggle flag after checking with all conditions fulfilled |
  * 
  * \par Condition "flags.check"
  * 
@@ -138,14 +129,18 @@ class GABehaviorFlags extends DefaultGABehavior
 	end
 	
 	
-	var GAComposeBTSM pBTSMs
 	var String pPrefix
+	var GAComposeBTSM pBTSMs
 	var Dictionary pFlags
 	
 	
 	/** \brief Create behavior. */
-	func new()
-		pPrefix = "flags."
+	func new() this("")
+	end
+	
+	/** \brief Create behavior. */
+	func new(String id) super(id)
+		pPrefix = id.empty() if "flags." else "flags(" + id + ")."
 		pFlags = Dictionary.new()
 	end
 	
@@ -248,6 +243,17 @@ class GABehaviorFlags extends DefaultGABehavior
 	static func GABehaviorFlags getBehaviorInApp()
 		return BaseGameApp.getApp().findBehavior(block GABehaviorFlags each
 			return true
+		end) cast GABehaviorFlags
+	end
+	
+	/**
+	 * \brief Get behavior with identifier in game app or null if absent.
+	 * 
+	 * Use this method to check if \ref BaseGameApp contains behavior of type \ref GABehaviorFlags.
+	 */
+	static func GABehaviorFlags getBehaviorInApp(String id)
+		return BaseGameApp.getApp().findBehavior(block GABehaviorFlags each
+			return each.getID().equals(id)
 		end) cast GABehaviorFlags
 	end
 end

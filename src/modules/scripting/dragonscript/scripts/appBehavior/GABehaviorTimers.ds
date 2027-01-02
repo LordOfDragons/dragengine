@@ -29,13 +29,16 @@ pin Dragengine.Utils
 pin Dragengine.LoadSave
 
 /**
- * \brief Application behavior element adding timer support to behavior trees and state machines.
+ * \brief Application behavior adding timer support to behavior trees and state machines.
  * \version 1.35
  * 
  * Behavior adds actions, conditions and events allowing behavior trees and state machines to
  * start, stop and wait for multiple independent timers.
  * 
- * This behavior can be added only once.
+ * This behavior can be added multiple times using unique identifier. If behavior identifier is not
+ * empty string replace prefix "timers." with "timers(<id>).". Multiple timers are useful to create
+ * separate timer pools, which is especially required to persist only specific
+ * \ref GABehaviorStateMachine without affecting other timer pools.
  * 
  * \see https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:gabehavior_timers
  */
@@ -185,15 +188,19 @@ class GABehaviorTimers extends DefaultGABehavior
 	end
 	
 	
-	var GAComposeBTSM pBTSMs
 	var String pPrefix
+	var GAComposeBTSM pBTSMs
 	var Dictionary pTimers
 	var Array pElapsedTimers
 	
 	
 	/** \brief Create behavior. */
-	func new()
-		pPrefix = "timers."
+	func new() this("")
+	end
+	
+	/** \brief Create behavior. */
+	func new(String id)
+		pPrefix = id.empty() if "timers." else "timers(" + id + ")."
 		pTimers = Dictionary.new()
 		pElapsedTimers = Array.new()
 	end
@@ -331,6 +338,17 @@ class GABehaviorTimers extends DefaultGABehavior
 	static func GABehaviorTimers getBehaviorInApp()
 		return BaseGameApp.getApp().findBehavior(block GABehaviorTimers each
 			return true
+		end) cast GABehaviorTimers
+	end
+	
+	/**
+	 * \brief Get behavior with identifier in game app or null if absent.
+	 * 
+	 * Use this method to check if \ref BaseGameApp contains behavior of type \ref GABehaviorTimers.
+	 */
+	static func GABehaviorTimers getBehaviorInApp(String id)
+		return BaseGameApp.getApp().findBehavior(block GABehaviorTimers each
+			return each.getID().equals(id)
 		end) cast GABehaviorTimers
 	end
 end
