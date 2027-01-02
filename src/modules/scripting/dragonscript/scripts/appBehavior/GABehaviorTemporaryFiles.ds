@@ -1,0 +1,273 @@
+/*
+ * MIT License
+ *
+ * Copyright (C) 2027, DragonDreams GmbH (info@dragondreams.ch)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+namespace Dragengine
+pin Dragengine.Utils
+pin Dragengine.BehaviorTreeSystem
+pin Dragengine.LoadSave
+
+/**
+ * \brief Application behavior adding temporary files support.
+ * \version 1.36
+ * 
+ * Resource files are required to be loaded from virtual file system path. Sometimes it is though
+ * required to store resource files, for example images, inside persisted data. In this situation
+ * it is necessary to store the data in a temporary file to make them available to the game engine.
+ * 
+ * This behavior provides support for handling temporary file. Use the \ref #create() function to
+ * create a temporary file. This adds a usage to the temporary file. The file stays alive as long
+ * as there are active uses. When the file is no more required call \ref #remove() to drop usage
+ * count by one. If the usage count reaches 0 the file is eventually removed.
+ * 
+ * Temporary files are persisted if the behavior is persisted. Scripts holding a usage are required
+ * to store the temporary file identifier. Upon restoring the persisted data the temporary file can
+ * be reacquired by calling \ref #acquire(), which returns the temporary file and increases the
+ * usage count by one.
+ * 
+ * This behavior can be added multiple times using unique identifier. If behavior identifier is not
+ * empty string replace prefix "temporaryFiles." with "temporaryFiles(<id>).". Multiple temporary
+ * files are useful to create separate temporary file pools, which is especially required to
+ * persist only temporary files stored alongside persisted game data, like save states, without
+ * affecting other temporary file pools.
+ * 
+ * \see https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:gabehavior_temporaryfiles
+ */
+class GABehaviorTemporaryFiles extends DefaultGABehavior
+	/** \brief Temporary file. */
+	class TemporaryFile
+		var String pPath, pExtension
+		var UniqueID pID
+		var int pUsageCount
+		
+		
+		/** \brief Create temporary file. */
+		func new(String path, UniqueID id, String extension)
+			if path == null
+				throw ENullPointer.new("path")
+			end
+			if id == null
+				throw ENullPointer.new("id")
+			end
+			if extension == null
+				throw ENullPointer.new("extension")
+			end
+			
+			pPath = path
+			pID = id
+			pExtension = extension
+		end
+		
+		
+		/** \brief File system path to access file. */
+		func String getPath()
+			return pPath
+		end
+		
+		/** \brief Unique identifier. */
+		func UniqueID getID()
+			return pID
+		end
+		
+		/** \brief File extension. */
+		func String getExtension()
+			return pExtension
+		end
+		
+		/** \brief Usage count. */
+		func int getUsageCount()
+			return pUsageCount
+		end
+		
+		/** \brief Increment usage count by 1. */
+		func void addUsage()
+			pUsageCount++
+		end
+		
+		/** \brief Decrement usage count by 1. */
+		func void removeUsage()
+			pUsageCount--
+		end
+	end
+	
+	
+	var String pPrefix
+	var File pDirectory
+	var MutableID pNextID
+	var Dictionary pFiles
+	
+	
+	/** \brief Create behavior. */
+	func new() this("")
+	end
+	
+	/** \brief Create behavior. */
+	func new(String id)
+		pPrefix = id.empty() if "temporaryFiles." else id + "temporaryFiles(" + id + ")."
+		pDirectory = File.new("/_GABehaviorTemporaryFiles" + (id.empty() if "" else "-" + id))
+		pNextID = MutableID.new(1)
+		pFiles = Dictionary.new()
+	end
+	
+	func void cleanUp()
+		wipeAllFiles()
+	end
+	
+	
+	/** \brief Count of temporary files. */
+	func int getCount()
+		return pFiles.getCount()
+	end
+	
+	/** \brief Temporary file with ID or null if absent. */
+	func TemporaryFile getAt(UniqueID id)
+		return pFiles.getAt(id, null) cast TemporaryFile
+	end
+	
+	/** \brief Visit temporary files with block with argument \ref TemporaryFile. */
+	func void forEach(Block ablock)
+		pFiles.forEachValue(ablock)
+	end
+	
+	/**
+	 * \brief Create temporary file.
+	 * 
+	 * Returned temporary file has usage count 1. Caller is responsible to write file.
+	 */
+	func TemporaryFile create(String extension)
+		var UniqueID id = pNextID.nextID()
+		var TemporaryFile file = TemporaryFile.new((pDirectory +\
+			"f{}.{}".format(Array.newWith(id, extension))).getPath(), id, extension)
+		file.addUsage()
+		pFiles.setAt(id, file)
+		return file
+	end
+	
+	/**
+	 * \brief Acquire existing temporary file with ID or null if absent.
+	 * 
+	 * If found, usage count is incremented by 1.
+	 */
+	func TemporaryFile acquire(UniqueID id)
+		var TemporaryFile file = getAt(id)
+		if file != null
+			file.addUsage()
+		end
+		return file
+	end
+	
+	/**
+	 * \brief Remove file.
+	 * 
+	 * Decrements usage count by 1. If usage count reaches 0, deletes file.
+	 */
+	func void remove(TemporaryFile file)
+		file.removeUsage()
+		if file.getUsageCount() > 0
+			return
+		end
+		
+		try
+			FileSystem.deleteFile(file.getPath())
+		catch Exception e
+		end
+		pFiles.remove(file.getID())
+	end
+	
+	
+	/** \brief Remove all temporary files, including disk files. */
+	protected func void wipeAllFiles()
+		pFiles.removeAll()
+		
+		var Array files = Array.new()
+		FileSystem.searchFiles(pDirectory.getPath(), false, block String path, FileType type
+			if type == FileType.file
+				files.add(path)
+			end
+			return true
+		end)
+		
+		files.forEach(block String each
+			try
+				FileSystem.deleteFile(each)
+			catch Exception e
+			end
+		end)
+	end
+	
+	
+	func void readFromFile(PersistencyEnvironment env, FileReader reader)
+		wipeAllFiles()
+		select reader.readByte()
+		case 0
+			pNextID.readFromFile(reader)
+			
+			var int i, size, count = reader.readVarUInt()
+			var String extension, path
+			var UniqueID id
+			
+			for i = 0 to count
+				id = UniqueID.readFromFile(reader)
+				extension = reader.readString8()
+				size = reader.readVarUInt()
+				path = (pDirectory + "f{}.{}".format(Array.newWith(id, extension))).getPath()
+				FileWriter.new(path).writeData(reader, size)
+				pFiles.setAt(id, TemporaryFile.new(path, id, extension))
+			end
+			
+		else
+			throw EInvalidParam.new("unsupported version")
+		end
+	end
+	
+	func void writeToFile(PersistencyEnvironment env, FileWriter writer)
+		var FileReader reader
+		
+		writer.writeByte(0)
+		pNextID.writeToFile(writer)
+		
+		writer.writeVarUInt(pFiles.getCount())
+		pFiles.forEachValue(block TemporaryFile each
+			each.getID().writeToFile(writer)
+			writer.writeString8(each.getExtension())
+			reader = FileReader.new(each.getPath())
+			writer.writeVarUInt(reader.getLength())
+			writer.writeData(reader)
+		end)
+	end
+	
+	
+	/** Get application behavior or null if absent. */
+	static func GABehaviorTemporaryFiles getBehaviorInApp()
+		return BaseGameApp.getApp().findBehavior(block GABehaviorTemporaryFiles each
+			return true
+		end) cast GABehaviorTemporaryFiles
+	end
+	
+	/** Get application behavior with identifier or null if absent. */
+	static func GABehaviorTemporaryFiles getBehaviorInApp(String id)
+		return BaseGameApp.getApp().findBehavior(block GABehaviorTemporaryFiles each
+			return each.getID().equals(id)
+		end) cast GABehaviorTemporaryFiles
+	end
+end
